@@ -1,16 +1,21 @@
 /**
  * Zero-dependency local static HTTP server for previewing GitHub Pages locally.
- * Usage: `npm run serve` (defaults to http://127.0.0.1:4173)
+ * Usage:
+ *   `npm run serve` (defaults to http://127.0.0.1:4173)
+ *   `npm start` or `node scripts/dev-server.mjs --open` (also opens the browser)
  */
 
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const PORT = Number(process.env.PORT || 4173);
+const BASE_PORT = Number(process.env.PORT || 4173);
+const SHOULD_OPEN = process.argv.includes('--open');
+const MAX_PORT_TRIES = 10;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -22,6 +27,34 @@ const MIME_TYPES = {
   '.png': 'image/png',
   '.ico': 'image/x-icon'
 };
+
+/**
+ * Opens the local server URL in the OS default browser without blocking exit.
+ * @param {string} url
+ */
+function openInBrowser(url) {
+  let cmd;
+  let args;
+  if (process.platform === 'win32') {
+    cmd = 'cmd';
+    args = ['/c', 'start', '', url];
+  } else if (process.platform === 'darwin') {
+    cmd = 'open';
+    args = [url];
+  } else {
+    cmd = 'xdg-open';
+    args = [url];
+  }
+
+  const child = spawn(cmd, args, {
+    stdio: 'ignore',
+    detached: true
+  });
+  child.on('error', () => {
+    // Ignore browser launch errors; URL is printed in console.
+  });
+  child.unref();
+}
 
 const server = http.createServer((req, res) => {
   const urlObj = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
@@ -50,6 +83,31 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Static server listening at http://127.0.0.1:${PORT}`);
+let attempt = 0;
+
+function listenOnPort(port) {
+  server.listen(port, '127.0.0.1');
+}
+
+server.on('listening', () => {
+  const addr = server.address();
+  const activePort = typeof addr === 'object' && addr ? addr.port : BASE_PORT;
+  const url = `http://127.0.0.1:${activePort}`;
+  console.log(`CodeReader Studio is running at ${url}`);
+  console.log('Press Ctrl+C (or close this window) to stop the server.');
+  if (SHOULD_OPEN) {
+    openInBrowser(url);
+  }
 });
+
+server.on('error', (err) => {
+  if (err && err.code === 'EADDRINUSE' && attempt < MAX_PORT_TRIES) {
+    attempt += 1;
+    listenOnPort(BASE_PORT + attempt);
+    return;
+  }
+  console.error('Failed to start static server:', err);
+  process.exit(1);
+});
+
+listenOnPort(BASE_PORT);

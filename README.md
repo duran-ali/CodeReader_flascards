@@ -27,10 +27,19 @@ Tamamen statik çalışan (**GitHub Pages** uyumlu, sıfır backend, sıfır har
 
 ## Yerelde Çalıştırma ve Doğrulama
 
+### Tek Tıkla Çalıştırma (Windows)
+
+Proje kökündeki **`baslat.bat`** dosyasına çift tıklamanız yeterlidir: yerel sunucuyu otomatik olarak başlatır ve varsayılan tarayıcınızda uygulamayı (`http://127.0.0.1:4173`) açar. Masaüstünden tek tıkla erişmek için `baslat.bat` dosyasına sağ tıklayıp **Gönder → Masaüstü (kısayol oluştur)** seçeneğini kullanabilirsiniz.
+
+### Komut Satırı ile Çalıştırma
+
 Gereksinim: **Node.js 18+** (hiçbir `npm install` paketi gerektirmez).
 
 ```bash
-# Yerel geliştirme sunucusunu başlat (http://127.0.0.1:4173)
+# Sunucuyu başlatıp tarayıcıyı otomatik aç
+npm start
+
+# Yalnızca yerel geliştirme sunucusunu başlat (http://127.0.0.1:4173)
 npm run serve
 
 # İçerik şemasını, TR/EN çeviri bütünlüğünü, XSS kurallarını ve C/Java/Python derleyici sözdizimini doğrula
@@ -44,6 +53,7 @@ npm test
 
 ```text
 ├── index.html                  # Ana uygulama kabuğu
+├── baslat.bat                  # Windows tek tıkla başlatıcı (sunucu + otomatik tarayıcı)
 ├── .nojekyll                   # GitHub Pages statik dosya işareti
 ├── styles/
 │   └── main.css                # Duyarlı (responsive) karanlık tema & ch-birimli kod kutuları
