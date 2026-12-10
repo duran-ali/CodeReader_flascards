@@ -1,5 +1,7 @@
 # CodeReader Studio — Flashcard & Assisted Coding (`TR / EN`)
 
+> **🚀 Canlı Siteyi Aç / Open Live App:** **[https://duran-ali.github.io/CodeReader_flascards/](https://duran-ali.github.io/CodeReader_flascards/)**
+
 Tamamen statik çalışan (**GitHub Pages** uyumlu, sıfır backend, sıfır harici runtime bağımlılığı), **C**, **Java** ve **Python** dillerinde **Kod Okuma (Flashcard)** ve **Yardımlı Kod Yazma (Boşluk Doldurma)** platformu.
 
 ---
