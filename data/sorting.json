@@ -1,0 +1,1373 @@
+{
+  "conceptId": "sorting",
+  "algorithms": [
+    {
+      "id": "insertion-sort",
+      "complexity": {
+        "best": "O(n)",
+        "average": "O(n²)",
+        "worst": "O(n²)",
+        "space": "O(1)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Eklemeli Sıralama (Insertion Sort)",
+          "category": "Sıralama Algoritmaları",
+          "summary": "Sol tarafta sıralı büyüyen bir alt dizi tutar; sıradaki elemanı (key) kendisinden büyük elemanları birer sağa kaydırarak doğru konuma yerleştirir.",
+          "steps": [
+            "Dizinin ilk elemanını (indeks 0) tek başına sıralı kabul et ve i = 1'den n - 1'e kadar ilerle.",
+            "Seçilen elemanı bir değişkende (key) sakla ve hemen solundaki indeksten (j = i - 1) geriye doğru karşılaştır.",
+            "Sol taraftaki eleman key'den büyük olduğu sürece o elemanı bir sağa (j + 1) kaydır.",
+            "Boşalan doğru konuma (j + 1) sakladığın key değerini yerleştir."
+          ],
+          "langNotes": {
+            "c": "C'de dizi sınırı denetimi yoktur; `j >= 0` koşulu `arr[j] > key` kontrolünden ÖNCE yazılmalıdır ki kısa devre (short-circuit) sayesinde `arr[-1]` bellek okuma hatası (UB) oluşmasın.",
+            "java": "Java'da `arr[-1]` erişimi anında `ArrayIndexOutOfBoundsException` fırlatır; bu yüzden `j >= 0 && arr[j] > key` sırası zorunludur.",
+            "python": "Python'da negatif indeks (`arr[-1]`) hata vermez, dizinin SON elemanını okur! `j >= 0` unutulursa sessizce yanlış sıralama üretir."
+          }
+        },
+        "en": {
+          "name": "Insertion Sort",
+          "category": "Sorting Algorithms",
+          "summary": "Maintains a sorted prefix on the left and inserts each new element (key) into its proper slot by shifting larger elements one position to the right.",
+          "steps": [
+            "Treat index 0 as trivially sorted and iterate i from 1 up to n - 1.",
+            "Save the current element as `key` and scan leftward starting at `j = i - 1`.",
+            "While `j >= 0` and `arr[j] > key`, shift `arr[j]` one slot to the right (`arr[j + 1]`).",
+            "Write `key` into the vacated position `arr[j + 1]`."
+          ],
+          "langNotes": {
+            "c": "C performs no bounds checking: `j >= 0` MUST precede `arr[j] > key` so short-circuit evaluation prevents reading `arr[-1]` (undefined behavior).",
+            "java": "In Java, accessing `arr[-1]` throws `ArrayIndexOutOfBoundsException`, making the left-to-right `j >= 0 && arr[j] > key` guard essential.",
+            "python": "In Python, `arr[-1]` wraps around to the LAST element instead of raising an error! Forgetting `j >= 0` causes a subtle logic bug."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdio.h>\n\nvoid mystery_proc(int data[], int count) {\n    for (int p = 1; p < count; p++) {\n        int held = data[p];\n        int q = p - 1;\n        while (q >= 0 && data[q] > held) {\n            data[q + 1] = data[q];\n            q--;\n        }\n        data[q + 1] = held;\n    }\n}",
+          "named": "#include <stdio.h>\n\nvoid insertion_sort(int arr[], int n) {\n    for (int i = 1; i < n; i++) {\n        int key = arr[i];\n        int j = i - 1;\n        while (j >= 0 && arr[j] > key) {\n            arr[j + 1] = arr[j];\n            j--;\n        }\n        arr[j + 1] = key;\n    }\n}",
+          "skeleton": "#include <stdio.h>\n\nvoid insertion_sort(int arr[], int n) {\n    for (int i = 1; {{b1}}; i++) {\n        int key = arr[i];\n        int j = {{b2}};\n        while ({{b3}}) {\n            arr[j + 1] = arr[j];\n            {{b4}};\n        }\n        arr[j + 1] = {{b5}};\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["i < n", "n > i", "i <= n - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Dış döngü `i` indeksini dizinin son elemanına (`n - 1`) kadar ilerletmelidir.",
+                "en": "The outer loop should advance index `i` up to the last element (`i < n`)."
+              },
+              "tests": {
+                "positive": ["i < n", "i<n", "n > i", "i <= n - 1"],
+                "negative": ["i <= n", "i < n + 1", "j < n"]
+              }
+            },
+            "b2": {
+              "canonical": ["i - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Karşılaştırmaya `key` elemanının hemen solundaki indeksten (`i - 1`) başla.",
+                "en": "Start scanning from the index immediately to the left of `i` (`i - 1`)."
+              },
+              "tests": {
+                "positive": ["i - 1", "i-1", "(i - 1)"],
+                "negative": ["i + 1", "i", "n - 1"]
+              }
+            },
+            "b3": {
+              "canonical": ["j >= 0 && arr[j] > key", "j >= 0 && key < arr[j]", "0 <= j && arr[j] > key"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Önce `j`'nin dizinin dışına taşmadığını (`j >= 0`), ardından `arr[j]` değerinin `key`'den büyük olduğunu `&&` ile kontrol et.",
+                "en": "Check that `j` is non-negative (`j >= 0`) AND `arr[j]` is strictly greater than `key`."
+              },
+              "tests": {
+                "positive": ["j >= 0 && arr[j] > key", "j>=0&&arr[j]>key", "j >= 0 && key < arr[j]"],
+                "negative": ["arr[j] > key && j >= 0", "j > 0 && arr[j] > key", "j >= 0 || arr[j] > key"]
+              }
+            },
+            "b4": {
+              "canonical": ["j--", "--j", "j -= 1", "j = j - 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Bir sonraki sol elemanı kontrol etmek için `j` indeksini 1 azalt.",
+                "en": "Decrement `j` by 1 to inspect the next element on the left."
+              },
+              "tests": {
+                "positive": ["j--", "--j", "j -= 1", "j = j - 1"],
+                "negative": ["j++", "i--", "j = j + 1"]
+              }
+            },
+            "b5": {
+              "canonical": ["key"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Kaydırma bittiğinde açılan `arr[j + 1]` yuvasına sakladığımız elemanı yerleştir.",
+                "en": "Place the saved `key` value into the opened slot `arr[j + 1]`."
+              },
+              "tests": {
+                "positive": ["key", " key "],
+                "negative": ["arr[i]", "arr[j]", "j"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "import java.util.Arrays;\n\npublic class MysteryAlgo {\n    public static void transform(int[] seq) {\n        for (int p = 1; p < seq.length; p++) {\n            int held = seq[p];\n            int q = p - 1;\n            while (q >= 0 && seq[q] > held) {\n                seq[q + 1] = seq[q];\n                q--;\n            }\n            seq[q + 1] = held;\n        }\n    }\n}",
+          "named": "import java.util.Arrays;\n\npublic class InsertionSort {\n    public static void insertionSort(int[] arr) {\n        for (int i = 1; i < arr.length; i++) {\n            int key = arr[i];\n            int j = i - 1;\n            while (j >= 0 && arr[j] > key) {\n                arr[j + 1] = arr[j];\n                j--;\n            }\n            arr[j + 1] = key;\n        }\n    }\n}",
+          "skeleton": "import java.util.Arrays;\n\npublic class InsertionSort {\n    public static void insertionSort(int[] arr) {\n        for (int i = 1; {{b1}}; i++) {\n            int key = arr[i];\n            int j = {{b2}};\n            while ({{b3}}) {\n                arr[j + 1] = arr[j];\n                {{b4}};\n            }\n            arr[j + 1] = {{b5}};\n        }\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["i < arr.length", "arr.length > i", "i <= arr.length - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Java dizilerinde uzunluk `arr.length` özelliği ile alınır (`i < arr.length`).",
+                "en": "Use the `arr.length` field in Java to bound `i` (`i < arr.length`)."
+              },
+              "tests": {
+                "positive": ["i < arr.length", "i<arr.length", "i <= arr.length - 1"],
+                "negative": ["i < arr.length()", "i <= arr.length", "i < n"]
+              }
+            },
+            "b2": {
+              "canonical": ["i - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`i` indeksinin hemen solundaki elemandan (`i - 1`) geriye taramaya başla.",
+                "en": "Initialize `j` to the index immediately left of `i` (`i - 1`)."
+              },
+              "tests": {
+                "positive": ["i - 1", "i-1"],
+                "negative": ["i + 1", "0"]
+              }
+            },
+            "b3": {
+              "canonical": ["j >= 0 && arr[j] > key", "j >= 0 && key < arr[j]", "0 <= j && arr[j] > key"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`j >= 0` sınır kontrolünü ve `arr[j] > key` karşılaştırmasını `&&` ile birleştir.",
+                "en": "Combine the bounds guard `j >= 0` and comparison `arr[j] > key` with `&&`."
+              },
+              "tests": {
+                "positive": ["j >= 0 && arr[j] > key", "j>=0 && arr[j]>key"],
+                "negative": ["arr[j] > key && j >= 0", "j > 0 && arr[j] > key"]
+              }
+            },
+            "b4": {
+              "canonical": ["j--", "--j", "j -= 1", "j = j - 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`j` indeksini sola doğru bir adım azalt.",
+                "en": "Decrement `j` by one step toward index 0."
+              },
+              "tests": {
+                "positive": ["j--", "--j", "j -= 1", "j = j - 1"],
+                "negative": ["j++", "i--"]
+              }
+            },
+            "b5": {
+              "canonical": ["key"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Boşalan `arr[j + 1]` konumuna `key` değerini ata.",
+                "en": "Assign `key` into the shifted slot `arr[j + 1]`."
+              },
+              "tests": {
+                "positive": ["key"],
+                "negative": ["arr[i]", "j"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_routine(seq):\n    for p in range(1, len(seq)):\n        held = seq[p]\n        q = p - 1\n        while q >= 0 and seq[q] > held:\n            seq[q + 1] = seq[q]\n            q -= 1\n        seq[q + 1] = held\n    return seq",
+          "named": "def insertion_sort(arr):\n    for i in range(1, len(arr)):\n        key = arr[i]\n        j = i - 1\n        while j >= 0 and arr[j] > key:\n            arr[j + 1] = arr[j]\n            j -= 1\n        arr[j + 1] = key\n    return arr",
+          "skeleton": "def insertion_sort(arr):\n    for i in {{b1}}:\n        key = arr[i]\n        j = {{b2}}\n        while {{b3}}:\n            arr[j + 1] = arr[j]\n            {{b4}}\n        arr[j + 1] = {{b5}}\n    return arr",
+          "blanks": {
+            "b1": {
+              "canonical": ["range(1, len(arr))"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "1. indeksten dizinin sonuna kadar dönmek için `range(1, len(arr))` kullan.",
+                "en": "Iterate from index 1 through the end of `arr` using `range(1, len(arr))`."
+              },
+              "tests": {
+                "positive": ["range(1, len(arr))", "range(1,len(arr))"],
+                "negative": ["range(len(arr))", "range(1, len(arr) - 1)"]
+              }
+            },
+            "b2": {
+              "canonical": ["i - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`j` indeksini `i`'nin bir solundan (`i - 1`) başlat.",
+                "en": "Start `j` one position to the left of `i` (`i - 1`)."
+              },
+              "tests": {
+                "positive": ["i - 1", "i-1"],
+                "negative": ["i + 1", "len(arr) - 1"]
+              }
+            },
+            "b3": {
+              "canonical": ["j >= 0 and arr[j] > key", "j >= 0 and key < arr[j]", "0 <= j and arr[j] > key"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Python'da mantıksal VE operatörü `and`'dir (`j >= 0 and arr[j] > key`). Negatif indeks sarmasını önlemek için `j >= 0` şarttır!",
+                "en": "Use Python's `and` operator (`j >= 0 and arr[j] > key`). Remember `j >= 0` prevents Python's negative index wrap-around!"
+              },
+              "tests": {
+                "positive": ["j >= 0 and arr[j] > key", "j>=0 and arr[j]>key"],
+                "negative": ["j >= 0 && arr[j] > key", "arr[j] > key", "j > 0 and arr[j] > key"]
+              }
+            },
+            "b4": {
+              "canonical": ["j -= 1", "j = j - 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Python'da `j--` operatörü yoktur; `j -= 1` veya `j = j - 1` yazmalısın.",
+                "en": "Python has no `j--` operator; decrement with `j -= 1` or `j = j - 1`."
+              },
+              "tests": {
+                "positive": ["j -= 1", "j = j - 1", "j-=1"],
+                "negative": ["j--", "j += 1"]
+              }
+            },
+            "b5": {
+              "canonical": ["key"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Doğru konuma (`arr[j + 1]`) sakladığın `key` elemanını yerleştir.",
+                "en": "Insert `key` into `arr[j + 1]`."
+              },
+              "tests": {
+                "positive": ["key"],
+                "negative": ["arr[i]", "arr[j]"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "merge-sort",
+      "complexity": {
+        "best": "O(n log n)",
+        "average": "O(n log n)",
+        "worst": "O(n log n)",
+        "space": "O(n)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Birleştirmeli Sıralama (Merge Sort)",
+          "category": "Sıralama Algoritmaları",
+          "summary": "Diziyi özyinelemeli olarak iki yarıya böler, her yarıyı sıralar ve iki sıralı yarıyı doğrusal zamanda kararlı (stable) biçimde birleştirir.",
+          "steps": [
+            "Taban durumu: Alt dizide 0 veya 1 eleman varsa zaten sıralıdır, geri dön.",
+            "Orta noktayı hesapla, sol ve sağ yarıları özyinelemeli olarak sırala.",
+            "İki sıralı alt dizinin başındaki elemanları karşılaştırıp küçük (veya eşit) olanı hedef diziye kopyala.",
+            "Alt dizilerden biri bittiğinde diğerinde kalan elemanları sırayla sona ekle."
+          ],
+          "langNotes": {
+            "c": "Taşmayı önlemek için orta nokta `(left + right) / 2` yerine `left + (right - left) / 2` ile hesaplanır ve geçici diziler bellekte açıkça yönetilir.",
+            "java": "`List<Integer>` veya `int[]` kullanırken kararlılığı (stability) korumak için eşit elemanlarda sol yarıya öncelik (`leftArr[i] <= rightArr[j]`) verilir.",
+            "python": "Dilimleme (`arr[:mid]`, `arr[mid:]`) yeni listeler kopyalar ve kodu çok okunaklı kılar; `extend` ile kalan kuyruk tek satırda eklenir."
+          }
+        },
+        "en": {
+          "name": "Merge Sort",
+          "category": "Sorting Algorithms",
+          "summary": "Recursively splits the array into halves, sorts each half, and merges the two sorted halves in linear time while preserving stability.",
+          "steps": [
+            "Base case: if the subarray has 0 or 1 element, return immediately.",
+            "Compute the midpoint and recursively sort the left and right halves.",
+            "Compare the front elements of both sorted halves, copying the smaller (or equal left) element into the output.",
+            "Append any remaining elements from whichever half has not yet been exhausted."
+          ],
+          "langNotes": {
+            "c": "Compute midpoint via `left + (right - left) / 2` to avoid signed integer overflow, and copy remaining elements from both temporary arrays.",
+            "java": "Using `<=` (`leftArr[i] <= rightArr[j]`) guarantees Merge Sort remains stable when duplicate keys appear.",
+            "python": "List slicing (`arr[:mid]`, `arr[mid:]`) creates clean sublists, and `result.extend(...)` appends leftover slices cleanly."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdio.h>\n\nvoid combine_parts(int buf[], int a, int m, int b) {\n    int n1 = m - a + 1, n2 = b - m;\n    int u[n1], v[n2];\n    for (int i = 0; i < n1; i++) u[i] = buf[a + i];\n    for (int j = 0; j < n2; j++) v[j] = buf[m + 1 + j];\n    int i = 0, j = 0, k = a;\n    while (i < n1 && j < n2) {\n        buf[k++] = (u[i] <= v[j]) ? u[i++] : v[j++];\n    }\n    while (i < n1) buf[k++] = u[i++];\n    while (j < n2) buf[k++] = v[j++];\n}\n\nvoid mystery_divide(int buf[], int a, int b) {\n    if (a >= b) return;\n    int m = a + (b - a) / 2;\n    mystery_divide(buf, a, m);\n    mystery_divide(buf, m + 1, b);\n    combine_parts(buf, a, m, b);\n}",
+          "named": "#include <stdio.h>\n\nvoid merge(int arr[], int left, int mid, int right) {\n    int n1 = mid - left + 1, n2 = right - mid;\n    int L[n1], R[n2];\n    for (int i = 0; i < n1; i++) L[i] = arr[left + i];\n    for (int j = 0; j < n2; j++) R[j] = arr[mid + 1 + j];\n    int i = 0, j = 0, k = left;\n    while (i < n1 && j < n2) {\n        if (L[i] <= R[j]) arr[k++] = L[i++];\n        else arr[k++] = R[j++];\n    }\n    while (i < n1) arr[k++] = L[i++];\n    while (j < n2) arr[k++] = R[j++];\n}\n\nvoid merge_sort(int arr[], int left, int right) {\n    if (left >= right) return;\n    int mid = left + (right - left) / 2;\n    merge_sort(arr, left, mid);\n    merge_sort(arr, mid + 1, right);\n    merge(arr, left, mid, right);\n}",
+          "skeleton": "#include <stdio.h>\n\nvoid merge(int arr[], int left, int mid, int right) {\n    int n1 = mid - left + 1, n2 = right - mid;\n    int L[n1], R[n2];\n    for (int i = 0; i < n1; i++) L[i] = arr[left + i];\n    for (int j = 0; j < n2; j++) R[j] = arr[mid + 1 + j];\n    int i = 0, j = 0, k = left;\n    while ({{b1}}) {\n        if ({{b2}}) arr[k++] = L[i++];\n        else arr[k++] = R[j++];\n    }\n    while (i < n1) arr[k++] = L[i++];\n    while (j < n2) arr[k++] = R[j++];\n}\n\nvoid merge_sort(int arr[], int left, int right) {\n    if ({{b3}}) return;\n    int mid = {{b4}};\n    merge_sort(arr, left, mid);\n    merge_sort(arr, {{b5}}, right);\n    merge(arr, left, mid, right);\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["i < n1 && j < n2", "j < n2 && i < n1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Her iki geçici dizide de (`L` ve `R`) henüz tüketilmemiş eleman kaldığı sürece (`i < n1 && j < n2`) karşılaştırmaya devam et.",
+                "en": "Continue merging while BOTH `L` and `R` still have elements remaining (`i < n1 && j < n2`)."
+              },
+              "tests": {
+                "positive": ["i < n1 && j < n2", "i<n1 && j<n2", "j < n2 && i < n1"],
+                "negative": ["i < n1 || j < n2", "i <= n1 && j <= n2"]
+              }
+            },
+            "b2": {
+              "canonical": ["L[i] <= R[j]", "R[j] >= L[i]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Kararlı (stable) sıralama için sol eleman sağdakinden küçük veya eşitse (`L[i] <= R[j]`) soldakini al.",
+                "en": "Pick from `L` when `L[i] <= R[j]` (using `<=` preserves sort stability)."
+              },
+              "tests": {
+                "positive": ["L[i] <= R[j]", "L[i]<=R[j]", "R[j] >= L[i]"],
+                "negative": ["L[i] > R[j]", "L[i] == R[j]"]
+              }
+            },
+            "b3": {
+              "canonical": ["left >= right", "right <= left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Alt aralıkta en fazla 1 eleman kaldığında (`left >= right`) özyinelemeyi sonlandır.",
+                "en": "Base case: stop recursing when `left >= right`."
+              },
+              "tests": {
+                "positive": ["left >= right", "right <= left"],
+                "negative": ["left > right", "left == 0"]
+              }
+            },
+            "b4": {
+              "canonical": ["left + (right - left) / 2", "(left + right) / 2"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`left` ile `right` arasındaki orta indeksi tam sayı taşmasını önleyerek hesapla: `left + (right - left) / 2`.",
+                "en": "Compute the midpoint safely without overflow: `left + (right - left) / 2`."
+              },
+              "tests": {
+                "positive": ["left + (right - left) / 2", "(left + right) / 2"],
+                "negative": ["(right - left) / 2", "left + right / 2"]
+              }
+            },
+            "b5": {
+              "canonical": ["mid + 1", "1 + mid"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sağ yarı `mid`'den hemen sonraki indeksten (`mid + 1`) başlar.",
+                "en": "The right subarray begins immediately after `mid` (`mid + 1`)."
+              },
+              "tests": {
+                "positive": ["mid + 1", "mid+1"],
+                "negative": ["mid", "mid - 1"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "import java.util.Arrays;\n\npublic class MysteryDivide {\n    public static void process(int[] seq, int a, int b) {\n        if (a >= b) return;\n        int m = a + (b - a) / 2;\n        process(seq, a, m);\n        process(seq, m + 1, b);\n        combine(seq, a, m, b);\n    }\n\n    private static void combine(int[] seq, int a, int m, int b) {\n        int[] u = Arrays.copyOfRange(seq, a, m + 1);\n        int[] v = Arrays.copyOfRange(seq, m + 1, b + 1);\n        int i = 0, j = 0, k = a;\n        while (i < u.length && j < v.length) {\n            seq[k++] = (u[i] <= v[j]) ? u[i++] : v[j++];\n        }\n        while (i < u.length) seq[k++] = u[i++];\n        while (j < v.length) seq[k++] = v[j++];\n    }\n}",
+          "named": "import java.util.Arrays;\n\npublic class MergeSort {\n    public static void mergeSort(int[] arr, int left, int right) {\n        if (left >= right) return;\n        int mid = left + (right - left) / 2;\n        mergeSort(arr, left, mid);\n        mergeSort(arr, mid + 1, right);\n        merge(arr, left, mid, right);\n    }\n\n    private static void merge(int[] arr, int left, int mid, int right) {\n        int[] leftArr = Arrays.copyOfRange(arr, left, mid + 1);\n        int[] rightArr = Arrays.copyOfRange(arr, mid + 1, right + 1);\n        int i = 0, j = 0, k = left;\n        while (i < leftArr.length && j < rightArr.length) {\n            if (leftArr[i] <= rightArr[j]) arr[k++] = leftArr[i++];\n            else arr[k++] = rightArr[j++];\n        }\n        while (i < leftArr.length) arr[k++] = leftArr[i++];\n        while (j < rightArr.length) arr[k++] = rightArr[j++];\n    }\n}",
+          "skeleton": "import java.util.Arrays;\n\npublic class MergeSort {\n    public static void mergeSort(int[] arr, int left, int right) {\n        if ({{b1}}) return;\n        int mid = {{b2}};\n        mergeSort(arr, left, mid);\n        mergeSort(arr, {{b3}}, right);\n        merge(arr, left, mid, right);\n    }\n\n    private static void merge(int[] arr, int left, int mid, int right) {\n        int[] leftArr = Arrays.copyOfRange(arr, left, mid + 1);\n        int[] rightArr = Arrays.copyOfRange(arr, mid + 1, right + 1);\n        int i = 0, j = 0, k = left;\n        while ({{b4}}) {\n            if ({{b5}}) arr[k++] = leftArr[i++];\n            else arr[k++] = rightArr[j++];\n        }\n        while (i < leftArr.length) arr[k++] = leftArr[i++];\n        while (j < rightArr.length) arr[k++] = rightArr[j++];\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["left >= right", "right <= left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Taban durumu: `left >= right` olduğunda alt dizi 0 veya 1 elemanlıdır.",
+                "en": "Base case: return when `left >= right`."
+              },
+              "tests": {
+                "positive": ["left >= right", "right <= left"],
+                "negative": ["left > right", "left == right - 1"]
+              }
+            },
+            "b2": {
+              "canonical": ["left + (right - left) / 2", "(left + right) / 2", "(left + right) >>> 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Orta indeksi taşmasız olarak `left + (right - left) / 2` ile hesapla.",
+                "en": "Compute the midpoint safely via `left + (right - left) / 2`."
+              },
+              "tests": {
+                "positive": ["left + (right - left) / 2", "(left + right) / 2", "(left + right) >>> 1"],
+                "negative": ["(right - left) / 2", "right / 2"]
+              }
+            },
+            "b3": {
+              "canonical": ["mid + 1", "1 + mid"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sağ alt dizinin başlangıç indeksi `mid + 1` olmalıdır.",
+                "en": "The right half starts at `mid + 1`."
+              },
+              "tests": {
+                "positive": ["mid + 1"],
+                "negative": ["mid", "mid - 1"]
+              }
+            },
+            "b4": {
+              "canonical": ["i < leftArr.length && j < rightArr.length", "j < rightArr.length && i < leftArr.length"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Her iki alt dizide de eleman bulunduğu sürece (`i < leftArr.length && j < rightArr.length`) döngüyü sürdür.",
+                "en": "Loop while both `leftArr` and `rightArr` have unmerged elements (`i < leftArr.length && j < rightArr.length`)."
+              },
+              "tests": {
+                "positive": ["i < leftArr.length && j < rightArr.length"],
+                "negative": ["i < leftArr.length || j < rightArr.length"]
+              }
+            },
+            "b5": {
+              "canonical": ["leftArr[i] <= rightArr[j]", "rightArr[j] >= leftArr[i]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Kararlılığı korumak için `leftArr[i] <= rightArr[j]` olduğunda sol diziden kopyala.",
+                "en": "Take from `leftArr` whenever `leftArr[i] <= rightArr[j]`."
+              },
+              "tests": {
+                "positive": ["leftArr[i] <= rightArr[j]", "rightArr[j] >= leftArr[i]"],
+                "negative": ["leftArr[i] > rightArr[j]"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_split(seq):\n    if len(seq) <= 1:\n        return seq\n    half = len(seq) // 2\n    part_a = mystery_split(seq[:half])\n    part_b = mystery_split(seq[half:])\n    out = []\n    i = j = 0\n    while i < len(part_a) and j < len(part_b):\n        if part_a[i] <= part_b[j]:\n            out.append(part_a[i])\n            i += 1\n        else:\n            out.append(part_b[j])\n            j += 1\n    out.extend(part_a[i:])\n    out.extend(part_b[j:])\n    return out",
+          "named": "def merge_sort(arr):\n    if len(arr) <= 1:\n        return arr\n    mid = len(arr) // 2\n    left = merge_sort(arr[:mid])\n    right = merge_sort(arr[mid:])\n    merged = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            merged.append(left[i])\n            i += 1\n        else:\n            merged.append(right[j])\n            j += 1\n    merged.extend(left[i:])\n    merged.extend(right[j:])\n    return merged",
+          "skeleton": "def merge_sort(arr):\n    if {{b1}}:\n        return arr\n    mid = {{b2}}\n    left = merge_sort(arr[:mid])\n    right = merge_sort(arr[mid:])\n    merged = []\n    i = j = 0\n    while {{b3}}:\n        if {{b4}}:\n            merged.append(left[i])\n            i += 1\n        else:\n            merged.append(right[j])\n            j += 1\n    merged.extend({{b5}})\n    merged.extend(right[j:])\n    return merged",
+          "blanks": {
+            "b1": {
+              "canonical": ["len(arr) <= 1", "len(arr) < 2", "1 >= len(arr)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Liste uzunluğu 1 veya daha az olduğunda (`len(arr) <= 1`) liste zaten sıralıdır.",
+                "en": "Base case: a list of length 0 or 1 (`len(arr) <= 1`) is already sorted."
+              },
+              "tests": {
+                "positive": ["len(arr) <= 1", "len(arr) < 2"],
+                "negative": ["len(arr) == 1", "len(arr) <= 0"]
+              }
+            },
+            "b2": {
+              "canonical": ["len(arr) // 2"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Python'da tam sayı bölmesi için `//` operatörünü kullan (`len(arr) // 2`). `/` float üretir ve dilimlemede `TypeError` verir!",
+                "en": "Use Python's integer division `//` (`len(arr) // 2`); `/` returns a float and breaks slicing!"
+              },
+              "tests": {
+                "positive": ["len(arr) // 2", "len(arr)//2"],
+                "negative": ["len(arr) / 2", "len(arr) % 2"]
+              }
+            },
+            "b3": {
+              "canonical": ["i < len(left) and j < len(right)", "j < len(right) and i < len(left)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hem `left` hem `right` listesinde eleman kaldığı sürece (`i < len(left) and j < len(right)`) devam et.",
+                "en": "Continue while both `left` and `right` have remaining elements (`i < len(left) and j < len(right)`)."
+              },
+              "tests": {
+                "positive": ["i < len(left) and j < len(right)"],
+                "negative": ["i < len(left) or j < len(right)", "i < len(left) && j < len(right)"]
+              }
+            },
+            "b4": {
+              "canonical": ["left[i] <= right[j]", "right[j] >= left[i]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Kararlı birleştirme için `left[i] <= right[j]` koşulunu kontrol et.",
+                "en": "Check `left[i] <= right[j]` to merge stably."
+              },
+              "tests": {
+                "positive": ["left[i] <= right[j]", "right[j] >= left[i]"],
+                "negative": ["left[i] > right[j]"]
+              }
+            },
+            "b5": {
+              "canonical": ["left[i:]"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`left` listesinde `i` indeksinden sona kadar kalan dilimi (`left[i:]`) ekle.",
+                "en": "Extend `merged` with the remaining tail slice of `left` (`left[i:]`)."
+              },
+              "tests": {
+                "positive": ["left[i:]"],
+                "negative": ["left[:i]", "left[i]"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "quick-sort",
+      "complexity": {
+        "best": "O(n log n)",
+        "average": "O(n log n)",
+        "worst": "O(n²)",
+        "space": "O(log n)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Hızlı Sıralama (Quick Sort — Lomuto Bölümleme)",
+          "category": "Sıralama Algoritmaları",
+          "summary": "Bir pivot eleman seçer, diziyi pivottan küçük/eşit olanlar sola ve büyük olanlar sağa gelecek şekilde yerinde (in-place) bölümler ve alt parçaları özyinelemeli sıralar.",
+          "steps": [
+            "Alt dizinin son elemanını `pivot` olarak seç ve küçük elemanların sınır indeksini `i = low - 1` olarak başlat.",
+            "`j` ile `low`'dan `high - 1`'e kadar tara; `arr[j] <= pivot` ise `i`'yi artır ve `arr[i]` ile `arr[j]`'yi takas et.",
+            "Tarama bitince pivotu (`arr[high]`) tam sınır noktasına (`arr[i + 1]`) takas ederek nihai yerine koy.",
+            "Pivotun solundaki (`low .. p - 1`) ve sağındaki (`p + 1 .. high`) alt dizileri özyinelemeli olarak sırala."
+          ],
+          "langNotes": {
+            "c": "Yerinde (in-place) takas ek bellek ayırmaz ancak zaten sıralı bir dizide hep son eleman pivot seçilirse çağrı yığını O(n) derinliğe ulaşabilir.",
+            "java": "Java'da ilkel tipler (`int[]`) için `Arrays.sort()` çift pivotlu QuickSort (Dual-Pivot Quicksort) kullanır çünkü önbellek (cache) dostudur.",
+            "python": "Python'da `arr[i], arr[j] = arr[j], arr[i]` demet (tuple) atamasıyla geçici değişkene gerek kalmadan tek satırda takas yapılır."
+          }
+        },
+        "en": {
+          "name": "Quick Sort (Lomuto Partition)",
+          "category": "Sorting Algorithms",
+          "summary": "Selects a pivot, partitions the subarray in-place so elements <= pivot sit on its left and larger elements on its right, then recursively sorts both sides.",
+          "steps": [
+            "Pick `arr[high]` as the `pivot` and initialize the smaller-element boundary `i = low - 1`.",
+            "Scan `j` from `low` to `high - 1`; whenever `arr[j] <= pivot`, increment `i` and swap `arr[i]` with `arr[j]`.",
+            "Swap the pivot `arr[high]` into `arr[i + 1]`, locking the pivot into its final sorted index `p`.",
+            "Recursively sort `low .. p - 1` and `p + 1 .. high`."
+          ],
+          "langNotes": {
+            "c": "In-place swapping uses O(1) extra array memory, though worst-case recursion depth on already-sorted input reaches O(n) without randomized pivots.",
+            "java": "Java's `Arrays.sort(int[])` uses Dual-Pivot Quicksort under the hood for superior CPU cache locality on primitives.",
+            "python": "Tuple unpacking (`arr[i], arr[j] = arr[j], arr[i]`) performs in-place swaps cleanly without a temporary variable."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdio.h>\n\nint split_around(int data[], int a, int b) {\n    int anchor = data[b];\n    int s = a - 1;\n    for (int t = a; t < b; t++) {\n        if (data[t] <= anchor) {\n            s++;\n            int tmp = data[s]; data[s] = data[t]; data[t] = tmp;\n        }\n    }\n    int tmp = data[s + 1]; data[s + 1] = data[b]; data[b] = tmp;\n    return s + 1;\n}\n\nvoid mystery_order(int data[], int a, int b) {\n    if (a < b) {\n        int idx = split_around(data, a, b);\n        mystery_order(data, a, idx - 1);\n        mystery_order(data, idx + 1, b);\n    }\n}",
+          "named": "#include <stdio.h>\n\nint partition(int arr[], int low, int high) {\n    int pivot = arr[high];\n    int i = low - 1;\n    for (int j = low; j < high; j++) {\n        if (arr[j] <= pivot) {\n            i++;\n            int tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;\n        }\n    }\n    int tmp = arr[i + 1]; arr[i + 1] = arr[high]; arr[high] = tmp;\n    return i + 1;\n}\n\nvoid quick_sort(int arr[], int low, int high) {\n    if (low < high) {\n        int p = partition(arr, low, high);\n        quick_sort(arr, low, p - 1);\n        quick_sort(arr, p + 1, high);\n    }\n}",
+          "skeleton": "#include <stdio.h>\n\nint partition(int arr[], int low, int high) {\n    int pivot = {{b1}};\n    int i = low - 1;\n    for (int j = low; j < high; j++) {\n        if ({{b2}}) {\n            i++;\n            int tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;\n        }\n    }\n    int tmp = arr[i + 1]; arr[i + 1] = arr[high]; arr[high] = tmp;\n    return {{b3}};\n}\n\nvoid quick_sort(int arr[], int low, int high) {\n    if ({{b4}}) {\n        int p = partition(arr, low, high);\n        quick_sort(arr, low, {{b5}});\n        quick_sort(arr, p + 1, high);\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["arr[high]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Lomuto bölümlemesinde alt dizinin son elemanı (`arr[high]`) pivot seçilir.",
+                "en": "Lomuto partition picks the last element of the range (`arr[high]`) as the pivot."
+              },
+              "tests": {
+                "positive": ["arr[high]", "arr[ high ]"],
+                "negative": ["arr[low]", "high"]
+              }
+            },
+            "b2": {
+              "canonical": ["arr[j] <= pivot", "pivot >= arr[j]", "arr[j] < pivot"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Taranan `arr[j]` elemanı pivottan küçük veya eşitse (`arr[j] <= pivot`) sol bölgeye dahil edilir.",
+                "en": "Include `arr[j]` in the left partition whenever `arr[j] <= pivot`."
+              },
+              "tests": {
+                "positive": ["arr[j] <= pivot", "pivot >= arr[j]"],
+                "negative": ["arr[j] > pivot", "arr[i] <= pivot"]
+              }
+            },
+            "b3": {
+              "canonical": ["i + 1", "1 + i"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Pivotun yerleştiği nihai indeks `i + 1` konumudur; bu indeksi döndür.",
+                "en": "Return the pivot's final resting index (`i + 1`)."
+              },
+              "tests": {
+                "positive": ["i + 1", "i+1"],
+                "negative": ["i", "high"]
+              }
+            },
+            "b4": {
+              "canonical": ["low < high", "high > low"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Alt dizide en az iki eleman varsa (`low < high`) bölümleme ve özyineleme yap.",
+                "en": "Recurse only while the range contains at least two elements (`low < high`)."
+              },
+              "tests": {
+                "positive": ["low < high", "high > low"],
+                "negative": ["low <= high", "low > high"]
+              }
+            },
+            "b5": {
+              "canonical": ["p - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Pivot (`p`) zaten nihai yerindedir; sol çağrı `p - 1` indeksine kadar gitmelidir.",
+                "en": "Pivot `p` is already in its final spot; sort the left side up to `p - 1`."
+              },
+              "tests": {
+                "positive": ["p - 1", "p-1"],
+                "negative": ["p", "p + 1"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryPartition {\n    public static void reorder(int[] data, int a, int b) {\n        if (a < b) {\n            int idx = divide(data, a, b);\n            reorder(data, a, idx - 1);\n            reorder(data, idx + 1, b);\n        }\n    }\n\n    private static int divide(int[] data, int a, int b) {\n        int anchor = data[b];\n        int s = a - 1;\n        for (int t = a; t < b; t++) {\n            if (data[t] <= anchor) {\n                s++;\n                int tmp = data[s]; data[s] = data[t]; data[t] = tmp;\n            }\n        }\n        int tmp = data[s + 1]; data[s + 1] = data[b]; data[b] = tmp;\n        return s + 1;\n    }\n}",
+          "named": "public class QuickSort {\n    public static void quickSort(int[] arr, int low, int high) {\n        if (low < high) {\n            int p = partition(arr, low, high);\n            quickSort(arr, low, p - 1);\n            quickSort(arr, p + 1, high);\n        }\n    }\n\n    private static int partition(int[] arr, int low, int high) {\n        int pivot = arr[high];\n        int i = low - 1;\n        for (int j = low; j < high; j++) {\n            if (arr[j] <= pivot) {\n                i++;\n                int tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;\n            }\n        }\n        int tmp = arr[i + 1]; arr[i + 1] = arr[high]; arr[high] = tmp;\n        return i + 1;\n    }\n}",
+          "skeleton": "public class QuickSort {\n    public static void quickSort(int[] arr, int low, int high) {\n        if ({{b1}}) {\n            int p = partition(arr, low, high);\n            quickSort(arr, low, {{b2}});\n            quickSort(arr, p + 1, high);\n        }\n    }\n\n    private static int partition(int[] arr, int low, int high) {\n        int pivot = {{b3}};\n        int i = low - 1;\n        for (int j = low; j < high; j++) {\n            if ({{b4}}) {\n                i++;\n                int tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;\n            }\n        }\n        int tmp = arr[i + 1]; arr[i + 1] = arr[high]; arr[high] = tmp;\n        return {{b5}};\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["low < high", "high > low"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Alt dizide sıralanacak en az 2 eleman varsa (`low < high`) devam et.",
+                "en": "Proceed only when `low < high`."
+              },
+              "tests": {
+                "positive": ["low < high", "high > low"],
+                "negative": ["low <= high"]
+              }
+            },
+            "b2": {
+              "canonical": ["p - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Pivotun (`p`) solunda kalan alt aralığın üst sınırı `p - 1` olmalıdır.",
+                "en": "The left subarray ends right before the pivot (`p - 1`)."
+              },
+              "tests": {
+                "positive": ["p - 1"],
+                "negative": ["p", "high - 1"]
+              }
+            },
+            "b3": {
+              "canonical": ["arr[high]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Son elemanı (`arr[high]`) pivot olarak seç.",
+                "en": "Select `arr[high]` as the pivot value."
+              },
+              "tests": {
+                "positive": ["arr[high]"],
+                "negative": ["arr[low]", "high"]
+              }
+            },
+            "b4": {
+              "canonical": ["arr[j] <= pivot", "pivot >= arr[j]", "arr[j] < pivot"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`arr[j]` değeri pivottan küçük veya eşit mi kontrol et (`arr[j] <= pivot`).",
+                "en": "Check whether `arr[j] <= pivot`."
+              },
+              "tests": {
+                "positive": ["arr[j] <= pivot", "pivot >= arr[j]"],
+                "negative": ["arr[j] > pivot"]
+              }
+            },
+            "b5": {
+              "canonical": ["i + 1", "1 + i"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Pivotun yerleştiği indeks olan `i + 1` değerini döndür.",
+                "en": "Return the pivot index `i + 1`."
+              },
+              "tests": {
+                "positive": ["i + 1"],
+                "negative": ["i", "j"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def split_range(seq, a, b):\n    anchor = seq[b]\n    s = a - 1\n    for t in range(a, b):\n        if seq[t] <= anchor:\n            s += 1\n            seq[s], seq[t] = seq[t], seq[s]\n    seq[s + 1], seq[b] = seq[b], seq[s + 1]\n    return s + 1\n\ndef mystery_arrange(seq, a, b):\n    if a < b:\n        idx = split_range(seq, a, b)\n        mystery_arrange(seq, a, idx - 1)\n        mystery_arrange(seq, idx + 1, b)",
+          "named": "def partition(arr, low, high):\n    pivot = arr[high]\n    i = low - 1\n    for j in range(low, high):\n        if arr[j] <= pivot:\n            i += 1\n            arr[i], arr[j] = arr[j], arr[i]\n    arr[i + 1], arr[high] = arr[high], arr[i + 1]\n    return i + 1\n\ndef quick_sort(arr, low, high):\n    if low < high:\n        p = partition(arr, low, high)\n        quick_sort(arr, low, p - 1)\n        quick_sort(arr, p + 1, high)",
+          "skeleton": "def partition(arr, low, high):\n    pivot = {{b1}}\n    i = low - 1\n    for j in range(low, high):\n        if {{b2}}:\n            i += 1\n            {{b3}}\n    arr[i + 1], arr[high] = arr[high], arr[i + 1]\n    return {{b4}}\n\ndef quick_sort(arr, low, high):\n    if low < high:\n        p = partition(arr, low, high)\n        quick_sort(arr, low, {{b5}})\n        quick_sort(arr, p + 1, high)",
+          "blanks": {
+            "b1": {
+              "canonical": ["arr[high]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Alt aralığın son elemanını (`arr[high]`) pivot seç.",
+                "en": "Choose `arr[high]` as the pivot."
+              },
+              "tests": {
+                "positive": ["arr[high]"],
+                "negative": ["arr[-1]", "arr[low]"]
+              }
+            },
+            "b2": {
+              "canonical": ["arr[j] <= pivot", "pivot >= arr[j]", "arr[j] < pivot"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`arr[j]` pivottan küçük veya eşitse sol bölge sınırını genişlet (`arr[j] <= pivot`).",
+                "en": "Expand the left region when `arr[j] <= pivot`."
+              },
+              "tests": {
+                "positive": ["arr[j] <= pivot", "pivot >= arr[j]"],
+                "negative": ["arr[j] > pivot"]
+              }
+            },
+            "b3": {
+              "canonical": ["arr[i], arr[j] = arr[j], arr[i]", "arr[j], arr[i] = arr[i], arr[j]"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Python'un çoklu (tuple) atamasıyla `arr[i]` ve `arr[j]` elemanlarını tek satırda takas et.",
+                "en": "Swap `arr[i]` and `arr[j]` in-place using Python tuple unpacking: `arr[i], arr[j] = arr[j], arr[i]`."
+              },
+              "tests": {
+                "positive": ["arr[i], arr[j] = arr[j], arr[i]", "arr[i],arr[j]=arr[j],arr[i]"],
+                "negative": ["arr[i] = arr[j]", "arr[i], arr[j] = arr[i], arr[j]"]
+              }
+            },
+            "b4": {
+              "canonical": ["i + 1", "1 + i"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Pivotun yerleştiği `i + 1` indeksini döndür.",
+                "en": "Return the pivot index `i + 1`."
+              },
+              "tests": {
+                "positive": ["i + 1"],
+                "negative": ["i"]
+              }
+            },
+            "b5": {
+              "canonical": ["p - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol alt çağrıda pivotun bir soluna (`p - 1`) kadar sırala.",
+                "en": "Sort the left partition up to `p - 1`."
+              },
+              "tests": {
+                "positive": ["p - 1"],
+                "negative": ["p"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "heap-sort",
+      "complexity": {
+        "best": "O(n log n)",
+        "average": "O(n log n)",
+        "worst": "O(n log n)",
+        "space": "O(1)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Yığın Sıralaması (In-Place Max-Heap Sort)",
+          "category": "Sıralama Algoritmaları",
+          "summary": "Diziyi önce yerinde bir maksimum yığına (max-heap) dönüştürür, ardından en büyük kökü sona alıp yığın boyutunu daraltarak O(n log n) en kötü durum garantisiyle sıralar.",
+          "steps": [
+            "Son yaprak olmayan düğümden (`n / 2 - 1`) geriye `0`'a kadar `sift_down` uygulayarak O(n) zamanda max-heap kur.",
+            "Her adımda kök `arr[0]` (en büyük eleman) ile sıralanmamış bölgenin sonundaki `arr[end]` elemanını takas et.",
+            "Yığın boyutunu `end` olarak daraltıp yeni kökü (`0`) aşağı süzerek (`sift_down`) yığın özelliğini onar.",
+            "`sift_down` içinde sol (`2 * i + 1`) ve sağ (`2 * i + 2`) çocuklarla karşılaştırıp en büyük çocukla yer değiştir."
+          ],
+          "langNotes": {
+            "c": "Yığın kurma (heapify) işlemi yaprak olmayan `n / 2 - 1` indeksinden aşağı doğru yapıldığında O(n) zamanda tamamlanır ve ek bellek (`O(1)`) gerektirmez.",
+            "java": "Java'da `PriorityQueue` varsayılan olarak min-heap ve O(n) ek alan kullanır; yerinde dizi sıralaması için `0`-tabanlı indekslerde `2 * i + 1` sol çocuktur.",
+            "python": "Python'un `heapq` modülü yalnızca min-heap sunar ve ekstra liste gerektirir; yerinde (in-place) max-heap sıralaması `sift_down` ile doğrudan yazılır."
+          }
+        },
+        "en": {
+          "name": "In-Place Max-Heap Sort",
+          "category": "Sorting Algorithms",
+          "summary": "Transforms the array into a max-heap in-place in O(n) time, then repeatedly swaps the maximum root to the end and restores the heap property.",
+          "steps": [
+            "Build a max-heap bottom-up by running `sift_down` from the last non-leaf index (`n / 2 - 1`) down to `0`.",
+            "Repeatedly swap `arr[0]` (current maximum) with `arr[end]` at the end of the shrinking heap.",
+            "Restore the max-heap invariant from root `0` within size `end` using `sift_down`.",
+            "Inside `sift_down`, compare `left = 2 * i + 1` and `right = 2 * i + 2` against `largest` and swap until settled."
+          ],
+          "langNotes": {
+            "c": "Bottom-up heap construction runs in O(n) time with strict O(1) auxiliary space and deterministic O(n log n) worst-case bounds.",
+            "java": "Java's `PriorityQueue` is a min-heap requiring extra space; an array-backed 0-indexed max-heap computes children at `2 * i + 1` and `2 * i + 2`.",
+            "python": "Python's `heapq` module only implements a min-heap; in-place max-heap sort uses `2 * i + 1` and `2 * i + 2` with tuple swaps."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdio.h>\n\nvoid adjust_down(int buf[], int len, int idx) {\n    while (1) {\n        int best = idx;\n        int c1 = 2 * idx + 1;\n        int c2 = 2 * idx + 2;\n        if (c1 < len && buf[c1] > buf[best]) best = c1;\n        if (c2 < len && buf[c2] > buf[best]) best = c2;\n        if (best == idx) break;\n        int tmp = buf[idx]; buf[idx] = buf[best]; buf[best] = tmp;\n        idx = best;\n    }\n}\n\nvoid mystery_tree_order(int buf[], int len) {\n    for (int i = len / 2 - 1; i >= 0; i--) adjust_down(buf, len, i);\n    for (int end = len - 1; end > 0; end--) {\n        int tmp = buf[0]; buf[0] = buf[end]; buf[end] = tmp;\n        adjust_down(buf, end, 0);\n    }\n}",
+          "named": "#include <stdio.h>\n\nvoid sift_down(int arr[], int n, int i) {\n    while (1) {\n        int largest = i;\n        int left = 2 * i + 1;\n        int right = 2 * i + 2;\n        if (left < n && arr[left] > arr[largest]) largest = left;\n        if (right < n && arr[right] > arr[largest]) largest = right;\n        if (largest == i) break;\n        int tmp = arr[i]; arr[i] = arr[largest]; arr[largest] = tmp;\n        i = largest;\n    }\n}\n\nvoid heap_sort(int arr[], int n) {\n    for (int i = n / 2 - 1; i >= 0; i--) sift_down(arr, n, i);\n    for (int end = n - 1; end > 0; end--) {\n        int tmp = arr[0]; arr[0] = arr[end]; arr[end] = tmp;\n        sift_down(arr, end, 0);\n    }\n}",
+          "skeleton": "#include <stdio.h>\n\nvoid sift_down(int arr[], int n, int i) {\n    while (1) {\n        int largest = i;\n        int left = {{b1}};\n        int right = 2 * i + 2;\n        if (left < n && arr[left] > arr[largest]) largest = left;\n        if (right < n && arr[right] > arr[largest]) largest = right;\n        if ({{b2}}) break;\n        int tmp = arr[i]; arr[i] = arr[largest]; arr[largest] = tmp;\n        i = largest;\n    }\n}\n\nvoid heap_sort(int arr[], int n) {\n    for (int i = {{b3}}; i >= 0; i--) sift_down(arr, n, i);\n    for (int end = n - 1; end > 0; end--) {\n        int tmp = arr[0]; arr[0] = arr[end]; arr[end] = tmp;\n        {{b4}};\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["2 * i + 1", "2*i+1", "i * 2 + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "0-tabanlı ikili ağaç dizisinde `i` düğümünün sol çocuğu `2 * i + 1` indeksindedir.",
+                "en": "In a 0-indexed binary heap array, the left child of `i` sits at `2 * i + 1`."
+              },
+              "tests": {
+                "positive": ["2 * i + 1", "2*i+1", "i * 2 + 1"],
+                "negative": ["2 * i", "2 * i + 2"]
+              }
+            },
+            "b2": {
+              "canonical": ["largest == i", "i == largest"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Eğer `largest` hâlâ `i` ise (çocuklardan büyükse) yığın özelliği sağlanmıştır, döngüden çık.",
+                "en": "If `largest == i`, the node already dominates both children; break out."
+              },
+              "tests": {
+                "positive": ["largest == i", "i == largest"],
+                "negative": ["largest != i", "i == 0"]
+              }
+            },
+            "b3": {
+              "canonical": ["n / 2 - 1", "(n / 2) - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yaprak olmayan son düğüm `n / 2 - 1` indeksindedir; yığın buradan yukarı kurulur.",
+                "en": "Start bottom-up heapify at the last internal node `n / 2 - 1`."
+              },
+              "tests": {
+                "positive": ["n / 2 - 1", "(n / 2) - 1"],
+                "negative": ["n - 1", "n / 2"]
+              }
+            },
+            "b4": {
+              "canonical": ["sift_down(arr, end, 0)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Sona alınan elemandan sonra boyutu `end` olan yığının kökünü (`0`) yeniden süz: `sift_down(arr, end, 0)`.",
+                "en": "Restore the heap of size `end` starting at root `0`: `sift_down(arr, end, 0)`."
+              },
+              "tests": {
+                "positive": ["sift_down(arr, end, 0)"],
+                "negative": ["sift_down(arr, n, 0)", "sift_down(arr, end, end)"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryTreeOrder {\n    private static void adjustDown(int[] buf, int len, int idx) {\n        while (true) {\n            int best = idx;\n            int c1 = 2 * idx + 1;\n            int c2 = 2 * idx + 2;\n            if (c1 < len && buf[c1] > buf[best]) best = c1;\n            if (c2 < len && buf[c2] > buf[best]) best = c2;\n            if (best == idx) break;\n            int tmp = buf[idx]; buf[idx] = buf[best]; buf[best] = tmp;\n            idx = best;\n        }\n    }\n\n    public static void reorder(int[] buf) {\n        int n = buf.length;\n        for (int i = n / 2 - 1; i >= 0; i--) adjustDown(buf, n, i);\n        for (int end = n - 1; end > 0; end--) {\n            int tmp = buf[0]; buf[0] = buf[end]; buf[end] = tmp;\n            adjustDown(buf, end, 0);\n        }\n    }\n}",
+          "named": "public class HeapSort {\n    private static void siftDown(int[] arr, int n, int i) {\n        while (true) {\n            int largest = i;\n            int left = 2 * i + 1;\n            int right = 2 * i + 2;\n            if (left < n && arr[left] > arr[largest]) largest = left;\n            if (right < n && arr[right] > arr[largest]) largest = right;\n            if (largest == i) break;\n            int tmp = arr[i]; arr[i] = arr[largest]; arr[largest] = tmp;\n            i = largest;\n        }\n    }\n\n    public static void heapSort(int[] arr) {\n        int n = arr.length;\n        for (int i = n / 2 - 1; i >= 0; i--) siftDown(arr, n, i);\n        for (int end = n - 1; end > 0; end--) {\n            int tmp = arr[0]; arr[0] = arr[end]; arr[end] = tmp;\n            siftDown(arr, end, 0);\n        }\n    }\n}",
+          "skeleton": "public class HeapSort {\n    private static void siftDown(int[] arr, int n, int i) {\n        while (true) {\n            int largest = i;\n            int left = {{b1}};\n            int right = 2 * i + 2;\n            if (left < n && arr[left] > arr[largest]) largest = left;\n            if (right < n && arr[right] > arr[largest]) largest = right;\n            if ({{b2}}) break;\n            int tmp = arr[i]; arr[i] = arr[largest]; arr[largest] = tmp;\n            i = largest;\n        }\n    }\n\n    public static void heapSort(int[] arr) {\n        int n = arr.length;\n        for (int i = {{b3}}; i >= 0; i--) siftDown(arr, n, i);\n        for (int end = n - 1; end > 0; end--) {\n            int tmp = arr[0]; arr[0] = arr[end]; arr[end] = tmp;\n            {{b4}};\n        }\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["2 * i + 1", "i * 2 + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`i` düğümünün sol çocuğunun indeksi `2 * i + 1`'dir.",
+                "en": "Left child index of `i` is `2 * i + 1`."
+              },
+              "tests": {
+                "positive": ["2 * i + 1", "2*i+1"],
+                "negative": ["2 * i", "2 * i + 2"]
+              }
+            },
+            "b2": {
+              "canonical": ["largest == i", "i == largest"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`largest == i` olduğunda ebeveyn her iki çocuktan da büyüktür; döngüyü sonlandır.",
+                "en": "Stop when `largest == i`."
+              },
+              "tests": {
+                "positive": ["largest == i", "i == largest"],
+                "negative": ["largest != i"]
+              }
+            },
+            "b3": {
+              "canonical": ["n / 2 - 1", "(n / 2) - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Son iç düğüm `n / 2 - 1` indeksinden başlayarak geriye doğru yığın kur.",
+                "en": "Start heap construction from `n / 2 - 1`."
+              },
+              "tests": {
+                "positive": ["n / 2 - 1"],
+                "negative": ["n - 1", "n / 2"]
+              }
+            },
+            "b4": {
+              "canonical": ["siftDown(arr, end, 0)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Daralan yığın boyutu `end` için kök `0`'dan `siftDown(arr, end, 0)` çağır.",
+                "en": "Re-heapify root `0` with reduced size `end`: `siftDown(arr, end, 0)`."
+              },
+              "tests": {
+                "positive": ["siftDown(arr, end, 0)"],
+                "negative": ["siftDown(arr, n, 0)"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def adjust_down(seq, length, idx):\n    while True:\n        best = idx\n        c1 = 2 * idx + 1\n        c2 = 2 * idx + 2\n        if c1 < length and seq[c1] > seq[best]:\n            best = c1\n        if c2 < length and seq[c2] > seq[best]:\n            best = c2\n        if best == idx:\n            break\n        seq[idx], seq[best] = seq[best], seq[idx]\n        idx = best\n\ndef mystery_tree_order(seq):\n    n = len(seq)\n    for i in range(n // 2 - 1, -1, -1):\n        adjust_down(seq, n, i)\n    for end in range(n - 1, 0, -1):\n        seq[0], seq[end] = seq[end], seq[0]\n        adjust_down(seq, end, 0)",
+          "named": "def sift_down(arr, n, i):\n    while True:\n        largest = i\n        left = 2 * i + 1\n        right = 2 * i + 2\n        if left < n and arr[left] > arr[largest]:\n            largest = left\n        if right < n and arr[right] > arr[largest]:\n            largest = right\n        if largest == i:\n            break\n        arr[i], arr[largest] = arr[largest], arr[i]\n        i = largest\n\ndef heap_sort(arr):\n    n = len(arr)\n    for i in range(n // 2 - 1, -1, -1):\n        sift_down(arr, n, i)\n    for end in range(n - 1, 0, -1):\n        arr[0], arr[end] = arr[end], arr[0]\n        sift_down(arr, end, 0)",
+          "skeleton": "def sift_down(arr, n, i):\n    while True:\n        largest = i\n        left = {{b1}}\n        right = 2 * i + 2\n        if left < n and arr[left] > arr[largest]:\n            largest = left\n        if right < n and arr[right] > arr[largest]:\n            largest = right\n        if {{b2}}:\n            break\n        arr[i], arr[largest] = arr[largest], arr[i]\n        i = largest\n\ndef heap_sort(arr):\n    n = len(arr)\n    for i in {{b3}}:\n        sift_down(arr, n, i)\n    for end in range(n - 1, 0, -1):\n        arr[0], arr[end] = arr[end], arr[0]\n        {{b4}}",
+          "blanks": {
+            "b1": {
+              "canonical": ["2 * i + 1", "i * 2 + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol çocuk indeksi `2 * i + 1` olarak hesaplanır.",
+                "en": "Compute the left child index as `2 * i + 1`."
+              },
+              "tests": {
+                "positive": ["2 * i + 1", "2*i+1"],
+                "negative": ["2 * i"]
+              }
+            },
+            "b2": {
+              "canonical": ["largest == i", "i == largest"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`largest == i` ise daha büyük çocuk yoktur, döngüden çık.",
+                "en": "Break when `largest == i`."
+              },
+              "tests": {
+                "positive": ["largest == i"],
+                "negative": ["largest != i"]
+              }
+            },
+            "b3": {
+              "canonical": ["range(n // 2 - 1, -1, -1)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Tamsayı bölmesi `//` ile `n // 2 - 1`'den `0` dahil geriye dön: `range(n // 2 - 1, -1, -1)`.",
+                "en": "Iterate backward from `n // 2 - 1` down to `0`: `range(n // 2 - 1, -1, -1)`."
+              },
+              "tests": {
+                "positive": ["range(n // 2 - 1, -1, -1)"],
+                "negative": ["range(n // 2 - 1, 0, -1)", "range(n / 2 - 1, -1, -1)"]
+              }
+            },
+            "b4": {
+              "canonical": ["sift_down(arr, end, 0)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Küçülen yığın boyutu `end` ile kökten (`0`) aşağı süz: `sift_down(arr, end, 0)`.",
+                "en": "Restore heap of size `end` from root `0`: `sift_down(arr, end, 0)`."
+              },
+              "tests": {
+                "positive": ["sift_down(arr, end, 0)"],
+                "negative": ["sift_down(arr, n, 0)"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "counting-sort",
+      "complexity": {
+        "best": "O(n + k)",
+        "average": "O(n + k)",
+        "worst": "O(n + k)",
+        "space": "O(n + k)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Sayarak Sıralama (Stable Counting Sort)",
+          "category": "Sıralama Algoritmaları",
+          "summary": "Anahtar aralığı [0..k] sınırlı tam sayıları karşılaştırma yapmadan frekans sayacı ve önek toplamı (prefix sum) kullanarak O(n + k) zamanda kararlı (stable) biçimde sıralar.",
+          "steps": [
+            "`0 .. maxVal` aralığı için frekans dizisi (`count`) oluştur ve her elemanın kaç kez geçtiğini say.",
+            "Önek toplamı (`count[i] += count[i - 1]`) hesaplayarak her değerin çıkış dizisindeki son bitiş pozisyonunu bul.",
+            "Kararlılığı (stability) korumak için girdi dizisini SONDAN BAŞA (`n - 1` -> `0`) tara.",
+            "Sayacı önce azalt (`--count[val]`) ve elemanı `output` dizisinde o indekse yaz; sonucu geri kopyala."
+          ],
+          "langNotes": {
+            "c": "Değişken uzunluklu dizi (VLA) `tally[max_val + 1]` C11'de otomatik sıfırlanmaz (`= {0}` VLA'da yasaktır); bu yüzden `for` döngüsüyle veya `calloc` ile sıfırlanmalıdır.",
+            "java": "Java'da `new int[maxVal + 1]` tüm elemanları garantili olarak `0` ile başlatır; tersten tarama (`i = n - 1` -> `0`) Radix Sort gibi kararlı kullanım için şarttır.",
+            "python": "`[0] * (max_val + 1)` ile sıfır dolu sayaç listesi oluşturulur ve sondan başa `reversed(arr)` (veya `range(n - 1, -1, -1)`) ile kararlılık korunur."
+          }
+        },
+        "en": {
+          "name": "Stable Counting Sort",
+          "category": "Sorting Algorithms",
+          "summary": "Sorts bounded non-negative integers in [0..k] without comparisons in O(n + k) time using frequency tallies, prefix sums, and a reverse stable placement pass.",
+          "steps": [
+            "Allocate a frequency array of size `maxVal + 1` and increment `count[x]` for each element `x`.",
+            "Convert frequencies into cumulative prefix sums (`count[i] += count[i - 1]`) to determine output boundaries.",
+            "Traverse the input array BACKWARD (`n - 1` down to `0`) so equal keys preserve their original relative order.",
+            "Decrement `count[arr[i]]` and place `arr[i]` into `output`, then copy `output` back into `arr`."
+          ],
+          "langNotes": {
+            "c": "In C11, a VLA like `int count[max_val + 1]` cannot use `= {0}` initializer syntax; initialize it explicitly via a loop or `calloc`.",
+            "java": "`new int[maxVal + 1]` zero-initializes automatically in Java; walking backward (`n - 1` to `0`) preserves stability for Radix Sort.",
+            "python": "Create `[0] * (max_val + 1)` and iterate `reversed(arr)` so duplicate values keep their original order."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdio.h>\n\nvoid mystery_bucket(int buf[], int len, int limit) {\n    int tally[limit + 1];\n    int res[len];\n    for (int i = 0; i <= limit; i++) tally[i] = 0;\n    for (int i = 0; i < len; i++) tally[buf[i]]++;\n    for (int i = 1; i <= limit; i++) tally[i] += tally[i - 1];\n    for (int i = len - 1; i >= 0; i--) {\n        res[--tally[buf[i]]] = buf[i];\n    }\n    for (int i = 0; i < len; i++) buf[i] = res[i];\n}",
+          "named": "#include <stdio.h>\n\nvoid counting_sort(int arr[], int n, int max_val) {\n    int count[max_val + 1];\n    int output[n];\n    for (int i = 0; i <= max_val; i++) count[i] = 0;\n    for (int i = 0; i < n; i++) count[arr[i]]++;\n    for (int i = 1; i <= max_val; i++) count[i] += count[i - 1];\n    for (int i = n - 1; i >= 0; i--) {\n        output[--count[arr[i]]] = arr[i];\n    }\n    for (int i = 0; i < n; i++) arr[i] = output[i];\n}",
+          "skeleton": "#include <stdio.h>\n\nvoid counting_sort(int arr[], int n, int max_val) {\n    int count[max_val + 1];\n    int output[n];\n    for (int i = 0; i <= max_val; i++) count[i] = 0;\n    for (int i = 0; i < n; i++) {{b1}};\n    for (int i = 1; i <= max_val; i++) {{b2}};\n    for (int i = {{b3}}; i >= 0; i--) {\n        output[{{b4}}] = arr[i];\n    }\n    for (int i = 0; i < n; i++) arr[i] = output[i];\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["count[arr[i]]++", "++count[arr[i]]", "count[arr[i]] += 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Her elemanın değerini indeks olarak kullanıp frekansını 1 artır: `count[arr[i]]++`.",
+                "en": "Increment the frequency bucket for `arr[i]`: `count[arr[i]]++`."
+              },
+              "tests": {
+                "positive": ["count[arr[i]]++", "count[arr[i]] += 1"],
+                "negative": ["count[i]++", "arr[count[i]]++"]
+              }
+            },
+            "b2": {
+              "canonical": ["count[i] += count[i - 1]", "count[i] = count[i] + count[i - 1]"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Birikimli önek toplamı için `count[i]` değerine bir önceki `count[i - 1]` değerini ekle.",
+                "en": "Compute prefix sums via `count[i] += count[i - 1]`."
+              },
+              "tests": {
+                "positive": ["count[i] += count[i - 1]", "count[i] = count[i] + count[i - 1]"],
+                "negative": ["count[i] += count[i + 1]", "count[i] = count[i - 1]"]
+              }
+            },
+            "b3": {
+              "canonical": ["n - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sıralamanın kararlı (stable) olması için sondan (`n - 1`) başa doğru ilerle.",
+                "en": "Walk backward from the last index (`n - 1`) to preserve stability."
+              },
+              "tests": {
+                "positive": ["n - 1"],
+                "negative": ["n", "0"]
+              }
+            },
+            "b4": {
+              "canonical": ["--count[arr[i]]", "count[arr[i]] - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Önce sayacı azaltıp 0-tabanlı çıkış indeksini al (`--count[arr[i]]`).",
+                "en": "Pre-decrement the cumulative count to get the 0-based slot: `--count[arr[i]]`."
+              },
+              "tests": {
+                "positive": ["--count[arr[i]]"],
+                "negative": ["count[arr[i]]++", "count[i]"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryBucketTally {\n    public static void process(int[] buf, int limit) {\n        int n = buf.length;\n        int[] tally = new int[limit + 1];\n        int[] res = new int[n];\n        for (int val : buf) tally[val]++;\n        for (int i = 1; i <= limit; i++) tally[i] += tally[i - 1];\n        for (int i = n - 1; i >= 0; i--) {\n            res[--tally[buf[i]]] = buf[i];\n        }\n        System.arraycopy(res, 0, buf, 0, n);\n    }\n}",
+          "named": "public class CountingSort {\n    public static void countingSort(int[] arr, int maxVal) {\n        int n = arr.length;\n        int[] count = new int[maxVal + 1];\n        int[] output = new int[n];\n        for (int x : arr) count[x]++;\n        for (int i = 1; i <= maxVal; i++) count[i] += count[i - 1];\n        for (int i = n - 1; i >= 0; i--) {\n            output[--count[arr[i]]] = arr[i];\n        }\n        System.arraycopy(output, 0, arr, 0, n);\n    }\n}",
+          "skeleton": "public class CountingSort {\n    public static void countingSort(int[] arr, int maxVal) {\n        int n = arr.length;\n        int[] count = new int[maxVal + 1];\n        int[] output = new int[n];\n        for (int x : arr) {{b1}};\n        for (int i = 1; i <= maxVal; i++) {{b2}};\n        for (int i = {{b3}}; i >= 0; i--) {\n            output[{{b4}}] = arr[i];\n        }\n        System.arraycopy(output, 0, arr, 0, n);\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["count[x]++", "++count[x]", "count[x] += 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Her `x` değeri için sayaç dizisini artır: `count[x]++`.",
+                "en": "Tally each element `x` with `count[x]++`."
+              },
+              "tests": {
+                "positive": ["count[x]++", "count[x] += 1"],
+                "negative": ["count[n]++"]
+              }
+            },
+            "b2": {
+              "canonical": ["count[i] += count[i - 1]", "count[i] = count[i] + count[i - 1]"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Önek toplamı için `count[i] += count[i - 1]` yaz.",
+                "en": "Accumulate prefix sums: `count[i] += count[i - 1]`."
+              },
+              "tests": {
+                "positive": ["count[i] += count[i - 1]"],
+                "negative": ["count[i] += count[i + 1]"]
+              }
+            },
+            "b3": {
+              "canonical": ["n - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Kararlılık için `n - 1`'den `0`'a geriye doğru tara.",
+                "en": "Traverse backward from `n - 1` down to `0`."
+              },
+              "tests": {
+                "positive": ["n - 1"],
+                "negative": ["n"]
+              }
+            },
+            "b4": {
+              "canonical": ["--count[arr[i]]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Çıkış konumunu elde etmek için `count[arr[i]]` değerini önce 1 azalt (`--count[arr[i]]`).",
+                "en": "Pre-decrement the slot index: `--count[arr[i]]`."
+              },
+              "tests": {
+                "positive": ["--count[arr[i]]"],
+                "negative": ["count[arr[i]]++"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_bucket(seq, limit):\n    tally = [0] * (limit + 1)\n    res = [0] * len(seq)\n    for val in seq:\n        tally[val] += 1\n    for i in range(1, limit + 1):\n        tally[i] += tally[i - 1]\n    for val in reversed(seq):\n        tally[val] -= 1\n        res[tally[val]] = val\n    return res",
+          "named": "def counting_sort(arr, max_val):\n    count = [0] * (max_val + 1)\n    output = [0] * len(arr)\n    for x in arr:\n        count[x] += 1\n    for i in range(1, max_val + 1):\n        count[i] += count[i - 1]\n    for x in reversed(arr):\n        count[x] -= 1\n        output[count[x]] = x\n    return output",
+          "skeleton": "def counting_sort(arr, max_val):\n    count = [0] * (max_val + 1)\n    output = [0] * len(arr)\n    for x in arr:\n        {{b1}}\n    for i in range(1, max_val + 1):\n        {{b2}}\n    for x in {{b3}}:\n        count[x] -= 1\n        {{b4}}\n    return output",
+          "blanks": {
+            "b1": {
+              "canonical": ["count[x] += 1", "count[x] = count[x] + 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`x` anahtarının sayacını 1 artır: `count[x] += 1`.",
+                "en": "Increment the tally for `x`: `count[x] += 1`."
+              },
+              "tests": {
+                "positive": ["count[x] += 1", "count[x] = count[x] + 1"],
+                "negative": ["count[x]++"]
+              }
+            },
+            "b2": {
+              "canonical": ["count[i] += count[i - 1]", "count[i] = count[i] + count[i - 1]"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Birikimli toplamı hesapla: `count[i] += count[i - 1]`.",
+                "en": "Accumulate prefix sums: `count[i] += count[i - 1]`."
+              },
+              "tests": {
+                "positive": ["count[i] += count[i - 1]"],
+                "negative": ["count[i] += count[i + 1]"]
+              }
+            },
+            "b3": {
+              "canonical": ["reversed(arr)", "arr[::-1]"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Kararlı sıralama için listeyi tersten dolaş (`reversed(arr)` veya `arr[::-1]`).",
+                "en": "Iterate `arr` in reverse (`reversed(arr)` or `arr[::-1]`) to stay stable."
+              },
+              "tests": {
+                "positive": ["reversed(arr)", "arr[::-1]"],
+                "negative": ["arr", "sorted(arr)"]
+              }
+            },
+            "b4": {
+              "canonical": ["output[count[x]] = x"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Azaltılan `count[x]` indeksine `x` elemanını yerleştir: `output[count[x]] = x`.",
+                "en": "Place `x` at its computed position: `output[count[x]] = x`."
+              },
+              "tests": {
+                "positive": ["output[count[x]] = x"],
+                "negative": ["output[x] = count[x]"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bubble-sort-optimized",
+      "complexity": {
+        "best": "O(n)",
+        "average": "O(n²)",
+        "worst": "O(n²)",
+        "space": "O(1)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Erken Çıkışlı Kabarcık Sıralama (Early-Exit Bubble Sort)",
+          "category": "Sıralama Algoritmaları",
+          "summary": "Komşu elemanları karşılaştırıp yer değiştirerek her turda en büyük elemanı sona taşır; bir turda hiç takas yapılmazsa dizinin sıralı olduğunu anlayıp O(n) en iyi durumla erken çıkar.",
+          "steps": [
+            "`i = 0 .. n - 2` turlarında `swapped = false / 0` bayrağını sıfırla.",
+            "İç döngüde henüz yerine oturmamış bölgeyi (`j = 0 .. n - 2 - i`) tara.",
+            "`arr[j] > arr[j + 1]` ise iki komşu elemanı takas et ve `swapped` bayrağını `1 / true` yap.",
+            "Tur sonunda `swapped` hâlâ sıfır/false ise kalan turları atlayarak döngüyü kır (`break`)."
+          ],
+          "langNotes": {
+            "c": "Erken çıkış bayrağı (`if (!swapped) break;`) olmadan Bubble Sort zaten sıralı dizilerde bile O(n²) karşılaştırma yapar.",
+            "java": "`j < n - 1 - i` sınırı sayesinde her tur sonunda sona yerleşmiş `i` adet büyük eleman bir daha gereksiz yere kontrol edilmez.",
+            "python": "Tuple takası `arr[j], arr[j + 1] = arr[j + 1], arr[j]` ve `if not swapped: break` ile çok yalın ifade edilir."
+          }
+        },
+        "en": {
+          "name": "Early-Exit Bubble Sort",
+          "category": "Sorting Algorithms",
+          "summary": "Repeatedly swaps adjacent out-of-order pairs so the largest element bubbles to the end of each pass, breaking early in O(n) if a full pass completes with zero swaps.",
+          "steps": [
+            "At the start of pass `i` (`0 .. n - 2`), reset `swapped = false`.",
+            "Scan adjacent pairs `j` from `0` up to `n - 2 - i` (excluding the sorted suffix).",
+            "Whenever `arr[j] > arr[j + 1]`, swap them and set `swapped = true`.",
+            "If `!swapped` after the inner pass, break immediately because the array is already sorted."
+          ],
+          "langNotes": {
+            "c": "Without the `swapped` early-exit flag, even an already-sorted array wastes O(n²) comparisons.",
+            "java": "Bounding `j < n - 1 - i` avoids re-checking the `i` largest elements already locked at the tail.",
+            "python": "Uses Python tuple swapping `arr[j], arr[j + 1] = arr[j + 1], arr[j]` and `if not swapped: break`."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdio.h>\n\nvoid mystery_pass_swap(int data[], int len) {\n    for (int i = 0; i < len - 1; i++) {\n        int changed = 0;\n        for (int j = 0; j < len - 1 - i; j++) {\n            if (data[j] > data[j + 1]) {\n                int tmp = data[j]; data[j] = data[j + 1]; data[j + 1] = tmp;\n                changed = 1;\n            }\n        }\n        if (!changed) break;\n    }\n}",
+          "named": "#include <stdio.h>\n\nvoid bubble_sort(int arr[], int n) {\n    for (int i = 0; i < n - 1; i++) {\n        int swapped = 0;\n        for (int j = 0; j < n - 1 - i; j++) {\n            if (arr[j] > arr[j + 1]) {\n                int tmp = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = tmp;\n                swapped = 1;\n            }\n        }\n        if (!swapped) break;\n    }\n}",
+          "skeleton": "#include <stdio.h>\n\nvoid bubble_sort(int arr[], int n) {\n    for (int i = 0; i < n - 1; i++) {\n        int swapped = 0;\n        for (int j = 0; {{b1}}; j++) {\n            if ({{b2}}) {\n                int tmp = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = tmp;\n                {{b3}};\n            }\n        }\n        if ({{b4}}) break;\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["j < n - 1 - i", "j < n - i - 1", "j <= n - 2 - i"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`arr[j + 1]` erişimi taşmasın ve sondaki `i` sıralı eleman tekrar taranmasın diye `j < n - 1 - i` yaz.",
+                "en": "Bound `j < n - 1 - i` so `arr[j + 1]` stays in bounds and skips the sorted tail."
+              },
+              "tests": {
+                "positive": ["j < n - 1 - i", "j < n - i - 1"],
+                "negative": ["j < n", "j <= n - 1"]
+              }
+            },
+            "b2": {
+              "canonical": ["arr[j] > arr[j + 1]", "arr[j + 1] < arr[j]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Soldaki komşu sağdakinden büyükse (`arr[j] > arr[j + 1]`) takas gerekir.",
+                "en": "Swap when the left neighbor exceeds the right (`arr[j] > arr[j + 1]`)."
+              },
+              "tests": {
+                "positive": ["arr[j] > arr[j + 1]", "arr[j + 1] < arr[j]"],
+                "negative": ["arr[j] < arr[j + 1]"]
+              }
+            },
+            "b3": {
+              "canonical": ["swapped = 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Bu turda en az bir takas yapıldığını kaydet: `swapped = 1`.",
+                "en": "Record that a swap occurred during this pass: `swapped = 1`."
+              },
+              "tests": {
+                "positive": ["swapped = 1"],
+                "negative": ["swapped = 0", "break"]
+              }
+            },
+            "b4": {
+              "canonical": ["!swapped", "swapped == 0", "0 == swapped"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hiç takas yapılmadıysa (`!swapped`) dizi zaten sıralıdır; erken çık.",
+                "en": "Break early if no swaps occurred (`!swapped`)."
+              },
+              "tests": {
+                "positive": ["!swapped", "swapped == 0"],
+                "negative": ["swapped", "swapped == 1"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryPassSwap {\n    public static void arrange(int[] data) {\n        int n = data.length;\n        for (int i = 0; i < n - 1; i++) {\n            boolean changed = false;\n            for (int j = 0; j < n - 1 - i; j++) {\n                if (data[j] > data[j + 1]) {\n                    int tmp = data[j]; data[j] = data[j + 1]; data[j + 1] = tmp;\n                    changed = true;\n                }\n            }\n            if (!changed) break;\n        }\n    }\n}",
+          "named": "public class BubbleSortOptimized {\n    public static void bubbleSort(int[] arr) {\n        int n = arr.length;\n        for (int i = 0; i < n - 1; i++) {\n            boolean swapped = false;\n            for (int j = 0; j < n - 1 - i; j++) {\n                if (arr[j] > arr[j + 1]) {\n                    int tmp = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = tmp;\n                    swapped = true;\n                }\n            }\n            if (!swapped) break;\n        }\n    }\n}",
+          "skeleton": "public class BubbleSortOptimized {\n    public static void bubbleSort(int[] arr) {\n        int n = arr.length;\n        for (int i = 0; i < n - 1; i++) {\n            boolean swapped = false;\n            for (int j = 0; {{b1}}; j++) {\n                if ({{b2}}) {\n                    int tmp = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = tmp;\n                    {{b3}};\n                }\n            }\n            if ({{b4}}) break;\n        }\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["j < n - 1 - i", "j < n - i - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`j` üst sınırı `n - 1 - i` olmalıdır.",
+                "en": "Set the inner upper bound to `j < n - 1 - i`."
+              },
+              "tests": {
+                "positive": ["j < n - 1 - i", "j < n - i - 1"],
+                "negative": ["j < n"]
+              }
+            },
+            "b2": {
+              "canonical": ["arr[j] > arr[j + 1]", "arr[j + 1] < arr[j]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Komşu elemanları `arr[j] > arr[j + 1]` ile karşılaştır.",
+                "en": "Compare adjacent elements with `arr[j] > arr[j + 1]`."
+              },
+              "tests": {
+                "positive": ["arr[j] > arr[j + 1]"],
+                "negative": ["arr[j] < arr[j + 1]"]
+              }
+            },
+            "b3": {
+              "canonical": ["swapped = true"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Takas gerçekleştiği için `swapped = true` olarak işaretle.",
+                "en": "Mark `swapped = true` after swapping."
+              },
+              "tests": {
+                "positive": ["swapped = true"],
+                "negative": ["swapped = false"]
+              }
+            },
+            "b4": {
+              "canonical": ["!swapped", "swapped == false"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Turda hiç takas olmadıysa (`!swapped`) döngüyü erken bitir.",
+                "en": "Exit early when `!swapped`."
+              },
+              "tests": {
+                "positive": ["!swapped", "swapped == false"],
+                "negative": ["swapped"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_pass_swap(seq):\n    n = len(seq)\n    for i in range(n - 1):\n        changed = False\n        for j in range(n - 1 - i):\n            if seq[j] > seq[j + 1]:\n                seq[j], seq[j + 1] = seq[j + 1], seq[j]\n                changed = True\n        if not changed:\n            break\n    return seq",
+          "named": "def bubble_sort(arr):\n    n = len(arr)\n    for i in range(n - 1):\n        swapped = False\n        for j in range(n - 1 - i):\n            if arr[j] > arr[j + 1]:\n                arr[j], arr[j + 1] = arr[j + 1], arr[j]\n                swapped = True\n        if not swapped:\n            break\n    return arr",
+          "skeleton": "def bubble_sort(arr):\n    n = len(arr)\n    for i in range(n - 1):\n        swapped = False\n        for j in {{b1}}:\n            if {{b2}}:\n                arr[j], arr[j + 1] = arr[j + 1], arr[j]\n                {{b3}}\n        if {{b4}}:\n            break\n    return arr",
+          "blanks": {
+            "b1": {
+              "canonical": ["range(n - 1 - i)", "range(0, n - 1 - i)", "range(n - i - 1)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Her turda `i` eleman sona sabitlendiği için `range(n - 1 - i)` kullan.",
+                "en": "Iterate over `range(n - 1 - i)` on pass `i`."
+              },
+              "tests": {
+                "positive": ["range(n - 1 - i)", "range(0, n - 1 - i)"],
+                "negative": ["range(n)"]
+              }
+            },
+            "b2": {
+              "canonical": ["arr[j] > arr[j + 1]", "arr[j + 1] < arr[j]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "İki komşu ters sırada mı kontrol et: `arr[j] > arr[j + 1]`.",
+                "en": "Check if adjacent pair is inverted: `arr[j] > arr[j + 1]`."
+              },
+              "tests": {
+                "positive": ["arr[j] > arr[j + 1]"],
+                "negative": ["arr[j] < arr[j + 1]"]
+              }
+            },
+            "b3": {
+              "canonical": ["swapped = True"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Takas yapıldığını belirtmek için `swapped = True` ata.",
+                "en": "Set `swapped = True`."
+              },
+              "tests": {
+                "positive": ["swapped = True"],
+                "negative": ["swapped = False"]
+              }
+            },
+            "b4": {
+              "canonical": ["not swapped", "swapped == False"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Python'da erken çıkış kontrolü: `not swapped`.",
+                "en": "Check early-exit condition: `not swapped`."
+              },
+              "tests": {
+                "positive": ["not swapped", "swapped == False"],
+                "negative": ["swapped", "!swapped"]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

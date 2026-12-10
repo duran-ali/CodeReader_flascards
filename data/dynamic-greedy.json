@@ -1,0 +1,1055 @@
+{
+  "conceptId": "dynamic-greedy",
+  "algorithms": [
+    {
+      "id": "kadane-max-subarray",
+      "complexity": {
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Kadane Maksimum Alt Dizi Toplamı (Kadane's Algorithm)",
+          "category": "Dinamik Programlama & Açgözlü",
+          "summary": "Her adımda mevcut alt diziyi uzatmak (`curr_sum + arr[i]`) ile yeni bir alt dizi başlatmak (`arr[i]`) arasında karar vererek en yüksek toplamlı bitişik alt diziyi O(n) zamanda bulur.",
+          "steps": [
+            "`curr_sum` ve `max_sum` değişkenlerini `0` yerine dizinin ilk elemanı (`arr[0]`) ile başlat.",
+            "`i = 1`'den `n - 1`'e kadar her eleman için: `curr_sum + arr[i]` ile `arr[i]` değerlerinden büyük olanı yeni `curr_sum` seç.",
+            "Eğer önceki alt dizi toplamı negatifse yeni elemana yük olur; `curr_sum = arr[i]` ile sıfırdan başlamak daha iyidir.",
+            "Her adımda `max_sum = max(max_sum, curr_sum)` ile küresel en iyi toplamı güncelle."
+          ],
+          "langNotes": {
+            "c": "Tüm elemanları negatif olan dizilerde (ör. `[-5, -2, -9]`) doğru sonuç (`-2`) verebilmek için `curr_sum` ve `max_sum` mutlaka `arr[0]` ile başlatılmalıdır.",
+            "java": "Büyük toplamların `int` taşmasını önlemek için `long currSum` ve `long maxSum` kullanmak güvenlidir.",
+            "python": "`curr_sum = max(x, curr_sum + x)` ve `max_sum = max(max_sum, curr_sum)` ifadeleriyle Python'da son derece okunaklıdır."
+          }
+        },
+        "en": {
+          "name": "Kadane's Maximum Subarray Sum",
+          "category": "Dynamic Programming & Greedy",
+          "summary": "Finds the maximum sum of any non-empty contiguous subarray in O(n) time and O(1) space by deciding at each index whether to extend the prior run or start fresh.",
+          "steps": [
+            "Initialize both `currSum` and `maxSum` to `arr[0]` (handles all-negative arrays cleanly).",
+            "Iterate `i` from `1` to `n - 1`.",
+            "Set `currSum = max(arr[i], currSum + arr[i])` — discard negative prefixes.",
+            "Update `maxSum = max(maxSum, currSum)` at each step and return `maxSum`."
+          ],
+          "langNotes": {
+            "c": "Initializing `curr_sum = arr[0]` and `max_sum = arr[0]` ensures an all-negative array like `[-5, -2, -9]` correctly returns `-2` instead of `0`.",
+            "java": "Promote sums to `long` when array elements can approach `Integer.MAX_VALUE`.",
+            "python": "`for x in arr[1:]: curr_sum = max(x, curr_sum + x)` expresses the DP recurrence directly."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdio.h>\n\nlong long mystery_running_peak(const int seq[], int len) {\n    long long cur = seq[0];\n    long long best = seq[0];\n    for (int i = 1; i < len; i++) {\n        long long ext = cur + seq[i];\n        cur = (seq[i] > ext) ? seq[i] : ext;\n        if (cur > best) best = cur;\n    }\n    return best;\n}",
+          "named": "#include <stdio.h>\n\nlong long kadane_max_sum(const int arr[], int n) {\n    long long curr_sum = arr[0];\n    long long max_sum = arr[0];\n    for (int i = 1; i < n; i++) {\n        long long extended = curr_sum + arr[i];\n        curr_sum = (arr[i] > extended) ? arr[i] : extended;\n        if (curr_sum > max_sum) max_sum = curr_sum;\n    }\n    return max_sum;\n}",
+          "skeleton": "#include <stdio.h>\n\nlong long kadane_max_sum(const int arr[], int n) {\n    long long curr_sum = {{b1}};\n    long long max_sum = arr[0];\n    for (int i = 1; i < n; i++) {\n        long long extended = {{b2}};\n        curr_sum = {{b3}};\n        if ({{b4}}) max_sum = curr_sum;\n    }\n    return max_sum;\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["arr[0]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Tüm sayıların negatif olabilme ihtimaline karşı başlangıç değeri `0` değil `arr[0]` olmalıdır.",
+                "en": "Initialize `curr_sum` to `arr[0]` (not `0`) so all-negative inputs work."
+              },
+              "tests": {
+                "positive": ["arr[0]"],
+                "negative": ["0", "-1"]
+              }
+            },
+            "b2": {
+              "canonical": ["curr_sum + arr[i]", "arr[i] + curr_sum"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Mevcut alt diziyi `arr[i]` ile uzatma seçeneğini hesapla: `curr_sum + arr[i]`.",
+                "en": "Compute the extended sum `curr_sum + arr[i]`."
+              },
+              "tests": {
+                "positive": ["curr_sum + arr[i]", "arr[i] + curr_sum"],
+                "negative": ["max_sum + arr[i]"]
+              }
+            },
+            "b3": {
+              "canonical": ["(arr[i] > extended) ? arr[i] : extended", "arr[i] > extended ? arr[i] : extended"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yeni elemandan sıfırdan başlamak (`arr[i]`) önceki toplama eklemekten (`extended`) büyükse `arr[i]` seç.",
+                "en": "Pick `arr[i]` if it beats `extended`: `(arr[i] > extended) ? arr[i] : extended`."
+              },
+              "tests": {
+                "positive": ["(arr[i] > extended) ? arr[i] : extended", "arr[i] > extended ? arr[i] : extended"],
+                "negative": ["extended", "(arr[i] < extended) ? arr[i] : extended"]
+              }
+            },
+            "b4": {
+              "canonical": ["curr_sum > max_sum", "max_sum < curr_sum"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`curr_sum` şu ana kadarki `max_sum` değerini geçtiyse güncelle (`curr_sum > max_sum`).",
+                "en": "Update `max_sum` when `curr_sum > max_sum`."
+              },
+              "tests": {
+                "positive": ["curr_sum > max_sum", "max_sum < curr_sum"],
+                "negative": ["curr_sum < max_sum"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryRunningPeak {\n    public static long bestSpan(int[] seq) {\n        long cur = seq[0];\n        long best = seq[0];\n        for (int i = 1; i < seq.length; i++) {\n            cur = Math.max(seq[i], cur + seq[i]);\n            best = Math.max(best, cur);\n        }\n        return best;\n    }\n}",
+          "named": "public class KadaneMaxSubarray {\n    public static long maxSubarraySum(int[] arr) {\n        long currSum = arr[0];\n        long maxSum = arr[0];\n        for (int i = 1; i < arr.length; i++) {\n            currSum = Math.max(arr[i], currSum + arr[i]);\n            maxSum = Math.max(maxSum, currSum);\n        }\n        return maxSum;\n    }\n}",
+          "skeleton": "public class KadaneMaxSubarray {\n    public static long maxSubarraySum(int[] arr) {\n        long currSum = {{b1}};\n        long maxSum = arr[0];\n        for (int i = 1; i < arr.length; i++) {\n            currSum = {{b2}};\n            maxSum = {{b3}};\n        }\n        return {{b4}};\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["arr[0]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`currSum` başlangıç değeri `arr[0]` olmalıdır.",
+                "en": "Initialize `currSum` to `arr[0]`."
+              },
+              "tests": {
+                "positive": ["arr[0]"],
+                "negative": ["0"]
+              }
+            },
+            "b2": {
+              "canonical": ["Math.max(arr[i], currSum + arr[i])", "Math.max(currSum + arr[i], arr[i])"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`arr[i]` ile `currSum + arr[i]` değerlerinden büyük olanı `Math.max` ile seç.",
+                "en": "Choose the larger of `arr[i]` and `currSum + arr[i]` via `Math.max`."
+              },
+              "tests": {
+                "positive": ["Math.max(arr[i], currSum + arr[i])", "Math.max(currSum + arr[i], arr[i])"],
+                "negative": ["Math.min(arr[i], currSum + arr[i])"]
+              }
+            },
+            "b3": {
+              "canonical": ["Math.max(maxSum, currSum)", "Math.max(currSum, maxSum)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Küresel en iyi değeri `Math.max(maxSum, currSum)` ile güncelle.",
+                "en": "Update global optimum via `Math.max(maxSum, currSum)`."
+              },
+              "tests": {
+                "positive": ["Math.max(maxSum, currSum)", "Math.max(currSum, maxSum)"],
+                "negative": ["currSum"]
+              }
+            },
+            "b4": {
+              "canonical": ["maxSum"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Döngü sonunda küresel maksimum toplam olan `maxSum` döndürülür.",
+                "en": "Return `maxSum`."
+              },
+              "tests": {
+                "positive": ["maxSum"],
+                "negative": ["currSum"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_running_peak(seq):\n    cur = seq[0]\n    best = seq[0]\n    for val in seq[1:]:\n        cur = max(val, cur + val)\n        best = max(best, cur)\n    return best",
+          "named": "def max_subarray_sum(arr):\n    curr_sum = arr[0]\n    max_sum = arr[0]\n    for x in arr[1:]:\n        curr_sum = max(x, curr_sum + x)\n        max_sum = max(max_sum, curr_sum)\n    return max_sum",
+          "skeleton": "def max_subarray_sum(arr):\n    curr_sum = {{b1}}\n    max_sum = arr[0]\n    for x in arr[1:]:\n        curr_sum = {{b2}}\n        max_sum = {{b3}}\n    return {{b4}}",
+          "blanks": {
+            "b1": {
+              "canonical": ["arr[0]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "İlk eleman `arr[0]` ile başlat.",
+                "en": "Initialize with `arr[0]`."
+              },
+              "tests": {
+                "positive": ["arr[0]"],
+                "negative": ["0"]
+              }
+            },
+            "b2": {
+              "canonical": ["max(x, curr_sum + x)", "max(curr_sum + x, x)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`x` ile `curr_sum + x` arasından büyük olanı al: `max(x, curr_sum + x)`.",
+                "en": "Take `max(x, curr_sum + x)`."
+              },
+              "tests": {
+                "positive": ["max(x, curr_sum + x)"],
+                "negative": ["curr_sum + x"]
+              }
+            },
+            "b3": {
+              "canonical": ["max(max_sum, curr_sum)", "max(curr_sum, max_sum)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Genel en büyük toplamı `max(max_sum, curr_sum)` ile güncelle.",
+                "en": "Update `max_sum` using `max(max_sum, curr_sum)`."
+              },
+              "tests": {
+                "positive": ["max(max_sum, curr_sum)"],
+                "negative": ["min(max_sum, curr_sum)"]
+              }
+            },
+            "b4": {
+              "canonical": ["max_sum"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sonuç olarak `max_sum` döndür.",
+                "en": "Return `max_sum`."
+              },
+              "tests": {
+                "positive": ["max_sum"],
+                "negative": ["curr_sum"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "knapsack-01-dp",
+      "complexity": {
+        "best": "O(n * W)",
+        "average": "O(n * W)",
+        "worst": "O(n * W)",
+        "space": "O(W)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "0/1 Sırt Çantası (Space-Optimized 1D DP)",
+          "category": "Dinamik Programlama & Açgözlü",
+          "summary": "Kapasite sınırını aşmadan en yüksek değeri elde etmek için 2B tablo yerine tek boyutlu `dp[W + 1]` dizisi kullanır; kapasiteyi GERİYE doğru tarayarak her eşyanın en fazla 1 kez seçilmesini garantiler.",
+          "steps": [
+            "`W + 1` boyutlu `dp` dizisini `0` ile başlat (`dp[w]`: `w` kapasitesiyle alınabilecek maksimum değer).",
+            "Her eşya `(wt, val)` için iç döngüyü `w = W`'den başlayarak `wt`'ye kadar AZALAN yönde kur.",
+            "Her `w` kapasitesinde eşyayı almama (`dp[w]`) ile alma (`dp[w - wt] + val`) durumlarından büyük olanını seç.",
+            "Sonuç `dp[W]` hücresinde birikir."
+          ],
+          "langNotes": {
+            "c": "Kapasite döngüsü geriye (`w = W; w >= wt; w--`) yerine ileri yazılsaydı aynı eşya birden fazla kez sayılırdı (Unbounded Knapsack hatası)!",
+            "java": "`new int[capacity + 1]` tüm elemanları `0` ile başlatır; `w` azalırken `dp[w - wt]` her zaman bir ÖNCEKİ eşya katmanının değerini korur.",
+            "python": "`range(capacity, wt - 1, -1)` geriye doğru tarama yapar; `range` bitiş değeri hariç olduğu için `wt - 1` yazılmalıdır."
+          }
+        },
+        "en": {
+          "name": "0/1 Knapsack (Space-Optimized 1D DP)",
+          "category": "Dynamic Programming & Greedy",
+          "summary": "Maximizes total value within weight capacity `W` using O(W) space by iterating capacity BACKWARD for each item so no item is reused.",
+          "steps": [
+            "Initialize `dp[0..W]` to `0` (`dp[w]` = max value achievable with capacity `w`).",
+            "For each item `(wt, val)`, loop capacity `w` BACKWARD from `W` down to `wt`.",
+            "Transition: `dp[w] = max(dp[w], dp[w - wt] + val)`.",
+            "Return `dp[W]` after processing all items."
+          ],
+          "langNotes": {
+            "c": "Iterating `w` forward instead of backward (`w = W` down to `wt`) would accidentally allow picking the same item multiple times (Unbounded Knapsack)!",
+            "java": "Because `w` decreases, `dp[w - wt]` still holds the previous item row's state, preserving 0/1 semantics in 1D space.",
+            "python": "In `range(capacity, wt - 1, -1)`, remember Python excludes the stop bound, so stop at `wt - 1` to include `w == wt`."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdio.h>\n\nint mystery_capacity_table(int cap, const int cost[], const int gain[], int n) {\n    int tab[cap + 1];\n    for (int w = 0; w <= cap; w++) tab[w] = 0;\n    for (int i = 0; i < n; i++) {\n        for (int w = cap; w >= cost[i]; w--) {\n            int cand = tab[w - cost[i]] + gain[i];\n            if (cand > tab[w]) tab[w] = cand;\n        }\n    }\n    return tab[cap];\n}",
+          "named": "#include <stdio.h>\n\nint knapsack_01(int W, const int wt[], const int val[], int n) {\n    int dp[W + 1];\n    for (int w = 0; w <= W; w++) dp[w] = 0;\n    for (int i = 0; i < n; i++) {\n        for (int w = W; w >= wt[i]; w--) {\n            int take = dp[w - wt[i]] + val[i];\n            if (take > dp[w]) dp[w] = take;\n        }\n    }\n    return dp[W];\n}",
+          "skeleton": "#include <stdio.h>\n\nint knapsack_01(int W, const int wt[], const int val[], int n) {\n    int dp[W + 1];\n    for (int w = 0; w <= W; w++) dp[w] = 0;\n    for (int i = 0; i < n; i++) {\n        for (int w = W; {{b1}}; {{b2}}) {\n            int take = {{b3}};\n            if ({{b4}}) dp[w] = take;\n        }\n    }\n    return dp[W];\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["w >= wt[i]", "wt[i] <= w"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Eşya `i` sığabildiği sürece (`w >= wt[i]`) geriye doğru kapasite tara.",
+                "en": "Loop backward while the item fits (`w >= wt[i]`)."
+              },
+              "tests": {
+                "positive": ["w >= wt[i]", "wt[i] <= w"],
+                "negative": ["w > wt[i]", "w <= W"]
+              }
+            },
+            "b2": {
+              "canonical": ["w--", "--w", "w -= 1", "w = w - 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "0/1 özelliğini korumak için kapasiteyi her adımda AZALT (`w--`).",
+                "en": "Decrement `w` (`w--`) so each item is considered at most once."
+              },
+              "tests": {
+                "positive": ["w--", "--w", "w -= 1"],
+                "negative": ["w++", "w += 1"]
+              }
+            },
+            "b3": {
+              "canonical": ["dp[w - wt[i]] + val[i]", "val[i] + dp[w - wt[i]]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`i`. eşyayı aldığımızdaki değer: `dp[w - wt[i]] + val[i]`.",
+                "en": "Value when taking item `i`: `dp[w - wt[i]] + val[i]`."
+              },
+              "tests": {
+                "positive": ["dp[w - wt[i]] + val[i]"],
+                "negative": ["dp[w] + val[i]", "dp[w - 1] + val[i]"]
+              }
+            },
+            "b4": {
+              "canonical": ["take > dp[w]", "dp[w] < take"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Eşyayı almak mevcut değerden büyükse (`take > dp[w]`) güncelle.",
+                "en": "Update `dp[w]` if `take > dp[w]`."
+              },
+              "tests": {
+                "positive": ["take > dp[w]", "dp[w] < take"],
+                "negative": ["take < dp[w]"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryCapacityTable {\n    public static int solve(int cap, int[] cost, int[] gain) {\n        int[] tab = new int[cap + 1];\n        for (int i = 0; i < cost.length; i++) {\n            for (int w = cap; w >= cost[i]; w--) {\n                tab[w] = Math.max(tab[w], tab[w - cost[i]] + gain[i]);\n            }\n        }\n        return tab[cap];\n    }\n}",
+          "named": "public class Knapsack01DP {\n    public static int maxKnapsackValue(int W, int[] wt, int[] val) {\n        int[] dp = new int[W + 1];\n        for (int i = 0; i < wt.length; i++) {\n            for (int w = W; w >= wt[i]; w--) {\n                dp[w] = Math.max(dp[w], dp[w - wt[i]] + val[i]);\n            }\n        }\n        return dp[W];\n    }\n}",
+          "skeleton": "public class Knapsack01DP {\n    public static int maxKnapsackValue(int W, int[] wt, int[] val) {\n        int[] dp = new int[W + 1];\n        for (int i = 0; i < wt.length; i++) {\n            for (int w = W; {{b1}}; {{b2}}) {\n                dp[w] = Math.max(dp[w], {{b3}});\n            }\n        }\n        return {{b4}};\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["w >= wt[i]", "wt[i] <= w"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`w` kapasitesi eşya ağırlığından büyük/eşit (`w >= wt[i]`) olduğu sürece devam et.",
+                "en": "Continue while `w >= wt[i]`."
+              },
+              "tests": {
+                "positive": ["w >= wt[i]"],
+                "negative": ["w > wt[i]"]
+              }
+            },
+            "b2": {
+              "canonical": ["w--", "--w", "w -= 1", "w = w - 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Aynı eşyayı tekrar seçmemek için `w` kapasitesini geriye doğru azalt (`w--`).",
+                "en": "Iterate backward with `w--`."
+              },
+              "tests": {
+                "positive": ["w--", "--w", "w -= 1"],
+                "negative": ["w++"]
+              }
+            },
+            "b3": {
+              "canonical": ["dp[w - wt[i]] + val[i]", "val[i] + dp[w - wt[i]]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Eşyayı eklediğimizde elde edilen yeni toplam: `dp[w - wt[i]] + val[i]`.",
+                "en": "Value when including item `i`: `dp[w - wt[i]] + val[i]`."
+              },
+              "tests": {
+                "positive": ["dp[w - wt[i]] + val[i]"],
+                "negative": ["dp[w] + val[i]"]
+              }
+            },
+            "b4": {
+              "canonical": ["dp[W]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Tam `W` kapasitesindeki en iyi değeri döndür (`dp[W]`).",
+                "en": "Return `dp[W]`."
+              },
+              "tests": {
+                "positive": ["dp[W]"],
+                "negative": ["dp[0]"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_capacity_table(cap, cost, gain):\n    tab = [0] * (cap + 1)\n    for i in range(len(cost)):\n        for w in range(cap, cost[i] - 1, -1):\n            tab[w] = max(tab[w], tab[w - cost[i]] + gain[i])\n    return tab[cap]",
+          "named": "def knapsack_01(W, wt, val):\n    dp = [0] * (W + 1)\n    for i in range(len(wt)):\n        for w in range(W, wt[i] - 1, -1):\n            dp[w] = max(dp[w], dp[w - wt[i]] + val[i])\n    return dp[W]",
+          "skeleton": "def knapsack_01(W, wt, val):\n    dp = {{b1}}\n    for i in range(len(wt)):\n        for w in {{b2}}:\n            dp[w] = max(dp[w], {{b3}})\n    return {{b4}}",
+          "blanks": {
+            "b1": {
+              "canonical": ["[0] * (W + 1)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`0`'dan `W`'ye kadar `W + 1` elemanlı sıfır listesi oluştur: `[0] * (W + 1)`.",
+                "en": "Create a zero-initialized list of size `W + 1`: `[0] * (W + 1)`."
+              },
+              "tests": {
+                "positive": ["[0] * (W + 1)"],
+                "negative": ["[0] * W"]
+              }
+            },
+            "b2": {
+              "canonical": ["range(W, wt[i] - 1, -1)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`W`'den `wt[i]` dahil geriye inmek için `range(W, wt[i] - 1, -1)` yaz.",
+                "en": "Count backward including `wt[i]`: `range(W, wt[i] - 1, -1)`."
+              },
+              "tests": {
+                "positive": ["range(W, wt[i] - 1, -1)"],
+                "negative": ["range(wt[i], W + 1)", "range(W, wt[i], -1)"]
+              }
+            },
+            "b3": {
+              "canonical": ["dp[w - wt[i]] + val[i]", "val[i] + dp[w - wt[i]]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Eşyayı aldığımızdaki değer: `dp[w - wt[i]] + val[i]`.",
+                "en": "Value when choosing item `i`: `dp[w - wt[i]] + val[i]`."
+              },
+              "tests": {
+                "positive": ["dp[w - wt[i]] + val[i]"],
+                "negative": ["dp[w] + val[i]"]
+              }
+            },
+            "b4": {
+              "canonical": ["dp[W]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sonuç olarak `dp[W]` döndür.",
+                "en": "Return `dp[W]`."
+              },
+              "tests": {
+                "positive": ["dp[W]"],
+                "negative": ["dp[0]"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "coin-change-min",
+      "complexity": {
+        "best": "O(amount * k)",
+        "average": "O(amount * k)",
+        "worst": "O(amount * k)",
+        "space": "O(amount)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Minimum Madeni Para Problemi (Bottom-Up Coin Change)",
+          "category": "Dinamik Programlama & Açgözlü",
+          "summary": "Verilen madeni para değerleriyle hedef tutarı (`amount`) oluşturabilecek EN AZ madeni para sayısını alttan yukarı (bottom-up) dinamik programlama ile hesaplar.",
+          "steps": [
+            "`dp[0..amount]` tablosunu imkansız bir nöbetçi değerle (`amount + 1`) doldur; sadece `dp[0] = 0` yap.",
+            "`a = 1`'den `amount`'a kadar her alt tutarı sırayla hesapla.",
+            "Her `coin <= a` için `dp[a] = min(dp[a], dp[a - coin] + 1)` geçişini uygula.",
+            "Sonuç `dp[amount] > amount` kaldıysa tutar oluşturulamamıştır (`-1`), aksi halde `dp[amount]` döndür."
+          ],
+          "langNotes": {
+            "c": "`INT_MAX` kullanıldığında `dp[a - coin] + 1` tam sayı taşmasına yol açar! `amount + 1` nöbetçi (sentinel) değeri her zaman taşmasızdır çünkü en fazla `amount` adet 1'lik para kullanılabilir.",
+            "java": "`Arrays.fill(dp, amount + 1)` tek satırda tüm tabloyu nöbetçi değerle doldurur.",
+            "python": "`[amount + 1] * (amount + 1)` veya `float('inf')` kullanılabilir; tam sayı `amount + 1` ile `>` karşılaştırması hızlı ve temizdir."
+          }
+        },
+        "en": {
+          "name": "Minimum Coin Change (Bottom-Up DP)",
+          "category": "Dynamic Programming & Greedy",
+          "summary": "Computes the fewest coins needed to make up `amount` (or `-1` if impossible) using bottom-up DP over sub-amounts `1..amount`.",
+          "steps": [
+            "Initialize `dp[0..amount]` to sentinel `amount + 1`, with base case `dp[0] = 0`.",
+            "For every sub-amount `a` from `1` to `amount`:",
+            "For each `coin <= a`, update `dp[a] = min(dp[a], dp[a - coin] + 1)`.",
+            "If `dp[amount] > amount`, return `-1`; otherwise return `dp[amount]`."
+          ],
+          "langNotes": {
+            "c": "Using `amount + 1` instead of `INT_MAX` as infinity avoids signed overflow when evaluating `dp[a - coin] + 1`.",
+            "java": "`Arrays.fill(dp, amount + 1)` initializes the DP table cleanly before setting `dp[0] = 0`.",
+            "python": "`[amount + 1] * (amount + 1)` keeps all DP arithmetic strictly integer-typed."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdio.h>\n\nint mystery_unit_minimizer(const int units[], int k, int target) {\n    int tab[target + 1];\n    for (int a = 0; a <= target; a++) tab[a] = target + 1;\n    tab[0] = 0;\n    for (int a = 1; a <= target; a++) {\n        for (int j = 0; j < k; j++) {\n            if (units[j] <= a) {\n                int cand = tab[a - units[j]] + 1;\n                if (cand < tab[a]) tab[a] = cand;\n            }\n        }\n    }\n    return (tab[target] > target) ? -1 : tab[target];\n}",
+          "named": "#include <stdio.h>\n\nint coin_change_min(const int coins[], int k, int amount) {\n    int dp[amount + 1];\n    for (int a = 0; a <= amount; a++) dp[a] = amount + 1;\n    dp[0] = 0;\n    for (int a = 1; a <= amount; a++) {\n        for (int j = 0; j < k; j++) {\n            if (coins[j] <= a) {\n                int cand = dp[a - coins[j]] + 1;\n                if (cand < dp[a]) dp[a] = cand;\n            }\n        }\n    }\n    return (dp[amount] > amount) ? -1 : dp[amount];\n}",
+          "skeleton": "#include <stdio.h>\n\nint coin_change_min(const int coins[], int k, int amount) {\n    int dp[amount + 1];\n    for (int a = 0; a <= amount; a++) dp[a] = amount + 1;\n    dp[0] = {{b1}};\n    for (int a = 1; a <= amount; a++) {\n        for (int j = 0; j < k; j++) {\n            if ({{b2}}) {\n                int cand = {{b3}};\n                if (cand < dp[a]) dp[a] = cand;\n            }\n        }\n    }\n    return {{b4}};\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["0"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`0` tutarını oluşturmak için `0` adet para gerekir (`dp[0] = 0`).",
+                "en": "Base case: making amount `0` requires `0` coins."
+              },
+              "tests": {
+                "positive": ["0"],
+                "negative": ["1", "amount + 1"]
+              }
+            },
+            "b2": {
+              "canonical": ["coins[j] <= a", "a >= coins[j]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yalnızca mevcut alt tutardan (`a`) küçük veya eşit olan paralar (`coins[j] <= a`) kullanılabilir.",
+                "en": "Only consider coins that do not exceed `a` (`coins[j] <= a`)."
+              },
+              "tests": {
+                "positive": ["coins[j] <= a", "a >= coins[j]"],
+                "negative": ["coins[j] < a", "coins[j] >= a"]
+              }
+            },
+            "b3": {
+              "canonical": ["dp[a - coins[j]] + 1", "1 + dp[a - coins[j]]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`coins[j]` kullanıldığında kalan tutar için gereken minimum sayıya 1 ekle: `dp[a - coins[j]] + 1`.",
+                "en": "Adding one coin gives `dp[a - coins[j]] + 1`."
+              },
+              "tests": {
+                "positive": ["dp[a - coins[j]] + 1"],
+                "negative": ["dp[a - coins[j]]", "dp[a] + 1"]
+              }
+            },
+            "b4": {
+              "canonical": ["(dp[amount] > amount) ? -1 : dp[amount]", "dp[amount] > amount ? -1 : dp[amount]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`dp[amount]` hâlâ `amount`'tan büyükse çözüm yoktur (`-1`), değilse `dp[amount]` döndür.",
+                "en": "Return `-1` if `dp[amount] > amount`, otherwise `dp[amount]`."
+              },
+              "tests": {
+                "positive": ["(dp[amount] > amount) ? -1 : dp[amount]", "dp[amount] > amount ? -1 : dp[amount]"],
+                "negative": ["dp[amount]"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "import java.util.*;\n\npublic class MysteryUnitMinimizer {\n    public static int solve(int[] units, int target) {\n        int[] tab = new int[target + 1];\n        Arrays.fill(tab, target + 1);\n        tab[0] = 0;\n        for (int a = 1; a <= target; a++) {\n            for (int u : units) {\n                if (u <= a) {\n                    tab[a] = Math.min(tab[a], tab[a - u] + 1);\n                }\n            }\n        }\n        return tab[target] > target ? -1 : tab[target];\n    }\n}",
+          "named": "import java.util.*;\n\npublic class CoinChangeMin {\n    public static int coinChange(int[] coins, int amount) {\n        int[] dp = new int[amount + 1];\n        Arrays.fill(dp, amount + 1);\n        dp[0] = 0;\n        for (int a = 1; a <= amount; a++) {\n            for (int c : coins) {\n                if (c <= a) {\n                    dp[a] = Math.min(dp[a], dp[a - c] + 1);\n                }\n            }\n        }\n        return dp[amount] > amount ? -1 : dp[amount];\n    }\n}",
+          "skeleton": "import java.util.*;\n\npublic class CoinChangeMin {\n    public static int coinChange(int[] coins, int amount) {\n        int[] dp = new int[amount + 1];\n        Arrays.fill(dp, {{b1}});\n        dp[0] = 0;\n        for (int a = 1; a <= amount; a++) {\n            for (int c : coins) {\n                if ({{b2}}) {\n                    dp[a] = Math.min(dp[a], {{b3}});\n                }\n            }\n        }\n        return {{b4}};\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["amount + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Taşma yapmayan sonsuzluk nöbetçisi olarak `amount + 1` değerini doldur.",
+                "en": "Fill with overflow-safe sentinel `amount + 1`."
+              },
+              "tests": {
+                "positive": ["amount + 1"],
+                "negative": ["0", "Integer.MAX_VALUE"]
+              }
+            },
+            "b2": {
+              "canonical": ["c <= a", "a >= c"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`c <= a` ise bu parayı kullanmayı deneyebiliriz.",
+                "en": "Check that `c <= a`."
+              },
+              "tests": {
+                "positive": ["c <= a"],
+                "negative": ["c < a"]
+              }
+            },
+            "b3": {
+              "canonical": ["dp[a - c] + 1", "1 + dp[a - c]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`c` değerini kullandığımızda alt problem `dp[a - c] + 1` olur.",
+                "en": "Candidate count using coin `c`: `dp[a - c] + 1`."
+              },
+              "tests": {
+                "positive": ["dp[a - c] + 1"],
+                "negative": ["dp[a - c]"]
+              }
+            },
+            "b4": {
+              "canonical": ["dp[amount] > amount ? -1 : dp[amount]", "(dp[amount] > amount) ? -1 : dp[amount]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Ulaşılamadıysa (`dp[amount] > amount`) `-1`, aksi halde `dp[amount]` döndür.",
+                "en": "Return `dp[amount] > amount ? -1 : dp[amount]`."
+              },
+              "tests": {
+                "positive": ["dp[amount] > amount ? -1 : dp[amount]"],
+                "negative": ["dp[amount]"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_unit_minimizer(units, target):\n    tab = [target + 1] * (target + 1)\n    tab[0] = 0\n    for a in range(1, target + 1):\n        for u in units:\n            if u <= a:\n                tab[a] = min(tab[a], tab[a - u] + 1)\n    return -1 if tab[target] > target else tab[target]",
+          "named": "def coin_change(coins, amount):\n    dp = [amount + 1] * (amount + 1)\n    dp[0] = 0\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a:\n                dp[a] = min(dp[a], dp[a - c] + 1)\n    return -1 if dp[amount] > amount else dp[amount]",
+          "skeleton": "def coin_change(coins, amount):\n    dp = [{{b1}}] * (amount + 1)\n    dp[0] = 0\n    for a in range(1, amount + 1):\n        for c in coins:\n            if {{b2}}:\n                dp[a] = min(dp[a], {{b3}})\n    return {{b4}}",
+          "blanks": {
+            "b1": {
+              "canonical": ["amount + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Nöbetçi değer olarak `amount + 1` kullan.",
+                "en": "Use `amount + 1` as the unreachable sentinel."
+              },
+              "tests": {
+                "positive": ["amount + 1"],
+                "negative": ["0"]
+              }
+            },
+            "b2": {
+              "canonical": ["c <= a", "a >= c"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`c <= a` ise `a - c` alt tutarına inilebilir.",
+                "en": "Check `c <= a`."
+              },
+              "tests": {
+                "positive": ["c <= a"],
+                "negative": ["c > a"]
+              }
+            },
+            "b3": {
+              "canonical": ["dp[a - c] + 1", "1 + dp[a - c]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "1 para ekleyerek `dp[a - c] + 1` hesapla.",
+                "en": "Compute `dp[a - c] + 1`."
+              },
+              "tests": {
+                "positive": ["dp[a - c] + 1"],
+                "negative": ["dp[a - c]"]
+              }
+            },
+            "b4": {
+              "canonical": ["-1 if dp[amount] > amount else dp[amount]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Python koşullu ifadesiyle: `-1 if dp[amount] > amount else dp[amount]`.",
+                "en": "Return `-1 if dp[amount] > amount else dp[amount]`."
+              },
+              "tests": {
+                "positive": ["-1 if dp[amount] > amount else dp[amount]"],
+                "negative": ["dp[amount]"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "longest-common-subsequence",
+      "complexity": {
+        "best": "O(m * n)",
+        "average": "O(m * n)",
+        "worst": "O(m * n)",
+        "space": "O(m * n)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "En Uzun Ortak Alt Dizi (Longest Common Subsequence 2D DP)",
+          "category": "Dinamik Programlama & Açgözlü",
+          "summary": "İki metnin karakter sırasını bozmadan (ancak bitişik olma şartı olmadan) paylaştığı en uzun alt dizinin uzunluğunu `(m + 1) x (n + 1)` DP tablosuyla bulur.",
+          "steps": [
+            "0. satır ve 0. sütunu boş metin taban durumu (`0`) olacak şekilde `(m + 1) x (n + 1)` boyutlu `dp` tablosu kur.",
+            "`i = 1..m` ve `j = 1..n` için `s1[i - 1]` ile `s2[j - 1]` karakterlerini karşılaştır.",
+            "Karakterler eşleşirse sol-üst çaprazdan 1 artır: `dp[i][j] = dp[i - 1][j - 1] + 1`.",
+            "Eşleşmezse üst veya sol komşudan büyük olanı koru: `dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])`."
+          ],
+          "langNotes": {
+            "c": "`dp[m + 1][n + 1]` VLA tablosunda `0`. satır ve `0`. sütun açıkça sıfırlanmalıdır; `strlen` sonucu `int` olarak alınır.",
+            "java": "Java'da `s1.charAt(i - 1) == s2.charAt(j - 1)` ile karakter karşılaştırması yapılır; `new int[m + 1][n + 1]` otomatik sıfır başlar.",
+            "python": "Liste üreteci `[[0] * (n + 1) for _ in range(m + 1)]` kullanılmalıdır! `[[0] * (n + 1)] * (m + 1)` tüm satırların aynı liste referansını paylaşmasına yol açan klasik Python hatasıdır."
+          }
+        },
+        "en": {
+          "name": "Longest Common Subsequence (2D DP)",
+          "category": "Dynamic Programming & Greedy",
+          "summary": "Computes the length of the longest subsequence shared by two strings (preserving relative order, not necessarily contiguous) using an `(m + 1) x (n + 1)` DP grid.",
+          "steps": [
+            "Allocate an `(m + 1) x (n + 1)` table with row `0` and col `0` initialized to `0`.",
+            "For `i = 1..m` and `j = 1..n`, compare `s1[i - 1]` and `s2[j - 1]`.",
+            "On match, extend diagonal: `dp[i][j] = dp[i - 1][j - 1] + 1`.",
+            "On mismatch, take `max(dp[i - 1][j], dp[i][j - 1])`; return `dp[m][n]`."
+          ],
+          "langNotes": {
+            "c": "Explicitly zero-initialize the VLA `dp[m + 1][n + 1]` since C11 does not permit `= {0}` on VLAs.",
+            "java": "Compare characters via `s1.charAt(i - 1) == s2.charAt(j - 1)`; Java zero-initializes `new int[m + 1][n + 1]` automatically.",
+            "python": "Always build 2D lists via `[[0] * (n + 1) for _ in range(m + 1)]` — using `[[0] * (n + 1)] * (m + 1)` aliases every row to the same list object!"
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <string.h>\n\nint mystery_grid_align(const char *a, const char *b) {\n    int m = (int)strlen(a), n = (int)strlen(b);\n    int grid[m + 1][n + 1];\n    for (int i = 0; i <= m; i++) {\n        for (int j = 0; j <= n; j++) grid[i][j] = 0;\n    }\n    for (int i = 1; i <= m; i++) {\n        for (int j = 1; j <= n; j++) {\n            if (a[i - 1] == b[j - 1]) {\n                grid[i][j] = grid[i - 1][j - 1] + 1;\n            } else {\n                int top = grid[i - 1][j], left = grid[i][j - 1];\n                grid[i][j] = (top > left) ? top : left;\n            }\n        }\n    }\n    return grid[m][n];\n}",
+          "named": "#include <string.h>\n\nint lcs_length(const char *s1, const char *s2) {\n    int m = (int)strlen(s1), n = (int)strlen(s2);\n    int dp[m + 1][n + 1];\n    for (int i = 0; i <= m; i++) {\n        for (int j = 0; j <= n; j++) dp[i][j] = 0;\n    }\n    for (int i = 1; i <= m; i++) {\n        for (int j = 1; j <= n; j++) {\n            if (s1[i - 1] == s2[j - 1]) {\n                dp[i][j] = dp[i - 1][j - 1] + 1;\n            } else {\n                int up = dp[i - 1][j], left = dp[i][j - 1];\n                dp[i][j] = (up > left) ? up : left;\n            }\n        }\n    }\n    return dp[m][n];\n}",
+          "skeleton": "#include <string.h>\n\nint lcs_length(const char *s1, const char *s2) {\n    int m = (int)strlen(s1), n = (int)strlen(s2);\n    int dp[m + 1][n + 1];\n    for (int i = 0; i <= m; i++) {\n        for (int j = 0; j <= n; j++) dp[i][j] = 0;\n    }\n    for (int i = 1; i <= m; i++) {\n        for (int j = 1; j <= n; j++) {\n            if ({{b1}}) {\n                dp[i][j] = {{b2}};\n            } else {\n                int up = dp[i - 1][j], left = dp[i][j - 1];\n                dp[i][j] = {{b3}};\n            }\n        }\n    }\n    return {{b4}};\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["s1[i - 1] == s2[j - 1]", "s2[j - 1] == s1[i - 1]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`dp` 1-tabanlı olduğundan metinlerdeki `i - 1` ve `j - 1` karakterlerini karşılaştır.",
+                "en": "Since `dp` is 1-indexed, compare `s1[i - 1] == s2[j - 1]`."
+              },
+              "tests": {
+                "positive": ["s1[i - 1] == s2[j - 1]"],
+                "negative": ["s1[i] == s2[j]"]
+              }
+            },
+            "b2": {
+              "canonical": ["dp[i - 1][j - 1] + 1", "1 + dp[i - 1][j - 1]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Karakterler eşitse çaprazdaki alt problem değerini 1 artır: `dp[i - 1][j - 1] + 1`.",
+                "en": "Extend the diagonal subproblem: `dp[i - 1][j - 1] + 1`."
+              },
+              "tests": {
+                "positive": ["dp[i - 1][j - 1] + 1"],
+                "negative": ["dp[i - 1][j - 1]", "dp[i - 1][j] + 1"]
+              }
+            },
+            "b3": {
+              "canonical": ["(up > left) ? up : left", "up > left ? up : left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Karakterler farklıysa üst (`up`) veya sol (`left`) komşudan büyük olanını seç.",
+                "en": "Pick the larger of `up` and `left`: `(up > left) ? up : left`."
+              },
+              "tests": {
+                "positive": ["(up > left) ? up : left", "up > left ? up : left"],
+                "negative": ["(up < left) ? up : left"]
+              }
+            },
+            "b4": {
+              "canonical": ["dp[m][n]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Tablonun sağ-alt köşesindeki `dp[m][n]` tüm iki dizgenin sonucudur.",
+                "en": "Return the bottom-right cell `dp[m][n]`."
+              },
+              "tests": {
+                "positive": ["dp[m][n]"],
+                "negative": ["dp[m - 1][n - 1]"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryGridAlign {\n    public static int align(String a, String b) {\n        int m = a.length(), n = b.length();\n        int[][] grid = new int[m + 1][n + 1];\n        for (int i = 1; i <= m; i++) {\n            for (int j = 1; j <= n; j++) {\n                if (a.charAt(i - 1) == b.charAt(j - 1)) {\n                    grid[i][j] = grid[i - 1][j - 1] + 1;\n                } else {\n                    grid[i][j] = Math.max(grid[i - 1][j], grid[i][j - 1]);\n                }\n            }\n        }\n        return grid[m][n];\n    }\n}",
+          "named": "public class LongestCommonSubsequence {\n    public static int lcsLength(String s1, String s2) {\n        int m = s1.length(), n = s2.length();\n        int[][] dp = new int[m + 1][n + 1];\n        for (int i = 1; i <= m; i++) {\n            for (int j = 1; j <= n; j++) {\n                if (s1.charAt(i - 1) == s2.charAt(j - 1)) {\n                    dp[i][j] = dp[i - 1][j - 1] + 1;\n                } else {\n                    dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);\n                }\n            }\n        }\n        return dp[m][n];\n    }\n}",
+          "skeleton": "public class LongestCommonSubsequence {\n    public static int lcsLength(String s1, String s2) {\n        int m = s1.length(), n = s2.length();\n        int[][] dp = new int[m + 1][n + 1];\n        for (int i = 1; i <= m; i++) {\n            for (int j = 1; j <= n; j++) {\n                if ({{b1}}) {\n                    dp[i][j] = {{b2}};\n                } else {\n                    dp[i][j] = {{b3}};\n                }\n            }\n        }\n        return {{b4}};\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["s1.charAt(i - 1) == s2.charAt(j - 1)", "s2.charAt(j - 1) == s1.charAt(i - 1)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Java'da `String` karakterine `charAt(i - 1)` ile erişerek eşitliği kontrol et.",
+                "en": "Compare characters using `s1.charAt(i - 1) == s2.charAt(j - 1)`."
+              },
+              "tests": {
+                "positive": ["s1.charAt(i - 1) == s2.charAt(j - 1)"],
+                "negative": ["s1.charAt(i) == s2.charAt(j)"]
+              }
+            },
+            "b2": {
+              "canonical": ["dp[i - 1][j - 1] + 1", "1 + dp[i - 1][j - 1]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Çapraz hücreye 1 ekle: `dp[i - 1][j - 1] + 1`.",
+                "en": "Add 1 to the diagonal cell: `dp[i - 1][j - 1] + 1`."
+              },
+              "tests": {
+                "positive": ["dp[i - 1][j - 1] + 1"],
+                "negative": ["dp[i - 1][j - 1]"]
+              }
+            },
+            "b3": {
+              "canonical": ["Math.max(dp[i - 1][j], dp[i][j - 1])", "Math.max(dp[i][j - 1], dp[i - 1][j])"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Üst (`dp[i - 1][j]`) ve sol (`dp[i][j - 1]`) hücrelerin `Math.max` değerini al.",
+                "en": "Take `Math.max(dp[i - 1][j], dp[i][j - 1])`."
+              },
+              "tests": {
+                "positive": ["Math.max(dp[i - 1][j], dp[i][j - 1])"],
+                "negative": ["Math.min(dp[i - 1][j], dp[i][j - 1])"]
+              }
+            },
+            "b4": {
+              "canonical": ["dp[m][n]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sonuç `dp[m][n]` hücresindedir.",
+                "en": "Return `dp[m][n]`."
+              },
+              "tests": {
+                "positive": ["dp[m][n]"],
+                "negative": ["dp[0][0]"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_grid_align(a, b):\n    m, n = len(a), len(b)\n    grid = [[0] * (n + 1) for _ in range(m + 1)]\n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            if a[i - 1] == b[j - 1]:\n                grid[i][j] = grid[i - 1][j - 1] + 1\n            else:\n                grid[i][j] = max(grid[i - 1][j], grid[i][j - 1])\n    return grid[m][n]",
+          "named": "def lcs_length(s1, s2):\n    m, n = len(s1), len(s2)\n    dp = [[0] * (n + 1) for _ in range(m + 1)]\n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            if s1[i - 1] == s2[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1\n            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])\n    return dp[m][n]",
+          "skeleton": "def lcs_length(s1, s2):\n    m, n = len(s1), len(s2)\n    dp = {{b1}}\n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            if {{b2}}:\n                dp[i][j] = {{b3}}\n            else:\n                dp[i][j] = {{b4}}\n    return dp[m][n]",
+          "blanks": {
+            "b1": {
+              "canonical": ["[[0] * (n + 1) for _ in range(m + 1)]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Satır referansı çakışması olmaması için liste üreteci kullan: `[[0] * (n + 1) for _ in range(m + 1)]`.",
+                "en": "Build independent rows with `[[0] * (n + 1) for _ in range(m + 1)]`."
+              },
+              "tests": {
+                "positive": ["[[0] * (n + 1) for _ in range(m + 1)]"],
+                "negative": ["[[0] * (n + 1)] * (m + 1)"]
+              }
+            },
+            "b2": {
+              "canonical": ["s1[i - 1] == s2[j - 1]", "s2[j - 1] == s1[i - 1]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`s1[i - 1] == s2[j - 1]` eşitliğini kontrol et.",
+                "en": "Check `s1[i - 1] == s2[j - 1]`."
+              },
+              "tests": {
+                "positive": ["s1[i - 1] == s2[j - 1]"],
+                "negative": ["s1[i] == s2[j]"]
+              }
+            },
+            "b3": {
+              "canonical": ["dp[i - 1][j - 1] + 1", "1 + dp[i - 1][j - 1]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`dp[i - 1][j - 1] + 1` değerini ata.",
+                "en": "Compute `dp[i - 1][j - 1] + 1`."
+              },
+              "tests": {
+                "positive": ["dp[i - 1][j - 1] + 1"],
+                "negative": ["dp[i - 1][j - 1]"]
+              }
+            },
+            "b4": {
+              "canonical": ["max(dp[i - 1][j], dp[i][j - 1])", "max(dp[i][j - 1], dp[i - 1][j])"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Üst ve sol komşunun maksimumunu al: `max(dp[i - 1][j], dp[i][j - 1])`.",
+                "en": "Take `max(dp[i - 1][j], dp[i][j - 1])`."
+              },
+              "tests": {
+                "positive": ["max(dp[i - 1][j], dp[i][j - 1])"],
+                "negative": ["min(dp[i - 1][j], dp[i][j - 1])"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "interval-scheduling-greedy",
+      "complexity": {
+        "best": "O(n log n)",
+        "average": "O(n log n)",
+        "worst": "O(n log n)",
+        "space": "O(1)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Açgözlü Aralık Seçimi (Greedy Activity / Interval Scheduling)",
+          "category": "Dinamik Programlama & Açgözlü",
+          "summary": "Çakışmayan maksimum sayıda etkinlik/aralık seçebilmek için aralıkları BİTİŞ zamanına göre artan sıralar ve her adımda en erken biten uyumlu aralığı seçer.",
+          "steps": [
+            "Tüm aralıkları başlangıç zamanına göre değil, BİTİŞ zamanına (`end`) göre küçükten büyüğe sırala.",
+            "İlk aralığı seç (`count = 1`, `last_end = intervals[0].end`).",
+            "Kalan her aralık için `start >= last_end` ise çakışma yoktur; aralığı seç (`count++`) ve `last_end = end` yap.",
+            "En erken biteni seçmek gelecekteki aralıklar için her zaman en fazla boş zamanı bırakır."
+          ],
+          "langNotes": {
+            "c": "`qsort` karşılaştırıcısında `ia->end - ib->end` yazmak büyük negatif/pozitif sayılarda taşma yapabilir; `(ia->end > ib->end) - (ia->end < ib->end)` her zaman taşmasızdır.",
+            "java": "Java'da `Arrays.sort(intervals, (a, b) -> a[1] - b[1])` yerine `Integer.compare(a[1], b[1])` kullanmak integer overflow hatasını önler.",
+            "python": "`intervals.sort(key=lambda x: x[1])` Timsort ile bitiş zamanına göre O(n log n) zamanda yerinde sıralar."
+          }
+        },
+        "en": {
+          "name": "Greedy Non-Overlapping Interval Scheduling",
+          "category": "Dynamic Programming & Greedy",
+          "summary": "Selects the maximum number of mutually non-overlapping intervals by sorting by EARLIEST finish time (`end`) and greedily picking compatible intervals.",
+          "steps": [
+            "Sort all intervals ascending by their END time (not start time or duration).",
+            "Select the first interval (`count = 1`, `lastEnd = intervals[0].end`).",
+            "For each subsequent interval, if `start >= lastEnd`, increment `count` and update `lastEnd = end`.",
+            "Always finishing earliest maximizes remaining time for all future intervals."
+          ],
+          "langNotes": {
+            "c": "Avoid `ia->end - ib->end` in `qsort` comparators (can overflow `int`); use `(ia->end > ib->end) - (ia->end < ib->end)` instead.",
+            "java": "Prefer `Integer.compare(a[1], b[1])` over `a[1] - b[1]` inside `Arrays.sort` lambdas to prevent overflow.",
+            "python": "`intervals.sort(key=lambda x: x[1])` sorts cleanly by end time in O(n log n)."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdlib.h>\n\ntypedef struct {\n    int a;\n    int b;\n} Slot;\n\nstatic int cmp_slot(const void *p1, const void *p2) {\n    const Slot *x = (const Slot *)p1;\n    const Slot *y = (const Slot *)p2;\n    return (x->b > y->b) - (x->b < y->b);\n}\n\nint mystery_slot_selector(Slot slots[], int n) {\n    if (n <= 0) return 0;\n    qsort(slots, n, sizeof(Slot), cmp_slot);\n    int picked = 1;\n    int last_b = slots[0].b;\n    for (int i = 1; i < n; i++) {\n        if (slots[i].a >= last_b) {\n            picked++;\n            last_b = slots[i].b;\n        }\n    }\n    return picked;\n}",
+          "named": "#include <stdlib.h>\n\ntypedef struct {\n    int start;\n    int end;\n} Interval;\n\nstatic int cmp_by_end(const void *p1, const void *p2) {\n    const Interval *x = (const Interval *)p1;\n    const Interval *y = (const Interval *)p2;\n    return (x->end > y->end) - (x->end < y->end);\n}\n\nint max_non_overlapping(Interval intervals[], int n) {\n    if (n <= 0) return 0;\n    qsort(intervals, n, sizeof(Interval), cmp_by_end);\n    int count = 1;\n    int last_end = intervals[0].end;\n    for (int i = 1; i < n; i++) {\n        if (intervals[i].start >= last_end) {\n            count++;\n            last_end = intervals[i].end;\n        }\n    }\n    return count;\n}",
+          "skeleton": "#include <stdlib.h>\n\ntypedef struct {\n    int start;\n    int end;\n} Interval;\n\nstatic int cmp_by_end(const void *p1, const void *p2) {\n    const Interval *x = (const Interval *)p1;\n    const Interval *y = (const Interval *)p2;\n    return {{b1}};\n}\n\nint max_non_overlapping(Interval intervals[], int n) {\n    if (n <= 0) return 0;\n    qsort(intervals, n, sizeof(Interval), cmp_by_end);\n    int count = 1;\n    int last_end = {{b2}};\n    for (int i = 1; i < n; i++) {\n        if ({{b3}}) {\n            count++;\n            {{b4}};\n        }\n    }\n    return count;\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["(x->end > y->end) - (x->end < y->end)", "x->end - y->end"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Aralıkları bitiş zamanına (`end`) göre artan sırala: `(x->end > y->end) - (x->end < y->end)`.",
+                "en": "Sort ascending by `end` without overflow: `(x->end > y->end) - (x->end < y->end)`."
+              },
+              "tests": {
+                "positive": ["(x->end > y->end) - (x->end < y->end)", "x->end - y->end"],
+                "negative": ["(x->start > y->start) - (x->start < y->start)"]
+              }
+            },
+            "b2": {
+              "canonical": ["intervals[0].end"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "İlk seçilen aralığın bitiş zamanı `intervals[0].end` değerini sakla.",
+                "en": "Record the first interval's end time: `intervals[0].end`."
+              },
+              "tests": {
+                "positive": ["intervals[0].end"],
+                "negative": ["intervals[0].start", "0"]
+              }
+            },
+            "b3": {
+              "canonical": ["intervals[i].start >= last_end", "last_end <= intervals[i].start"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yeni aralığın başlangıcı önceki bitişten büyük veya eşitse (`intervals[i].start >= last_end`) çakışma yoktur.",
+                "en": "Compatible when `intervals[i].start >= last_end`."
+              },
+              "tests": {
+                "positive": ["intervals[i].start >= last_end", "last_end <= intervals[i].start"],
+                "negative": ["intervals[i].end >= last_end", "intervals[i].start < last_end"]
+              }
+            },
+            "b4": {
+              "canonical": ["last_end = intervals[i].end"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Seçilen aralığın bitiş zamanını güncelle: `last_end = intervals[i].end`.",
+                "en": "Update `last_end = intervals[i].end`."
+              },
+              "tests": {
+                "positive": ["last_end = intervals[i].end"],
+                "negative": ["last_end = intervals[i].start"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "import java.util.*;\n\npublic class MysterySlotSelector {\n    public static int selectMax(int[][] slots) {\n        if (slots.length == 0) return 0;\n        Arrays.sort(slots, (x, y) -> Integer.compare(x[1], y[1]));\n        int picked = 1;\n        int lastB = slots[0][1];\n        for (int i = 1; i < slots.length; i++) {\n            if (slots[i][0] >= lastB) {\n                picked++;\n                lastB = slots[i][1];\n            }\n        }\n        return picked;\n    }\n}",
+          "named": "import java.util.*;\n\npublic class IntervalSchedulingGreedy {\n    public static int maxNonOverlapping(int[][] intervals) {\n        if (intervals.length == 0) return 0;\n        Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]));\n        int count = 1;\n        int lastEnd = intervals[0][1];\n        for (int i = 1; i < intervals.length; i++) {\n            if (intervals[i][0] >= lastEnd) {\n                count++;\n                lastEnd = intervals[i][1];\n            }\n        }\n        return count;\n    }\n}",
+          "skeleton": "import java.util.*;\n\npublic class IntervalSchedulingGreedy {\n    public static int maxNonOverlapping(int[][] intervals) {\n        if (intervals.length == 0) return 0;\n        Arrays.sort(intervals, (a, b) -> {{b1}});\n        int count = 1;\n        int lastEnd = {{b2}};\n        for (int i = 1; i < intervals.length; i++) {\n            if ({{b3}}) {\n                count++;\n                {{b4}};\n            }\n        }\n        return count;\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["Integer.compare(a[1], b[1])", "a[1] - b[1]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Bitiş zamanına (`[1]`) göre taşmasız sırala: `Integer.compare(a[1], b[1])`.",
+                "en": "Sort by finish time `[1]` safely: `Integer.compare(a[1], b[1])`."
+              },
+              "tests": {
+                "positive": ["Integer.compare(a[1], b[1])", "a[1] - b[1]"],
+                "negative": ["Integer.compare(a[0], b[0])"]
+              }
+            },
+            "b2": {
+              "canonical": ["intervals[0][1]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "İlk aralığın bitiş zamanı `intervals[0][1]` değerini ata.",
+                "en": "Initialize `lastEnd` to `intervals[0][1]`."
+              },
+              "tests": {
+                "positive": ["intervals[0][1]"],
+                "negative": ["intervals[0][0]"]
+              }
+            },
+            "b3": {
+              "canonical": ["intervals[i][0] >= lastEnd", "lastEnd <= intervals[i][0]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Aralık başlangıcı (`intervals[i][0]`) `lastEnd`'den büyük/eşit mi kontrol et.",
+                "en": "Check if `intervals[i][0] >= lastEnd`."
+              },
+              "tests": {
+                "positive": ["intervals[i][0] >= lastEnd"],
+                "negative": ["intervals[i][1] >= lastEnd"]
+              }
+            },
+            "b4": {
+              "canonical": ["lastEnd = intervals[i][1]"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`lastEnd` değerini yeni seçilen aralığın bitişine (`intervals[i][1]`) güncelle.",
+                "en": "Update `lastEnd = intervals[i][1]`."
+              },
+              "tests": {
+                "positive": ["lastEnd = intervals[i][1]"],
+                "negative": ["lastEnd = intervals[i][0]"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_slot_selector(slots):\n    if not slots:\n        return 0\n    slots.sort(key=lambda x: x[1])\n    picked = 1\n    last_b = slots[0][1]\n    for a, b in slots[1:]:\n        if a >= last_b:\n            picked += 1\n            last_b = b\n    return picked",
+          "named": "def max_non_overlapping(intervals):\n    if not intervals:\n        return 0\n    intervals.sort(key=lambda x: x[1])\n    count = 1\n    last_end = intervals[0][1]\n    for start, end in intervals[1:]:\n        if start >= last_end:\n            count += 1\n            last_end = end\n    return count",
+          "skeleton": "def max_non_overlapping(intervals):\n    if not intervals:\n        return 0\n    intervals.sort(key={{b1}})\n    count = 1\n    last_end = {{b2}}\n    for start, end in intervals[1:]:\n        if {{b3}}:\n            count += 1\n            {{b4}}\n    return count",
+          "blanks": {
+            "b1": {
+              "canonical": ["lambda x: x[1]"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Bitiş zamanına (`x[1]`) göre sıralamak için `lambda x: x[1]` kullan.",
+                "en": "Sort by end time via `lambda x: x[1]`."
+              },
+              "tests": {
+                "positive": ["lambda x: x[1]"],
+                "negative": ["lambda x: x[0]"]
+              }
+            },
+            "b2": {
+              "canonical": ["intervals[0][1]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "İlk aralığın bitiş değeri `intervals[0][1]`.",
+                "en": "Initialize `last_end = intervals[0][1]`."
+              },
+              "tests": {
+                "positive": ["intervals[0][1]"],
+                "negative": ["intervals[0][0]"]
+              }
+            },
+            "b3": {
+              "canonical": ["start >= last_end", "last_end <= start"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Çakışmasızlık koşulu: `start >= last_end`.",
+                "en": "Check non-overlap: `start >= last_end`."
+              },
+              "tests": {
+                "positive": ["start >= last_end"],
+                "negative": ["start < last_end"]
+              }
+            },
+            "b4": {
+              "canonical": ["last_end = end"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Yeni bitiş zamanını kaydet: `last_end = end`.",
+                "en": "Update `last_end = end`."
+              },
+              "tests": {
+                "positive": ["last_end = end"],
+                "negative": ["last_end = start"]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+# CodeReader Studio — Flashcard & Assisted Coding (`TR / EN`)
+
+Tamamen statik çalışan (**GitHub Pages** uyumlu, sıfır backend, sıfır harici runtime bağımlılığı), **C**, **Java** ve **Python** dillerinde **Kod Okuma (Flashcard)** ve **Yardımlı Kod Yazma (Boşluk Doldurma)** platformu.
+
+---
+
+## Öne Çıkan Özellikler
+
+1. **Çift Dilli Arayüz (`TR / EN`) & Sıfırlanmayan Durum (State):**
+   - Sağ üstteki `TR / EN` anahtarı tüm arayüz metinlerini, bilgi kartlarını ve boşluk ipuçlarını anında çevirir.
+   - Kullanıcı girdileri ve açılan ipucu aşamaları `(algoritmaId, programlamaDili, boslukId)` anahtarıyla `uiLang`'den bağımsız (`sessionStorage` destekli) saklanır; dil değiştirildiğinde `<input>` bileşenleri yeniden mount edilmez, yazılan kodlar ve odak (focus) korunur.
+2. **Ana Menü & Sayfa İçi Geçici Dil Değiştirme:**
+   - Ana menüden asıl programlama dili (`C`, `Java`, `Python`), çalışma modu ve konsept seçilir.
+   - Çalışma ekranında aynı algoritmanın diğer dillerdeki karşılığı sayfa içinden geçici olarak incelenebilir; sonraki veya önceki karta geçildiğinde dil otomatik olarak ana menüdeki asıl dile döner.
+3. **Flashcard (Kod Okuma) Modu:**
+   - Fonksiyon ve değişken adları algoritmayı ele vermeyecek şekilde anonimleştirilmiş kod sunulur.
+   - Kart açıldığında gerçek isimlendirilmiş kod, adım adım çalışma mantığı, zaman/bellek karmaşıklığı ve C/Java/Python arasındaki kritik farklar gösterilir.
+4. **Yardımlı Kod Yazma Modu (2 Kademeli İpucu 💡 + Token Tabanlı Doğrulama):**
+   - Noktalı virgül (`;`) ve satır başı girintileri sabit tutularak kritik tek satırlık ifadeler dinamik genişleyen (`ch` birimli) `<input>` kutularıyla doldurulur.
+   - Her boşluğun yanındaki `💡` düğmesine **1. tıklayışta** o boşluğa özel yazılı ipucu açılır, **2. tıklayışta** doğru ifade otomatik doldurulur.
+   - Doğrulayıcı düz `replace(/\s+/g, '')` kullanmaz; `return x`, `not in`, `is not`, `int mid`, `else if` kelime sınırlarını koruyan **token tabanlı** kanonik eşleştirme yapar.
+5. **Güvenli DOM Render (Sıfır `innerHTML`) & Parçalı Veri (`Lazy-Load`):**
+   - `#include <stdio.h>`, `List<Integer>`, `&&`, `<=` ifadelerinin bozulmaması ve XSS oluşmaması için tüm kod satırları ve segmentler güvenli DOM metin düğümleriyle oluşturulur.
+   - Konsept veri dosyaları (`data/*.json`) yalnızca ihtiyaç duyulduğunda yüklenir (**5 konsept / 28 algoritma / 84 C-Java-Python uyarlaması**; ilk yükleme boyutu ~26 KB gzip, `< 200 KB` hedefinin çok altında).
+
+---
+
+## Yerelde Çalıştırma ve Doğrulama
+
+Gereksinim: **Node.js 18+** (hiçbir `npm install` paketi gerektirmez).
+
+```bash
+# Yerel geliştirme sunucusunu başlat (http://127.0.0.1:4173)
+npm run serve
+
+# İçerik şemasını, TR/EN çeviri bütünlüğünü, XSS kurallarını ve C/Java/Python derleyici sözdizimini doğrula
+npm run validate
+
+# Token normalleştirici, durum yönetimi ve tüm boşlukların pozitif/negatif birim testlerini çalıştır
+npm test
+```
+
+## Proje Yapısı
+
+```text
+├── index.html                  # Ana uygulama kabuğu
+├── .nojekyll                   # GitHub Pages statik dosya işareti
+├── styles/
+│   └── main.css                # Duyarlı (responsive) karanlık tema & ch-birimli kod kutuları
+├── src/
+│   ├── app.js                  # XSS korumalı, in-place i18n güncellemeli DOM denetleyicisi
+│   └── core/
+│       ├── normalizer.js       # Token tabanlı statik kod ifade doğrulayıcısı
+│       ├── highlighter.js      # Güvenli sözdizimi renklendirici ve iskelet ayrıştırıcı
+│       ├── store.js            # uiLang-bağımsız sessionStorage durum deposu
+│       ├── loader.js           # Konsept kataloğu ve lazy-load JSON yükleyici
+│       └── i18n.js             # TR / EN arayüz metin sözlüğü
+├── data/
+│   ├── sorting.json            # Insertion, Merge, Quick, Heap, Counting, Bubble Sort
+│   ├── searching.json          # Binary Search, Lower Bound, Two-Pointer, Sliding Window, BFS, Iterative DFS
+│   ├── datastructures.json     # Linked List Reverse, Floyd Cycle, Stack Brackets, BST Search, Union-Find DSU, Min-Heap Push
+│   ├── dynamic-greedy.json     # Kadane, 0/1 Knapsack, Coin Change, LCS, Interval Scheduling
+│   └── graphs-strings.json     # Dijkstra, Kahn Topological Sort, KMP LPS, Euclid GCD & Fast Pow, Brian Kernighan Popcount
+├── scripts/
+│   ├── validate-content.mjs    # Şema, çeviri, paket boyutu ve gcc/javac/python-ast doğrulayıcı
+│   └── dev-server.mjs          # Sıfır bağımlılıklı yerel HTTP sunucusu
+└── tests/
+    └── core.test.mjs           # Normalizer, Store, Highlighter ve tüm boşluklar için birim testler
+```

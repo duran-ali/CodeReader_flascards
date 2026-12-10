@@ -1,0 +1,1055 @@
+{
+  "conceptId": "graphs-strings",
+  "algorithms": [
+    {
+      "id": "dijkstra-shortest-path",
+      "complexity": {
+        "best": "O((V + E) log V)",
+        "average": "O((V + E) log V)",
+        "worst": "O((V + E) log V)",
+        "space": "O(V)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Dijkstra En Kısa Yol Algoritması (Shortest Path)",
+          "category": "Graf, Dizge ve Bit Manipülasyonu",
+          "summary": "Negatif olmayan kenar ağırlıklarına sahip graflarda başlangıç düğümünden tüm diğer düğümlere olan en kısa mesafeyi açgözlü kenar gevşetme (relaxation) ile hesaplar.",
+          "steps": [
+            "Tüm mesafeleri `INF` yap; yalnızca başlangıç düğümünü `dist[src] = 0` olarak işaretle.",
+            "Her adımda henüz kesinleşmemiş (veya öncelik kuyruğundaki) en küçük mesafeli düğümü (`u`) seç.",
+            "`u`'dan çıkan her `(v, w)` kenarı için `dist[u] + w < dist[v]` ise mesafeyi gevşet (`dist[v] = dist[u] + w`).",
+            "Öncelik kuyruğunda eski/bayat mesafe kayıtlarını (`d > dist[u]`) atlamak performansı yüksek tutar."
+          ],
+          "langNotes": {
+            "c": "Standart C kütüphanesinde hazır heap olmadığı için yoğun graflarda `O(V²)` komşuluk matrisi + en küçük ziyaret edilmemiş düğüm seçimi temiz ve bağımsızdır; seyrek graflarda binary heap kullanılır.",
+            "java": "Java'da `PriorityQueue<int[]>` min-heap olarak `(a, b) -> Integer.compare(a[0], b[0])` ile tanımlanır; `if (d > dist[u]) continue;` eski kayıtları atlar.",
+            "python": "Python'da `heapq` modülü demetleri (`(d, u)`) ilk elemana göre otomatik min-heap sıralar (`heappush` / `heappop`)."
+          }
+        },
+        "en": {
+          "name": "Dijkstra's Shortest Path Algorithm",
+          "category": "Graphs, Strings & Bit Manipulation",
+          "summary": "Computes single-source shortest paths on graphs with non-negative edge weights by greedily picking the closest unfinalized vertex and relaxing outgoing edges.",
+          "steps": [
+            "Initialize `dist` to infinity (`INF`) for all vertices except `dist[src] = 0`.",
+            "Repeatedly pick the unfinalized vertex `u` with minimum tentative distance.",
+            "For each edge `u -> v` with weight `w`, relax if `dist[u] + w < dist[v]`.",
+            "In priority-queue implementations, discard stale entries where `d > dist[u]`."
+          ],
+          "langNotes": {
+            "c": "Since C lacks a built-in heap, the self-contained `O(V²)` adjacency-matrix implementation picks the closest unvisited node directly without external libraries.",
+            "java": "`PriorityQueue<int[]>` ordered by `Integer.compare(a[0], b[0])` paired with `if (d > dist[u]) continue;` handles lazy deletion cleanly.",
+            "python": "`heapq` natively orders `(distance, node)` tuples as a min-heap in O(log V) per push/pop."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <limits.h>\n\nvoid mystery_weighted_path(int n, int mat[n][n], int src, int d[]) {\n    int done[n];\n    for (int i = 0; i < n; i++) { d[i] = INT_MAX; done[i] = 0; }\n    d[src] = 0;\n    for (int step = 0; step < n; step++) {\n        int u = -1;\n        for (int i = 0; i < n; i++) {\n            if (!done[i] && (u == -1 || d[i] < d[u])) u = i;\n        }\n        if (u == -1 || d[u] == INT_MAX) break;\n        done[u] = 1;\n        for (int v = 0; v < n; v++) {\n            if (mat[u][v] >= 0 && d[u] + mat[u][v] < d[v]) {\n                d[v] = d[u] + mat[u][v];\n            }\n        }\n    }\n}",
+          "named": "#include <limits.h>\n\nvoid dijkstra(int n, int graph[n][n], int src, int dist[]) {\n    int visited[n];\n    for (int i = 0; i < n; i++) { dist[i] = INT_MAX; visited[i] = 0; }\n    dist[src] = 0;\n    for (int step = 0; step < n; step++) {\n        int u = -1;\n        for (int i = 0; i < n; i++) {\n            if (!visited[i] && (u == -1 || dist[i] < dist[u])) u = i;\n        }\n        if (u == -1 || dist[u] == INT_MAX) break;\n        visited[u] = 1;\n        for (int v = 0; v < n; v++) {\n            if (graph[u][v] >= 0 && dist[u] + graph[u][v] < dist[v]) {\n                dist[v] = dist[u] + graph[u][v];\n            }\n        }\n    }\n}",
+          "skeleton": "#include <limits.h>\n\nvoid dijkstra(int n, int graph[n][n], int src, int dist[]) {\n    int visited[n];\n    for (int i = 0; i < n; i++) { dist[i] = INT_MAX; visited[i] = 0; }\n    dist[src] = {{b1}};\n    for (int step = 0; step < n; step++) {\n        int u = -1;\n        for (int i = 0; i < n; i++) {\n            if ({{b2}}) u = i;\n        }\n        if (u == -1 || dist[u] == INT_MAX) break;\n        visited[u] = 1;\n        for (int v = 0; v < n; v++) {\n            if (graph[u][v] >= 0 && {{b3}}) {\n                {{b4}};\n            }\n        }\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["0"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Başlangıç düğümünün kendisine olan mesafesi `0`'dır.",
+                "en": "Distance from `src` to itself is `0`."
+              },
+              "tests": {
+                "positive": ["0"],
+                "negative": ["INT_MAX", "1"]
+              }
+            },
+            "b2": {
+              "canonical": ["!visited[i] && (u == -1 || dist[i] < dist[u])"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Henüz ziyaret edilmemiş (`!visited[i]`) düğümler arasından en küçük `dist[i]` değerine sahip olanı seç.",
+                "en": "Pick unvisited `i` with smallest `dist[i]`: `!visited[i] && (u == -1 || dist[i] < dist[u])`."
+              },
+              "tests": {
+                "positive": ["!visited[i] && (u == -1 || dist[i] < dist[u])"],
+                "negative": ["dist[i] < dist[u]"]
+              }
+            },
+            "b3": {
+              "canonical": ["dist[u] + graph[u][v] < dist[v]", "dist[v] > dist[u] + graph[u][v]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`u` üzerinden `v`'ye gitmek mevcut `dist[v]` değerinden kısaysa (`dist[u] + graph[u][v] < dist[v]`) gevşet.",
+                "en": "Check relaxation condition: `dist[u] + graph[u][v] < dist[v]`."
+              },
+              "tests": {
+                "positive": ["dist[u] + graph[u][v] < dist[v]"],
+                "negative": ["dist[u] + graph[u][v] > dist[v]"]
+              }
+            },
+            "b4": {
+              "canonical": ["dist[v] = dist[u] + graph[u][v]", "dist[v] = graph[u][v] + dist[u]"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Yeni kısa mesafeyi kaydet: `dist[v] = dist[u] + graph[u][v]`.",
+                "en": "Update `dist[v] = dist[u] + graph[u][v]`."
+              },
+              "tests": {
+                "positive": ["dist[v] = dist[u] + graph[u][v]"],
+                "negative": ["dist[u] = dist[v] + graph[u][v]"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "import java.util.*;\n\npublic class MysteryWeightedPath {\n    public static int[] compute(int n, List<List<int[]>> net, int src) {\n        int[] d = new int[n];\n        Arrays.fill(d, Integer.MAX_VALUE);\n        d[src] = 0;\n        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));\n        pq.offer(new int[]{0, src});\n        while (!pq.isEmpty()) {\n            int[] top = pq.poll();\n            int curD = top[0], u = top[1];\n            if (curD > d[u]) continue;\n            for (int[] edge : net.get(u)) {\n                int v = edge[0], w = edge[1];\n                if (d[u] + w < d[v]) {\n                    d[v] = d[u] + w;\n                    pq.offer(new int[]{d[v], v});\n                }\n            }\n        }\n        return d;\n    }\n}",
+          "named": "import java.util.*;\n\npublic class DijkstraShortestPath {\n    public static int[] dijkstra(int n, List<List<int[]>> graph, int src) {\n        int[] dist = new int[n];\n        Arrays.fill(dist, Integer.MAX_VALUE);\n        dist[src] = 0;\n        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));\n        pq.offer(new int[]{0, src});\n        while (!pq.isEmpty()) {\n            int[] top = pq.poll();\n            int d = top[0], u = top[1];\n            if (d > dist[u]) continue;\n            for (int[] edge : graph.get(u)) {\n                int v = edge[0], w = edge[1];\n                if (dist[u] + w < dist[v]) {\n                    dist[v] = dist[u] + w;\n                    pq.offer(new int[]{dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n}",
+          "skeleton": "import java.util.*;\n\npublic class DijkstraShortestPath {\n    public static int[] dijkstra(int n, List<List<int[]>> graph, int src) {\n        int[] dist = new int[n];\n        Arrays.fill(dist, Integer.MAX_VALUE);\n        dist[src] = 0;\n        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));\n        pq.offer(new int[]{0, src});\n        while (!pq.isEmpty()) {\n            int[] top = pq.poll();\n            int d = top[0], u = top[1];\n            if ({{b1}}) continue;\n            for (int[] edge : graph.get(u)) {\n                int v = edge[0], w = edge[1];\n                if ({{b2}}) {\n                    {{b3}};\n                    {{b4}};\n                }\n            }\n        }\n        return dist;\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["d > dist[u]", "dist[u] < d"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Öncelik kuyruğundan çıkan eski/bayat mesafeyi atlamak için `d > dist[u]` kontrolü yap.",
+                "en": "Skip stale heap entries with `d > dist[u]`."
+              },
+              "tests": {
+                "positive": ["d > dist[u]", "dist[u] < d"],
+                "negative": ["d == dist[u]", "d < dist[u]"]
+              }
+            },
+            "b2": {
+              "canonical": ["dist[u] + w < dist[v]", "dist[v] > dist[u] + w"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Kenar gevşetme koşulu: `dist[u] + w < dist[v]`.",
+                "en": "Relaxation condition: `dist[u] + w < dist[v]`."
+              },
+              "tests": {
+                "positive": ["dist[u] + w < dist[v]"],
+                "negative": ["dist[u] + w > dist[v]"]
+              }
+            },
+            "b3": {
+              "canonical": ["dist[v] = dist[u] + w", "dist[v] = w + dist[u]"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Daha kısa yolu `dist[v] = dist[u] + w` olarak kaydet.",
+                "en": "Relax distance: `dist[v] = dist[u] + w`."
+              },
+              "tests": {
+                "positive": ["dist[v] = dist[u] + w"],
+                "negative": ["dist[v] = w"]
+              }
+            },
+            "b4": {
+              "canonical": ["pq.offer(new int[]{dist[v], v})", "pq.add(new int[]{dist[v], v})"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Güncellenen `(dist[v], v)` çiftini öncelik kuyruğuna ekle: `pq.offer(new int[]{dist[v], v})`.",
+                "en": "Push updated pair to heap: `pq.offer(new int[]{dist[v], v})`."
+              },
+              "tests": {
+                "positive": ["pq.offer(new int[]{dist[v], v})", "pq.add(new int[]{dist[v], v})"],
+                "negative": ["pq.offer(new int[]{v, dist[v]})"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "import heapq\n\ndef mystery_weighted_path(n, net, src):\n    d = [float('inf')] * n\n    d[src] = 0\n    pq = [(0, src)]\n    while pq:\n        cur_d, u = heapq.heappop(pq)\n        if cur_d > d[u]:\n            continue\n        for v, w in net[u]:\n            if d[u] + w < d[v]:\n                d[v] = d[u] + w\n                heapq.heappush(pq, (d[v], v))\n    return d",
+          "named": "import heapq\n\ndef dijkstra(n, graph, src):\n    dist = [float('inf')] * n\n    dist[src] = 0\n    pq = [(0, src)]\n    while pq:\n        d, u = heapq.heappop(pq)\n        if d > dist[u]:\n            continue\n        for v, w in graph[u]:\n            if dist[u] + w < dist[v]:\n                dist[v] = dist[u] + w\n                heapq.heappush(pq, (dist[v], v))\n    return dist",
+          "skeleton": "import heapq\n\ndef dijkstra(n, graph, src):\n    dist = [float('inf')] * n\n    dist[src] = 0\n    pq = [(0, src)]\n    while pq:\n        d, u = heapq.heappop(pq)\n        if {{b1}}:\n            continue\n        for v, w in graph[u]:\n            if {{b2}}:\n                {{b3}}\n                {{b4}}\n    return dist",
+          "blanks": {
+            "b1": {
+              "canonical": ["d > dist[u]", "dist[u] < d"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Bayat kuyruk öğelerini `d > dist[u]` ile atla.",
+                "en": "Skip stale entries when `d > dist[u]`."
+              },
+              "tests": {
+                "positive": ["d > dist[u]"],
+                "negative": ["d < dist[u]"]
+              }
+            },
+            "b2": {
+              "canonical": ["dist[u] + w < dist[v]", "dist[v] > dist[u] + w"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Kenar gevşetme koşulu: `dist[u] + w < dist[v]`.",
+                "en": "Check `dist[u] + w < dist[v]`."
+              },
+              "tests": {
+                "positive": ["dist[u] + w < dist[v]"],
+                "negative": ["dist[u] + w > dist[v]"]
+              }
+            },
+            "b3": {
+              "canonical": ["dist[v] = dist[u] + w", "dist[v] = w + dist[u]"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Yeni kısa mesafeyi ata: `dist[v] = dist[u] + w`.",
+                "en": "Assign `dist[v] = dist[u] + w`."
+              },
+              "tests": {
+                "positive": ["dist[v] = dist[u] + w"],
+                "negative": ["dist[v] = w"]
+              }
+            },
+            "b4": {
+              "canonical": ["heapq.heappush(pq, (dist[v], v))"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Güncellenen `(dist[v], v)` demetini `heapq.heappush(pq, (dist[v], v))` ile yığına ekle.",
+                "en": "Push `(dist[v], v)` onto `pq`: `heapq.heappush(pq, (dist[v], v))`."
+              },
+              "tests": {
+                "positive": ["heapq.heappush(pq, (dist[v], v))"],
+                "negative": ["heapq.heappush(pq, (v, dist[v]))"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "topological-sort-kahn",
+      "complexity": {
+        "best": "O(V + E)",
+        "average": "O(V + E)",
+        "worst": "O(V + E)",
+        "space": "O(V)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Kahn Topolojik Sıralama ve Döngü Kontrolü (Kahn's Algorithm)",
+          "category": "Graf, Dizge ve Bit Manipülasyonu",
+          "summary": "Yönlü bir grafta her düğümün giriş derecesini (in-degree) sayar; önkoşulu kalmayan (`indegree == 0`) düğümleri BFS kuyruğuyla işleyerek geçerli sıralama üretir veya döngü varsa tespit eder.",
+          "steps": [
+            "Tüm kenarları (`u -> v`) tarayarak her düğümün giriş derecesini (`indegree[v]++`) hesapla.",
+            "Başlangıçta `indegree[i] == 0` olan tüm düğümleri kuyruğa ekle.",
+            "Kuyruktan `u` çıkar, sıralamaya ekle; `u`'nun her komşusu `v` için `indegree[v]` değerini 1 azalt ve `0` olursa `v`'yi kuyruğa ekle.",
+            "İşlenen düğüm sayısı `n`'den azsa grafta yönlü döngü (cycle) vardır!"
+          ],
+          "langNotes": {
+            "c": "Döngü kontrolü için işlenen eleman sayacını (`count`) `n` ile karşılaştırmak ekstra bir `visited` durumu tutmaktan daha sadedir.",
+            "java": "Ders önkoşulları ve derleme bağımlılıkları gibi problemlerde `order.size() == n` kontrolü DAG (Directed Acyclic Graph) doğrulaması sağlar.",
+            "python": "`deque([i for i in range(n) if indegree[i] == 0])` tüm başlangıç düğümlerini tek satırda kuyruğa alır."
+          }
+        },
+        "en": {
+          "name": "Kahn's Topological Sort (BFS In-Degree & Cycle Check)",
+          "category": "Graphs, Strings & Bit Manipulation",
+          "summary": "Computes a topological ordering of a directed graph using vertex in-degrees and a FIFO queue, detecting cycles automatically if fewer than `n` vertices are processed.",
+          "steps": [
+            "Compute `indegree[v]` for every vertex by counting incoming edges `u -> v`.",
+            "Enqueue every vertex `i` whose initial `indegree[i] == 0`.",
+            "Dequeue `u`, append to result, decrement `indegree[v]` for each neighbor `v`, and enqueue `v` when `indegree[v] == 0`.",
+            "If total processed vertices `< n`, the graph contains a cycle."
+          ],
+          "langNotes": {
+            "c": "Returning the count of ordered vertices (`count == n`) directly determines whether the graph is a valid DAG.",
+            "java": "`ArrayDeque` provides fast O(1) queue operations for prerequisite resolution and build-dependency graphs.",
+            "python": "`deque([i for i in range(n) if indegree[i] == 0])` seeds the queue concisely."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdio.h>\n\nint mystery_prereq_order(int n, int mat[n][n], int out[]) {\n    int req[n], buf[n];\n    int front = 0, rear = 0, idx = 0;\n    for (int i = 0; i < n; i++) req[i] = 0;\n    for (int u = 0; u < n; u++) {\n        for (int v = 0; v < n; v++) if (mat[u][v]) req[v]++;\n    }\n    for (int i = 0; i < n; i++) if (req[i] == 0) buf[rear++] = i;\n    while (front < rear) {\n        int u = buf[front++];\n        out[idx++] = u;\n        for (int v = 0; v < n; v++) {\n            if (mat[u][v] && --req[v] == 0) buf[rear++] = v;\n        }\n    }\n    return idx == n;\n}",
+          "named": "#include <stdio.h>\n\nint topological_sort_kahn(int n, int adj[n][n], int order[]) {\n    int indegree[n], queue[n];\n    int front = 0, rear = 0, count = 0;\n    for (int i = 0; i < n; i++) indegree[i] = 0;\n    for (int u = 0; u < n; u++) {\n        for (int v = 0; v < n; v++) if (adj[u][v]) indegree[v]++;\n    }\n    for (int i = 0; i < n; i++) if (indegree[i] == 0) queue[rear++] = i;\n    while (front < rear) {\n        int u = queue[front++];\n        order[count++] = u;\n        for (int v = 0; v < n; v++) {\n            if (adj[u][v] && --indegree[v] == 0) queue[rear++] = v;\n        }\n    }\n    return count == n;\n}",
+          "skeleton": "#include <stdio.h>\n\nint topological_sort_kahn(int n, int adj[n][n], int order[]) {\n    int indegree[n], queue[n];\n    int front = 0, rear = 0, count = 0;\n    for (int i = 0; i < n; i++) indegree[i] = 0;\n    for (int u = 0; u < n; u++) {\n        for (int v = 0; v < n; v++) if (adj[u][v]) {{b1}};\n    }\n    for (int i = 0; i < n; i++) if ({{b2}}) queue[rear++] = i;\n    while (front < rear) {\n        int u = queue[front++];\n        order[count++] = u;\n        for (int v = 0; v < n; v++) {\n            if (adj[u][v] && {{b3}}) queue[rear++] = v;\n        }\n    }\n    return {{b4}};\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["indegree[v]++", "++indegree[v]", "indegree[v] += 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`u -> v` kenarı hedef düğüm olan `v`'nin giriş derecesini 1 artırır (`indegree[v]++`).",
+                "en": "Edge `u -> v` increments `v`'s in-degree: `indegree[v]++`."
+              },
+              "tests": {
+                "positive": ["indegree[v]++", "indegree[v] += 1"],
+                "negative": ["indegree[u]++"]
+              }
+            },
+            "b2": {
+              "canonical": ["indegree[i] == 0", "0 == indegree[i]", "!indegree[i]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Önkoşulu olmayan (`indegree[i] == 0`) düğümleri kuyruğa ekle.",
+                "en": "Enqueue vertices with zero prerequisites (`indegree[i] == 0`)."
+              },
+              "tests": {
+                "positive": ["indegree[i] == 0", "!indegree[i]"],
+                "negative": ["indegree[i] > 0"]
+              }
+            },
+            "b3": {
+              "canonical": ["--indegree[v] == 0"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`indegree[v]` değerini önce 1 azaltıp `0`'a ulaşıp ulaşmadığını kontrol et: `--indegree[v] == 0`.",
+                "en": "Pre-decrement and test zero: `--indegree[v] == 0`."
+              },
+              "tests": {
+                "positive": ["--indegree[v] == 0"],
+                "negative": ["indegree[v]-- == 0", "indegree[v] == 0"]
+              }
+            },
+            "b4": {
+              "canonical": ["count == n", "n == count"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Grafta döngü yoksa tüm `n` düğüm işlenmiş olmalıdır (`count == n`).",
+                "en": "No cycle existed iff all `n` vertices were processed (`count == n`)."
+              },
+              "tests": {
+                "positive": ["count == n", "n == count"],
+                "negative": ["count > 0", "1"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "import java.util.*;\n\npublic class MysteryPrereqOrder {\n    public static List<Integer> orderItems(int n, List<List<Integer>> net) {\n        int[] req = new int[n];\n        for (int u = 0; u < n; u++) {\n            for (int v : net.get(u)) req[v]++;\n        }\n        Queue<Integer> q = new ArrayDeque<>();\n        for (int i = 0; i < n; i++) if (req[i] == 0) q.offer(i);\n        List<Integer> res = new ArrayList<>();\n        while (!q.isEmpty()) {\n            int u = q.poll();\n            res.add(u);\n            for (int v : net.get(u)) {\n                if (--req[v] == 0) q.offer(v);\n            }\n        }\n        return res.size() == n ? res : Collections.emptyList();\n    }\n}",
+          "named": "import java.util.*;\n\npublic class KahnTopologicalSort {\n    public static List<Integer> topoSort(int n, List<List<Integer>> graph) {\n        int[] indegree = new int[n];\n        for (int u = 0; u < n; u++) {\n            for (int v : graph.get(u)) indegree[v]++;\n        }\n        Queue<Integer> queue = new ArrayDeque<>();\n        for (int i = 0; i < n; i++) if (indegree[i] == 0) queue.offer(i);\n        List<Integer> order = new ArrayList<>();\n        while (!queue.isEmpty()) {\n            int u = queue.poll();\n            order.add(u);\n            for (int v : graph.get(u)) {\n                if (--indegree[v] == 0) queue.offer(v);\n            }\n        }\n        return order.size() == n ? order : Collections.emptyList();\n    }\n}",
+          "skeleton": "import java.util.*;\n\npublic class KahnTopologicalSort {\n    public static List<Integer> topoSort(int n, List<List<Integer>> graph) {\n        int[] indegree = new int[n];\n        for (int u = 0; u < n; u++) {\n            for (int v : graph.get(u)) {{b1}};\n        }\n        Queue<Integer> queue = new ArrayDeque<>();\n        for (int i = 0; i < n; i++) if ({{b2}}) queue.offer(i);\n        List<Integer> order = new ArrayList<>();\n        while (!queue.isEmpty()) {\n            int u = queue.poll();\n            order.add(u);\n            for (int v : graph.get(u)) {\n                if ({{b3}}) queue.offer(v);\n            }\n        }\n        return {{b4}} ? order : Collections.emptyList();\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["indegree[v]++", "++indegree[v]", "indegree[v] += 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Gelen her kenar için `indegree[v]++` artır.",
+                "en": "Increment `indegree[v]++`."
+              },
+              "tests": {
+                "positive": ["indegree[v]++"],
+                "negative": ["indegree[u]++"]
+              }
+            },
+            "b2": {
+              "canonical": ["indegree[i] == 0", "0 == indegree[i]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Giriş derecesi `0` olan düğümleri (`indegree[i] == 0`) seç.",
+                "en": "Check `indegree[i] == 0`."
+              },
+              "tests": {
+                "positive": ["indegree[i] == 0"],
+                "negative": ["indegree[i] > 0"]
+              }
+            },
+            "b3": {
+              "canonical": ["--indegree[v] == 0"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`--indegree[v] == 0` olduğunda `v` artık kuyruğa girmeye hazırdır.",
+                "en": "Decrement and check `--indegree[v] == 0`."
+              },
+              "tests": {
+                "positive": ["--indegree[v] == 0"],
+                "negative": ["indegree[v]-- == 0"]
+              }
+            },
+            "b4": {
+              "canonical": ["order.size() == n", "n == order.size()"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Döngü yoksa `order.size() == n` olmalıdır.",
+                "en": "Check `order.size() == n`."
+              },
+              "tests": {
+                "positive": ["order.size() == n"],
+                "negative": ["order.isEmpty()"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "from collections import deque\n\ndef mystery_prereq_order(n, net):\n    req = [0] * n\n    for u in range(n):\n        for v in net[u]:\n            req[v] += 1\n    q = deque([i for i in range(n) if req[i] == 0])\n    res = []\n    while q:\n        u = q.popleft()\n        res.append(u)\n        for v in net[u]:\n            req[v] -= 1\n            if req[v] == 0:\n                q.append(v)\n    return res if len(res) == n else []",
+          "named": "from collections import deque\n\ndef topo_sort(n, graph):\n    indegree = [0] * n\n    for u in range(n):\n        for v in graph[u]:\n            indegree[v] += 1\n    queue = deque([i for i in range(n) if indegree[i] == 0])\n    order = []\n    while queue:\n        u = queue.popleft()\n        order.append(u)\n        for v in graph[u]:\n            indegree[v] -= 1\n            if indegree[v] == 0:\n                queue.append(v)\n    return order if len(order) == n else []",
+          "skeleton": "from collections import deque\n\ndef topo_sort(n, graph):\n    indegree = [0] * n\n    for u in range(n):\n        for v in graph[u]:\n            {{b1}}\n    queue = deque([i for i in range(n) if {{b2}}])\n    order = []\n    while queue:\n        u = queue.popleft()\n        order.append(u)\n        for v in graph[u]:\n            indegree[v] -= 1\n            if {{b3}}:\n                queue.append(v)\n    return order if {{b4}} else []",
+          "blanks": {
+            "b1": {
+              "canonical": ["indegree[v] += 1", "indegree[v] = indegree[v] + 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`v` düğümünün giriş derecesini 1 artır: `indegree[v] += 1`.",
+                "en": "Increment `indegree[v] += 1`."
+              },
+              "tests": {
+                "positive": ["indegree[v] += 1"],
+                "negative": ["indegree[u] += 1"]
+              }
+            },
+            "b2": {
+              "canonical": ["indegree[i] == 0", "0 == indegree[i]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Başlangıçta giriş derecesi 0 olanları seç: `indegree[i] == 0`.",
+                "en": "Filter `indegree[i] == 0`."
+              },
+              "tests": {
+                "positive": ["indegree[i] == 0"],
+                "negative": ["indegree[i] > 0"]
+              }
+            },
+            "b3": {
+              "canonical": ["indegree[v] == 0", "0 == indegree[v]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Önkoşulları bittiyse (`indegree[v] == 0`) kuyruğa ekle.",
+                "en": "Check if `indegree[v] == 0`."
+              },
+              "tests": {
+                "positive": ["indegree[v] == 0"],
+                "negative": ["indegree[v] > 0"]
+              }
+            },
+            "b4": {
+              "canonical": ["len(order) == n", "n == len(order)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Döngü olmadığını doğrulamak için `len(order) == n` kontrol et.",
+                "en": "Verify `len(order) == n`."
+              },
+              "tests": {
+                "positive": ["len(order) == n"],
+                "negative": ["len(order) > 0"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "kmp-prefix-function",
+      "complexity": {
+        "best": "O(m)",
+        "average": "O(m)",
+        "worst": "O(m)",
+        "space": "O(m)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "KMP Önek (LPS) Tablosu Oluşturma (KMP Prefix Function)",
+          "category": "Graf, Dizge ve Bit Manipülasyonu",
+          "summary": "Knuth-Morris-Pratt (KMP) dizge arama algoritmasının kalbidir; desenin her `i` indeksi için kendisinden kısa en uzun eşleşen öz-önek ve son-ek uzunluğunu O(m) zamanda hesaplar.",
+          "steps": [
+            "`lps[0] = 0` ve aktif eşleşen önek uzunluğu `len = 0` olarak başlat; `i = 1`'den `m - 1`'e ilerle.",
+            "`len > 0` iken `pat[i] != pat[len]` uyuşmazlığı varsa `len` değerini `lps[len - 1]` geriye düşür (geri sarma).",
+            "Eğer `pat[i] == pat[len]` ise eşleşme uzar: `len++`.",
+            "Son olarak `lps[i] = len` değerini tabloya kaydet."
+          ],
+          "langNotes": {
+            "c": "İçteki `while (len > 0 && pat[i] != pat[len])` döngüsü ilk bakışta O(m²) gibi görünse de `len` her adımda en fazla 1 artıp her geri sarmada en az 1 azaldığı için toplam çalışma süresi kesinlikle O(m)'dir.",
+            "java": "`pat.charAt(i) != pat.charAt(len)` geri sarma döngüsü hem KMP aramasında hem de en küçük periyodik alt dizge bulma problemlerinde doğrudan kullanılır.",
+            "python": "`lps = [0] * m` ile başlatılır; `while length > 0 and pat[i] != pat[length]: length = lps[length - 1]` deseni çok nettir."
+          }
+        },
+        "en": {
+          "name": "KMP Prefix / LPS Array Builder",
+          "category": "Graphs, Strings & Bit Manipulation",
+          "summary": "Precomputes the Longest Proper Prefix-Suffix (`lps`) failure table for Knuth-Morris-Pratt string matching in amortized O(m) linear time.",
+          "steps": [
+            "Initialize `lps[0] = 0`, `length = 0`, and loop `i` from `1` to `m - 1`.",
+            "While `length > 0` and `pat[i] != pat[length]`, fall back using `length = lps[length - 1]`.",
+            "If `pat[i] == pat[length]`, increment `length` by 1.",
+            "Store `lps[i] = length`."
+          ],
+          "langNotes": {
+            "c": "Amortized O(m) proof: `length` increases by at most 1 per outer iteration (<= m total), so the inner `while` fallback can execute at most `m` times overall.",
+            "java": "Using `while (len > 0 && pat.charAt(i) != pat.charAt(len))` is cleaner and less error-prone than manually tracking `i` without advancing.",
+            "python": "Naming the variable `length` avoids shadowing Python's built-in `len()` function."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <string.h>\n\nvoid mystery_pattern_shift(const char *str, int tab[]) {\n    int m = (int)strlen(str);\n    if (m == 0) return;\n    tab[0] = 0;\n    int k = 0;\n    for (int i = 1; i < m; i++) {\n        while (k > 0 && str[i] != str[k]) {\n            k = tab[k - 1];\n        }\n        if (str[i] == str[k]) k++;\n        tab[i] = k;\n    }\n}",
+          "named": "#include <string.h>\n\nvoid build_lps(const char *pat, int lps[]) {\n    int m = (int)strlen(pat);\n    if (m == 0) return;\n    lps[0] = 0;\n    int len = 0;\n    for (int i = 1; i < m; i++) {\n        while (len > 0 && pat[i] != pat[len]) {\n            len = lps[len - 1];\n        }\n        if (pat[i] == pat[len]) len++;\n        lps[i] = len;\n    }\n}",
+          "skeleton": "#include <string.h>\n\nvoid build_lps(const char *pat, int lps[]) {\n    int m = (int)strlen(pat);\n    if (m == 0) return;\n    lps[0] = 0;\n    int len = 0;\n    for (int i = 1; i < m; i++) {\n        while ({{b1}}) {\n            len = {{b2}};\n        }\n        if ({{b3}}) len++;\n        {{b4}};\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["len > 0 && pat[i] != pat[len]", "len > 0 && pat[len] != pat[i]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Önek uzunluğu 0'dan büyük olduğu ve karakterler uyuşmadığı sürece (`len > 0 && pat[i] != pat[len]`) geri sar.",
+                "en": "Fall back while `len > 0 && pat[i] != pat[len]`."
+              },
+              "tests": {
+                "positive": ["len > 0 && pat[i] != pat[len]"],
+                "negative": ["pat[i] != pat[len]", "len >= 0 && pat[i] != pat[len]"]
+              }
+            },
+            "b2": {
+              "canonical": ["lps[len - 1]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Uyuşmazlıkta bir önceki en uzun önek uzunluğuna (`lps[len - 1]`) geri dön.",
+                "en": "Jump back to the previous border length: `lps[len - 1]`."
+              },
+              "tests": {
+                "positive": ["lps[len - 1]"],
+                "negative": ["lps[len]", "len - 1"]
+              }
+            },
+            "b3": {
+              "canonical": ["pat[i] == pat[len]", "pat[len] == pat[i]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Karakterler eşleşirse (`pat[i] == pat[len]`) önek uzunluğu 1 artar.",
+                "en": "Check if characters match (`pat[i] == pat[len]`)."
+              },
+              "tests": {
+                "positive": ["pat[i] == pat[len]"],
+                "negative": ["pat[i] != pat[len]"]
+              }
+            },
+            "b4": {
+              "canonical": ["lps[i] = len"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Hesaplanan `len` değerini `lps[i]` hücresine kaydet.",
+                "en": "Store `lps[i] = len`."
+              },
+              "tests": {
+                "positive": ["lps[i] = len"],
+                "negative": ["lps[len] = i"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryPatternShift {\n    public static int[] computeTable(String str) {\n        int m = str.length();\n        int[] tab = new int[m];\n        int k = 0;\n        for (int i = 1; i < m; i++) {\n            while (k > 0 && str.charAt(i) != str.charAt(k)) {\n                k = tab[k - 1];\n            }\n            if (str.charAt(i) == str.charAt(k)) k++;\n            tab[i] = k;\n        }\n        return tab;\n    }\n}",
+          "named": "public class KmpPrefixFunction {\n    public static int[] buildLPS(String pat) {\n        int m = pat.length();\n        int[] lps = new int[m];\n        int len = 0;\n        for (int i = 1; i < m; i++) {\n            while (len > 0 && pat.charAt(i) != pat.charAt(len)) {\n                len = lps[len - 1];\n            }\n            if (pat.charAt(i) == pat.charAt(len)) len++;\n            lps[i] = len;\n        }\n        return lps;\n    }\n}",
+          "skeleton": "public class KmpPrefixFunction {\n    public static int[] buildLPS(String pat) {\n        int m = pat.length();\n        int[] lps = new int[m];\n        int len = 0;\n        for (int i = 1; i < m; i++) {\n            while ({{b1}}) {\n                len = {{b2}};\n            }\n            if ({{b3}}) len++;\n            {{b4}};\n        }\n        return lps;\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["len > 0 && pat.charAt(i) != pat.charAt(len)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`len > 0 && pat.charAt(i) != pat.charAt(len)` iken geri sar.",
+                "en": "Fall back while `len > 0 && pat.charAt(i) != pat.charAt(len)`."
+              },
+              "tests": {
+                "positive": ["len > 0 && pat.charAt(i) != pat.charAt(len)"],
+                "negative": ["pat.charAt(i) != pat.charAt(len)"]
+              }
+            },
+            "b2": {
+              "canonical": ["lps[len - 1]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`lps[len - 1]` değerine düş.",
+                "en": "Fall back to `lps[len - 1]`."
+              },
+              "tests": {
+                "positive": ["lps[len - 1]"],
+                "negative": ["lps[len]"]
+              }
+            },
+            "b3": {
+              "canonical": ["pat.charAt(i) == pat.charAt(len)", "pat.charAt(len) == pat.charAt(i)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`pat.charAt(i) == pat.charAt(len)` kontrolü yap.",
+                "en": "Check `pat.charAt(i) == pat.charAt(len)`."
+              },
+              "tests": {
+                "positive": ["pat.charAt(i) == pat.charAt(len)"],
+                "negative": ["pat.charAt(i) != pat.charAt(len)"]
+              }
+            },
+            "b4": {
+              "canonical": ["lps[i] = len"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`lps[i] = len` atamasını yap.",
+                "en": "Record `lps[i] = len`."
+              },
+              "tests": {
+                "positive": ["lps[i] = len"],
+                "negative": ["lps[len] = i"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_pattern_shift(s):\n    m = len(s)\n    tab = [0] * m\n    k = 0\n    for i in range(1, m):\n        while k > 0 and s[i] != s[k]:\n            k = tab[k - 1]\n        if s[i] == s[k]:\n            k += 1\n        tab[i] = k\n    return tab",
+          "named": "def build_lps(pat):\n    m = len(pat)\n    lps = [0] * m\n    length = 0\n    for i in range(1, m):\n        while length > 0 and pat[i] != pat[length]:\n            length = lps[length - 1]\n        if pat[i] == pat[length]:\n            length += 1\n        lps[i] = length\n    return lps",
+          "skeleton": "def build_lps(pat):\n    m = len(pat)\n    lps = [0] * m\n    length = 0\n    for i in range(1, m):\n        while {{b1}}:\n            length = {{b2}}\n        if {{b3}}:\n            length += 1\n        {{b4}}\n    return lps",
+          "blanks": {
+            "b1": {
+              "canonical": ["length > 0 and pat[i] != pat[length]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Uyuşmazlık durumunda `length > 0 and pat[i] != pat[length]` ile geri sar.",
+                "en": "Fall back while `length > 0 and pat[i] != pat[length]`."
+              },
+              "tests": {
+                "positive": ["length > 0 and pat[i] != pat[length]"],
+                "negative": ["pat[i] != pat[length]"]
+              }
+            },
+            "b2": {
+              "canonical": ["lps[length - 1]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Önceki sınır değerine düş: `lps[length - 1]`.",
+                "en": "Jump to `lps[length - 1]`."
+              },
+              "tests": {
+                "positive": ["lps[length - 1]"],
+                "negative": ["lps[length]"]
+              }
+            },
+            "b3": {
+              "canonical": ["pat[i] == pat[length]", "pat[length] == pat[i]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Eşleşme kontrolü: `pat[i] == pat[length]`.",
+                "en": "Check `pat[i] == pat[length]`."
+              },
+              "tests": {
+                "positive": ["pat[i] == pat[length]"],
+                "negative": ["pat[i] != pat[length]"]
+              }
+            },
+            "b4": {
+              "canonical": ["lps[i] = length"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`lps[i] = length` olarak kaydet.",
+                "en": "Assign `lps[i] = length`."
+              },
+              "tests": {
+                "positive": ["lps[i] = length"],
+                "negative": ["lps[length] = i"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "gcd-euclidean-fast-pow",
+      "complexity": {
+        "best": "O(1)",
+        "average": "O(log n)",
+        "worst": "O(log n)",
+        "space": "O(1)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Öklid EBOB ve Modüler Hızlı Üs Alma (Euclidean GCD & Binary Exponentiation)",
+          "category": "Graf, Dizge ve Bit Manipülasyonu",
+          "summary": "Öklid algoritmasıyla iki sayının en büyük ortak bölenini ve İkili Üs Alma (Binary Exponentiation) ile `(base^exp) % mod` değerini O(log n) zamanda taşma olmadan hesaplar.",
+          "steps": [
+            "EBOB: `b != 0` iken `t = a % b; a = b; b = t;` adımlarıyla kalanı küçült; `b == 0` olunca `a` EBOB'dur.",
+            "Hızlı Üs Alma: `result = 1` ve `base %= mod` ile başla.",
+            "`exp > 0` iken üssün en sağ biti 1 ise (`exp & 1`) sonucu çarp: `result = (result * base) % mod`.",
+            "Tabanın karesini al (`base = (base * base) % mod`) ve üssü 1 bit sağa kaydır (`exp >>= 1`)."
+          ],
+          "langNotes": {
+            "c": "64-bit `long long` bile iki ~10⁹ modlu çarpımda taşmaz (max 10¹⁸ < 9.22×10¹⁸); `base %= mod` baştan alınmazsa ilk `base * base` taşabilir.",
+            "java": "Java'da `long` 64-bit işaretlidir ve şifreleme/yarışma matematiğinde modüler çarpımlar `1_000_000_007L` gibi modlarla taşmadan çalışır.",
+            "python": "Python'un yerleşik `pow(base, exp, mod)` fonksiyonu bu ikili üs alma algoritmasını C'de çalıştırır; `math.gcd(a, b)` ise Öklid EBOB sağlar."
+          }
+        },
+        "en": {
+          "name": "Euclidean GCD & Modular Binary Exponentiation",
+          "category": "Graphs, Strings & Bit Manipulation",
+          "summary": "Computes Greatest Common Divisor via Euclid's remainder loop and `(base^exp) % mod` via binary squaring in O(log n) steps.",
+          "steps": [
+            "Euclid's GCD: while `b != 0`, replace `(a, b)` with `(b, a % b)`, then return `a`.",
+            "Modular Power: initialize `result = 1` and reduce `base %= mod` upfront.",
+            "While `exp > 0`, if the lowest bit of `exp` is 1 (`exp & 1`), multiply `result = (result * base) % mod`.",
+            "Square `base = (base * base) % mod` and shift `exp >>= 1`."
+          ],
+          "langNotes": {
+            "c": "Reducing `base %= mod` before the loop prevents `base * base` from overflowing 64-bit `long long` when `mod <= 3e9`.",
+            "java": "Using `long` keeps `(result * base) % mod` safe for standard 10⁹+7 competitive-programming moduli.",
+            "python": "Python's built-in 3-arg `pow(base, exp, mod)` and `math.gcd(a, b)` implement these exact algorithms in C."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdio.h>\n\nlong long mystery_div(long long x, long long y) {\n    while (y != 0) {\n        long long r = x % y;\n        x = y;\n        y = r;\n    }\n    return x;\n}\n\nlong long mystery_pow(long long base, long long exp, long long mod) {\n    long long res = 1;\n    base %= mod;\n    while (exp > 0) {\n        if (exp & 1) res = (res * base) % mod;\n        base = (base * base) % mod;\n        exp >>= 1;\n    }\n    return res;\n}",
+          "named": "#include <stdio.h>\n\nlong long gcd_euclid(long long a, long long b) {\n    while (b != 0) {\n        long long rem = a % b;\n        a = b;\n        b = rem;\n    }\n    return a;\n}\n\nlong long mod_pow(long long base, long long exp, long long mod) {\n    long long result = 1;\n    base %= mod;\n    while (exp > 0) {\n        if (exp & 1) result = (result * base) % mod;\n        base = (base * base) % mod;\n        exp >>= 1;\n    }\n    return result;\n}",
+          "skeleton": "#include <stdio.h>\n\nlong long gcd_euclid(long long a, long long b) {\n    while ({{b1}}) {\n        long long rem = {{b2}};\n        a = b;\n        b = rem;\n    }\n    return a;\n}\n\nlong long mod_pow(long long base, long long exp, long long mod) {\n    long long result = 1;\n    base %= mod;\n    while (exp > 0) {\n        if ({{b3}}) result = (result * base) % mod;\n        base = (base * base) % mod;\n        {{b4}};\n    }\n    return result;\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["b != 0", "0 != b", "b"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Bölen `b` sıfır olana kadar (`b != 0`) kalan almaya devam et.",
+                "en": "Loop while `b != 0`."
+              },
+              "tests": {
+                "positive": ["b != 0", "b"],
+                "negative": ["b == 0", "a != 0"]
+              }
+            },
+            "b2": {
+              "canonical": ["a % b"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`a` sayısının `b`'ye bölümünden kalanı (`a % b`) hesapla.",
+                "en": "Compute the remainder `a % b`."
+              },
+              "tests": {
+                "positive": ["a % b"],
+                "negative": ["a / b", "b % a"]
+              }
+            },
+            "b3": {
+              "canonical": ["exp & 1", "(exp & 1) != 0", "exp % 2 == 1", "exp % 2 != 0"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Üs tek sayı mı (en düşük bit 1 mi) kontrol et: `exp & 1` (veya `exp % 2 == 1`).",
+                "en": "Check whether `exp` is odd: `exp & 1` (or `exp % 2 == 1`)."
+              },
+              "tests": {
+                "positive": ["exp & 1", "exp % 2 == 1"],
+                "negative": ["exp & 0", "exp % 2 == 0"]
+              }
+            },
+            "b4": {
+              "canonical": ["exp >>= 1", "exp /= 2", "exp = exp >> 1", "exp = exp / 2"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Üssü yarıya indirmek için 1 bit sağa kaydır: `exp >>= 1`.",
+                "en": "Halve the exponent via right shift: `exp >>= 1`."
+              },
+              "tests": {
+                "positive": ["exp >>= 1", "exp /= 2"],
+                "negative": ["exp <<= 1", "exp--"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryNumberUtil {\n    public static long commonDiv(long x, long y) {\n        while (y != 0) {\n            long r = x % y;\n            x = y;\n            y = r;\n        }\n        return x;\n    }\n\n    public static long fastExp(long base, long exp, long mod) {\n        long res = 1;\n        base %= mod;\n        while (exp > 0) {\n            if ((exp & 1) == 1) res = (res * base) % mod;\n            base = (base * base) % mod;\n            exp >>= 1;\n        }\n        return res;\n    }\n}",
+          "named": "public class GcdAndFastPow {\n    public static long gcd(long a, long b) {\n        while (b != 0) {\n            long rem = a % b;\n            a = b;\n            b = rem;\n        }\n        return a;\n    }\n\n    public static long modPow(long base, long exp, long mod) {\n        long result = 1;\n        base %= mod;\n        while (exp > 0) {\n            if ((exp & 1) == 1) result = (result * base) % mod;\n            base = (base * base) % mod;\n            exp >>= 1;\n        }\n        return result;\n    }\n}",
+          "skeleton": "public class GcdAndFastPow {\n    public static long gcd(long a, long b) {\n        while ({{b1}}) {\n            long rem = {{b2}};\n            a = b;\n            b = rem;\n        }\n        return a;\n    }\n\n    public static long modPow(long base, long exp, long mod) {\n        long result = 1;\n        base %= mod;\n        while (exp > 0) {\n            if ({{b3}}) result = (result * base) % mod;\n            base = (base * base) % mod;\n            {{b4}};\n        }\n        return result;\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["b != 0", "0 != b"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Java'da `while` koşulu boolean olmalıdır: `b != 0`.",
+                "en": "Java requires an explicit boolean condition: `b != 0`."
+              },
+              "tests": {
+                "positive": ["b != 0"],
+                "negative": ["b", "b == 0"]
+              }
+            },
+            "b2": {
+              "canonical": ["a % b"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Mod kalanını `a % b` ile hesapla.",
+                "en": "Compute `a % b`."
+              },
+              "tests": {
+                "positive": ["a % b"],
+                "negative": ["a / b"]
+              }
+            },
+            "b3": {
+              "canonical": ["(exp & 1) == 1", "(exp & 1) != 0", "exp % 2 == 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Java'da bit işlemi sonucu `int/long` döner; boolean yapmak için `(exp & 1) == 1` (veya `exp % 2 == 1`) yaz.",
+                "en": "In Java, test `(exp & 1) == 1` (or `exp % 2 == 1`) for a boolean condition."
+              },
+              "tests": {
+                "positive": ["(exp & 1) == 1", "exp % 2 == 1"],
+                "negative": ["exp & 1", "exp % 2 == 0"]
+              }
+            },
+            "b4": {
+              "canonical": ["exp >>= 1", "exp /= 2", "exp = exp >> 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Üssü 1 bit sağa kaydırarak ikiye böl: `exp >>= 1`.",
+                "en": "Right-shift the exponent: `exp >>= 1`."
+              },
+              "tests": {
+                "positive": ["exp >>= 1", "exp /= 2"],
+                "negative": ["exp <<= 1"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_div(x, y):\n    while y != 0:\n        x, y = y, x % y\n    return x\n\ndef mystery_pow(base, exp, mod):\n    res = 1\n    base %= mod\n    while exp > 0:\n        if exp & 1:\n            res = (res * base) % mod\n        base = (base * base) % mod\n        exp >>= 1\n    return res",
+          "named": "def gcd_euclid(a, b):\n    while b != 0:\n        a, b = b, a % b\n    return a\n\ndef mod_pow(base, exp, mod):\n    result = 1\n    base %= mod\n    while exp > 0:\n        if exp & 1:\n            result = (result * base) % mod\n        base = (base * base) % mod\n        exp >>= 1\n    return result",
+          "skeleton": "def gcd_euclid(a, b):\n    while {{b1}}:\n        {{b2}}\n    return a\n\ndef mod_pow(base, exp, mod):\n    result = 1\n    base %= mod\n    while exp > 0:\n        if {{b3}}:\n            result = (result * base) % mod\n        base = (base * base) % mod\n        {{b4}}\n    return result",
+          "blanks": {
+            "b1": {
+              "canonical": ["b != 0", "b"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`b != 0` (veya `b`) olduğu sürece Öklid adımını çalıştır.",
+                "en": "Loop while `b != 0`."
+              },
+              "tests": {
+                "positive": ["b != 0", "b"],
+                "negative": ["b == 0"]
+              }
+            },
+            "b2": {
+              "canonical": ["a, b = b, a % b"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Python'da geçici değişken olmadan tek satırda güncelle: `a, b = b, a % b`.",
+                "en": "Update both variables simultaneously: `a, b = b, a % b`."
+              },
+              "tests": {
+                "positive": ["a, b = b, a % b"],
+                "negative": ["a, b = a % b, b"]
+              }
+            },
+            "b3": {
+              "canonical": ["exp & 1", "exp % 2 == 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "En düşük bit 1 ise (`exp & 1`) sonucu çarp.",
+                "en": "Check whether the lowest bit is set (`exp & 1`)."
+              },
+              "tests": {
+                "positive": ["exp & 1", "exp % 2 == 1"],
+                "negative": ["exp % 2 == 0"]
+              }
+            },
+            "b4": {
+              "canonical": ["exp >>= 1", "exp //= 2", "exp = exp >> 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`exp >>= 1` (veya `exp //= 2`) ile üssü yarıla.",
+                "en": "Shift right: `exp >>= 1`."
+              },
+              "tests": {
+                "positive": ["exp >>= 1", "exp //= 2"],
+                "negative": ["exp <<= 1", "exp /= 2"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "brian-kernighan-popcount",
+      "complexity": {
+        "best": "O(1)",
+        "average": "O(k)",
+        "worst": "O(log n)",
+        "space": "O(1)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Brian Kernighan Bit Sayma (Set-Bit Count: n &= n - 1)",
+          "category": "Graf, Dizge ve Bit Manipülasyonu",
+          "summary": "Bir tam sayıdaki `1` (set) bitlerinin sayısını tüm 32/64 biti tek tek gezmek yerine `n &= (n - 1)` hilesiyle yalnızca `1` bitlerinin sayısı (`k`) kadar adımda hesaplar.",
+          "steps": [
+            "Sayaç `count = 0` olarak başlat.",
+            "`n` sıfırdan farklı olduğu sürece her adımda sayacı 1 artır (`count++`).",
+            "`n - 1`, `n`'in en sağdaki `1` bitini `0`'a ve sağındaki tüm `0`'ları `1`'e çevirir.",
+            "Bu yüzden `n &= (n - 1)` işlemi tek seferde en sağdaki `1` bitini temizler."
+          ],
+          "langNotes": {
+            "c": "`unsigned int n` kullanmak önemlidir; işaretli negatif sayılarda sağa kaydırma (right shift) derleyiciye bağlı (implementation-defined) davranış üretirken `n &= (n - 1)` işaretsiz tipte tüm bitleri güvenle temizler.",
+            "java": "Java'da `while (n != 0)` kontrolü negatif (en anlamlı biti 1 olan) 32-bit `int` sayılarda bile güvenle sonlanır (`n > 0` yazılırsa negatiflerde `0` döner!).",
+            "python": "Python tam sayıları sonsuz bit genişliğindedir (negatiflerde sonsuz sayıda baştan `1` biti varmış gibi davranır); bu yüzden 32-bit maskeleme (`n &= 0xFFFFFFFF`) veya `n > 0` koşulu gerekir."
+          }
+        },
+        "en": {
+          "name": "Brian Kernighan's Set-Bit Count (n &= n - 1)",
+          "category": "Graphs, Strings & Bit Manipulation",
+          "summary": "Counts the number of `1` bits in an integer in `O(k)` iterations (where `k` is the number of set bits) by clearing the lowest set bit via `n &= (n - 1)` each step.",
+          "steps": [
+            "Initialize `count = 0`.",
+            "While `n != 0`, clear the lowest set bit via `n &= (n - 1)`.",
+            "Increment `count` once per cleared set bit.",
+            "Return `count` when `n` reaches `0`."
+          ],
+          "langNotes": {
+            "c": "Using `unsigned int` avoids signed-overflow pitfalls when subtracting `1` from `INT_MIN`.",
+            "java": "Looping with `while (n != 0)` (not `n > 0`) handles negative 32-bit `int` values accurately too; Java's built-in helper is `Integer.bitCount(n)`.",
+            "python": "Because Python ints have arbitrary precision (two's-complement negative numbers have infinite leading 1s), either require `n > 0` or mask with `n &= 0xFFFFFFFF` first; Python 3.10+ also provides `n.bit_count()`."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdio.h>\n\nint mystery_bit_stripper(unsigned int x) {\n    int cnt = 0;\n    while (x != 0) {\n        x &= (x - 1);\n        cnt++;\n    }\n    return cnt;\n}",
+          "named": "#include <stdio.h>\n\nint count_set_bits(unsigned int n) {\n    int count = 0;\n    while (n != 0) {\n        n &= (n - 1);\n        count++;\n    }\n    return count;\n}",
+          "skeleton": "#include <stdio.h>\n\nint count_set_bits(unsigned int n) {\n    int count = 0;\n    while ({{b1}}) {\n        {{b2}};\n        {{b3}};\n    }\n    return {{b4}};\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["n != 0", "0 != n", "n"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`n` sıfırlanana kadar (`n != 0`) en sağdaki `1` bitini temizlemeye devam et.",
+                "en": "Continue until all bits are cleared (`n != 0`)."
+              },
+              "tests": {
+                "positive": ["n != 0", "n"],
+                "negative": ["n == 0", "n > 1"]
+              }
+            },
+            "b2": {
+              "canonical": ["n &= (n - 1)", "n &= n - 1", "n = n & (n - 1)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "En sağdaki `1` bitini tek işlemde silen ifade: `n &= (n - 1)`.",
+                "en": "Clear the lowest set bit in one operation: `n &= (n - 1)`."
+              },
+              "tests": {
+                "positive": ["n &= (n - 1)", "n &= n - 1", "n = n & (n - 1)"],
+                "negative": ["n |= (n - 1)", "n >>= 1"]
+              }
+            },
+            "b3": {
+              "canonical": ["count++", "++count", "count += 1", "count = count + 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Silinen her `1` biti için sayacı 1 artır (`count++`).",
+                "en": "Increment `count++` once per cleared set bit."
+              },
+              "tests": {
+                "positive": ["count++", "++count", "count += 1"],
+                "negative": ["count--"]
+              }
+            },
+            "b4": {
+              "canonical": ["count"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Toplam `1` bit sayısını (`count`) döndür.",
+                "en": "Return `count`."
+              },
+              "tests": {
+                "positive": ["count"],
+                "negative": ["n"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryBitStripper {\n    public static int measure(int x) {\n        int cnt = 0;\n        while (x != 0) {\n            x &= (x - 1);\n            cnt++;\n        }\n        return cnt;\n    }\n}",
+          "named": "public class BrianKernighanPopcount {\n    public static int countSetBits(int n) {\n        int count = 0;\n        while (n != 0) {\n            n &= (n - 1);\n            count++;\n        }\n        return count;\n    }\n}",
+          "skeleton": "public class BrianKernighanPopcount {\n    public static int countSetBits(int n) {\n        int count = 0;\n        while ({{b1}}) {\n            {{b2}};\n            {{b3}};\n        }\n        return {{b4}};\n    }\n}",
+          "blanks": {
+            "b1": {
+              "canonical": ["n != 0", "0 != n"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Negatif 32-bit tam sayıları da doğru sayabilmek için `n > 0` değil `n != 0` yaz.",
+                "en": "Use `n != 0` (not `n > 0`) so negative 32-bit ints also work."
+              },
+              "tests": {
+                "positive": ["n != 0"],
+                "negative": ["n", "n > 0"]
+              }
+            },
+            "b2": {
+              "canonical": ["n &= (n - 1)", "n &= n - 1", "n = n & (n - 1)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "En düşük `1` bitini temizle: `n &= (n - 1)`.",
+                "en": "Clear the lowest set bit: `n &= (n - 1)`."
+              },
+              "tests": {
+                "positive": ["n &= (n - 1)", "n &= n - 1", "n = n & (n - 1)"],
+                "negative": ["n >>= 1", "n |= (n - 1)"]
+              }
+            },
+            "b3": {
+              "canonical": ["count++", "++count", "count += 1", "count = count + 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`count++` ile bit sayacını artır.",
+                "en": "Increment `count++`."
+              },
+              "tests": {
+                "positive": ["count++", "count += 1"],
+                "negative": ["count--"]
+              }
+            },
+            "b4": {
+              "canonical": ["count"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`count` döndür.",
+                "en": "Return `count`."
+              },
+              "tests": {
+                "positive": ["count"],
+                "negative": ["n"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_bit_stripper(x):\n    x &= 0xFFFFFFFF\n    cnt = 0\n    while x > 0:\n        x &= x - 1\n        cnt += 1\n    return cnt",
+          "named": "def count_set_bits(n):\n    n &= 0xFFFFFFFF\n    count = 0\n    while n > 0:\n        n &= n - 1\n        count += 1\n    return count",
+          "skeleton": "def count_set_bits(n):\n    n &= 0xFFFFFFFF\n    count = 0\n    while {{b1}}:\n        {{b2}}\n        {{b3}}\n    return {{b4}}",
+          "blanks": {
+            "b1": {
+              "canonical": ["n > 0", "n != 0", "n"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "32-bit maske sonrası `n > 0` (veya `n != 0`) olduğu sürece devam et.",
+                "en": "Loop while `n > 0` (or `n != 0`)."
+              },
+              "tests": {
+                "positive": ["n > 0", "n != 0", "n"],
+                "negative": ["n == 0"]
+              }
+            },
+            "b2": {
+              "canonical": ["n &= n - 1", "n &= (n - 1)", "n = n & (n - 1)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "En sağdaki `1` bitini temizle: `n &= n - 1`.",
+                "en": "Clear the lowest set bit via `n &= n - 1`."
+              },
+              "tests": {
+                "positive": ["n &= n - 1", "n &= (n - 1)", "n = n & (n - 1)"],
+                "negative": ["n >>= 1"]
+              }
+            },
+            "b3": {
+              "canonical": ["count += 1", "count = count + 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Python'da `count += 1` yaz.",
+                "en": "Increment `count += 1`."
+              },
+              "tests": {
+                "positive": ["count += 1", "count = count + 1"],
+                "negative": ["count++"]
+              }
+            },
+            "b4": {
+              "canonical": ["count"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sonuç olarak `count` döndür.",
+                "en": "Return `count`."
+              },
+              "tests": {
+                "positive": ["count"],
+                "negative": ["n"]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
