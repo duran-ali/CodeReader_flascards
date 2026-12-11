@@ -104,6 +104,26 @@ export const CONCEPTS_CATALOG = [
           'Weighted shortest paths, DAG cycle detection, linear pattern prefix tables, modular exponentiation, and Kernighan bit counting.'
       }
     }
+  },
+  {
+    id: 'trees-backtracking',
+    file: './data/trees-backtracking.json',
+    icon: '⎇',
+    algorithmCount: 6,
+    i18n: {
+      tr: {
+        title: 'Ağaçlar, Geri İzleme ve Klasik Problemler',
+        subtitle: 'Tree Max Depth, Invert Tree, Level-Order BFS, Backtracking Subsets, Sieve, Two Sum',
+        description:
+          'İkili ağaç özyineleme ve katman gezinmesi, geri izleme (backtracking) alt kümeleri, Eratosthenes kalburu ve O(n) HashMap Two Sum.'
+      },
+      en: {
+        title: 'Trees, Backtracking & Classics',
+        subtitle: 'Tree Max Depth, Invert Tree, Level-Order BFS, Backtracking Subsets, Sieve, Two Sum',
+        description:
+          'Binary tree recursion & level-order BFS, choose/explore/unchoose backtracking subsets, Sieve of Eratosthenes, and O(n) HashMap Two Sum.'
+      }
+    }
   }
 ];
 

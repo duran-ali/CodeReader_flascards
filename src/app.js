@@ -77,7 +77,7 @@ function computeInputChWidth(val) {
  * @param {string} codeText
  * @param {'c'|'java'|'python'} progLang
  * @param {string} headerLabel
- * @returns {{root: HTMLElement, headerLabelNode: HTMLElement}}
+ * @returns {{root: HTMLElement, headerLabelNode: HTMLElement, tableEl: HTMLElement, lineRows: HTMLElement[], rawLines: string[]}}
  */
 function buildReadOnlyCodeWindow(codeText, progLang, headerLabel) {
   const win = el('div', { className: 'code-window' });
@@ -90,18 +90,62 @@ function buildReadOnlyCodeWindow(codeText, progLang, headerLabel) {
   const table = el('div', { className: 'code-lines' });
 
   const lines = String(codeText ?? '').replace(/\r\n/g, '\n').split('\n');
+  const lineRows = [];
   lines.forEach((lineStr, idx) => {
-    const row = el('div', { className: 'code-line' });
+    const row = el('div', {
+      className: 'code-line',
+      attrs: { 'data-line-num': String(idx + 1) }
+    });
     const num = el('span', { className: 'line-num', text: String(idx + 1) });
     const content = el('span', { className: 'line-content' });
     appendHighlightedNodes(content, lineStr, progLang);
     row.append(num, content);
     table.appendChild(row);
+    lineRows.push(row);
   });
 
   scroll.appendChild(table);
   win.append(bar, scroll);
-  return { root: win, headerLabelNode: labelSpan };
+  return { root: win, headerLabelNode: labelSpan, tableEl: table, lineRows, rawLines: lines };
+}
+
+/**
+ * Builds a compact translucent highlighted code preview box for a 1-based inclusive line range.
+ * Strips shared leading indentation while preserving original line numbers.
+ *
+ * @param {string[]} rawLines
+ * @param {[number, number]} range
+ * @param {'c'|'java'|'python'} progLang
+ * @returns {HTMLElement}
+ */
+function buildStepGlassCodeBox(rawLines, range, progLang) {
+  const [startLine, endLine] = range;
+  const slice = [];
+  for (let ln = startLine; ln <= endLine; ln += 1) {
+    if (ln >= 1 && ln <= rawLines.length) {
+      slice.push({ ln, text: rawLines[ln - 1] });
+    }
+  }
+
+  let minIndent = Infinity;
+  for (const item of slice) {
+    if (item.text.trim().length > 0) {
+      const m = item.text.match(/^(\s*)/);
+      if (m) minIndent = Math.min(minIndent, m[1].length);
+    }
+  }
+  if (!Number.isFinite(minIndent)) minIndent = 0;
+
+  const box = el('div', { className: 'step-code-glass' });
+  for (const item of slice) {
+    const row = el('div', { className: 'step-code-line' });
+    row.appendChild(el('span', { className: 'step-code-ln', text: String(item.ln) }));
+    const codeSpan = el('span', { className: 'step-code-src' });
+    appendHighlightedNodes(codeSpan, item.text.slice(minIndent), progLang);
+    row.appendChild(codeSpan);
+    box.appendChild(row);
+  }
+  return box;
 }
 
 /**
@@ -447,14 +491,141 @@ function mountFlashcardBody(container, algo, progLang) {
   const summaryEl = el('p', { className: 'info-summary' });
 
   const namedCodeWin = buildReadOnlyCodeWindow(langCode.named, progLang, '');
+  const stepLines = Array.isArray(langCode.stepLines) ? langCode.stepLines : [];
+  const stepCount = stepLines.length || algo.i18n.tr.steps.length;
 
   const infoGrid = el('div', { className: 'info-grid' });
 
-  // Left Box: How it works steps
-  const howBox = el('div', { className: 'info-box' });
+  // Left Box: Interactive Line-by-Line Code Walkthrough
+  const howBox = el('div', { className: 'info-box walkthrough-box' });
+  const howHeader = el('div', { className: 'walkthrough-header' });
+  const howTitleWrap = el('div');
   const howTitle = el('h3', { className: 'info-box-title' });
-  const stepsOl = el('ol', { className: 'steps-list' });
-  howBox.append(howTitle, stepsOl);
+  const howHint = el('p', { className: 'walkthrough-hint' });
+  howTitleWrap.append(howTitle, howHint);
+
+  const stepperControls = el('div', { className: 'walkthrough-controls' });
+  const prevStepBtn = el('button', {
+    className: 'step-ctrl-btn',
+    attrs: { type: 'button', id: 'walkthrough-prev-btn' }
+  });
+  const stepCounterSpan = el('span', {
+    className: 'step-counter-pill',
+    attrs: { id: 'walkthrough-counter' }
+  });
+  const nextStepBtn = el('button', {
+    className: 'step-ctrl-btn',
+    attrs: { type: 'button', id: 'walkthrough-next-btn' }
+  });
+  const toggleSpotlightBtn = el('button', {
+    className: 'step-ctrl-btn',
+    attrs: { type: 'button', id: 'walkthrough-toggle-all-btn' }
+  });
+  stepperControls.append(prevStepBtn, stepCounterSpan, nextStepBtn, toggleSpotlightBtn);
+  howHeader.append(howTitleWrap, stepperControls);
+
+  const walkthroughList = el('div', {
+    className: 'walkthrough-list',
+    attrs: { id: 'walkthrough-steps-list' }
+  });
+
+  const walkthroughState = {
+    activeIdx: stepLines.length > 0 ? 0 : -1
+  };
+  const stepCards = [];
+
+  for (let idx = 0; idx < stepCount; idx += 1) {
+    const range = stepLines[idx] || null;
+    const cardBtn = el('button', {
+      className: 'walkthrough-step',
+      attrs: { type: 'button', 'data-step-idx': String(idx) }
+    });
+
+    const topMeta = el('div', { className: 'walkthrough-step-meta' });
+    const stepBadgeNode = el('span', { className: 'step-badge' });
+    const linePillNode = el('span', { className: 'step-line-pill' });
+    topMeta.append(stepBadgeNode, linePillNode);
+
+    const glassBox = range ? buildStepGlassCodeBox(namedCodeWin.rawLines, range, progLang) : null;
+    const descNode = el('p', { className: 'walkthrough-step-desc' });
+
+    cardBtn.appendChild(topMeta);
+    if (glassBox) cardBtn.appendChild(glassBox);
+    cardBtn.appendChild(descNode);
+
+    cardBtn.addEventListener('click', () => {
+      walkthroughState.activeIdx = idx;
+      applySpotlight();
+    });
+
+    walkthroughList.appendChild(cardBtn);
+    stepCards.push({ cardBtn, stepBadgeNode, linePillNode, descNode, range });
+  }
+
+  function applySpotlight() {
+    const uiLang = store.getState().uiLang;
+    const activeIdx = walkthroughState.activeIdx;
+    const activeRange = activeIdx >= 0 && stepLines[activeIdx] ? stepLines[activeIdx] : null;
+
+    namedCodeWin.tableEl.classList.toggle('has-spotlight', Boolean(activeRange));
+    namedCodeWin.lineRows.forEach((row, i) => {
+      const ln = i + 1;
+      const inRange = Boolean(activeRange && ln >= activeRange[0] && ln <= activeRange[1]);
+      row.classList.toggle('line-spotlight', inRange);
+      row.classList.toggle('line-spotlight-start', Boolean(activeRange && ln === activeRange[0]));
+      row.classList.toggle('line-spotlight-end', Boolean(activeRange && ln === activeRange[1]));
+    });
+
+    stepCards.forEach((sc, idx) => {
+      const isAct = idx === activeIdx;
+      sc.cardBtn.classList.toggle('is-active', isAct);
+      sc.cardBtn.setAttribute('aria-pressed', String(isAct));
+    });
+
+    stepCounterSpan.textContent =
+      activeIdx >= 0
+        ? t(uiLang, 'stepCounter', { current: activeIdx + 1, total: stepCount })
+        : t(uiLang, 'showAllLinesBtn');
+
+    toggleSpotlightBtn.textContent =
+      activeIdx >= 0 ? t(uiLang, 'showAllLinesBtn') : t(uiLang, 'focusStepBtn');
+  }
+
+  // Clicking any line in the named code window jumps to the step covering that line
+  if (stepLines.length > 0) {
+    namedCodeWin.lineRows.forEach((row, i) => {
+      const ln = i + 1;
+      const ownerIdx = stepLines.findIndex(([s, e]) => ln >= s && ln <= e);
+      if (ownerIdx !== -1) {
+        row.classList.add('line-clickable');
+        row.addEventListener('click', () => {
+          walkthroughState.activeIdx = ownerIdx;
+          applySpotlight();
+        });
+      }
+    });
+  }
+
+  prevStepBtn.addEventListener('click', () => {
+    if (stepCount === 0) return;
+    walkthroughState.activeIdx =
+      walkthroughState.activeIdx <= 0 ? stepCount - 1 : walkthroughState.activeIdx - 1;
+    applySpotlight();
+  });
+
+  nextStepBtn.addEventListener('click', () => {
+    if (stepCount === 0) return;
+    walkthroughState.activeIdx =
+      walkthroughState.activeIdx < 0 ? 0 : (walkthroughState.activeIdx + 1) % stepCount;
+    applySpotlight();
+  });
+
+  toggleSpotlightBtn.addEventListener('click', () => {
+    walkthroughState.activeIdx = walkthroughState.activeIdx >= 0 ? -1 : 0;
+    applySpotlight();
+  });
+
+  howBox.append(howHeader, walkthroughList);
 
   // Right Box: Complexity + C/Java/Python Notes
   const metaBox = el('div', { className: 'info-box' });
@@ -520,7 +691,11 @@ function mountFlashcardBody(container, algo, progLang) {
     summaryEl,
     namedHeaderLabel: namedCodeWin.headerLabelNode,
     howTitle,
-    stepsOl,
+    howHint,
+    prevStepBtn,
+    nextStepBtn,
+    stepCards,
+    applySpotlight,
     compTitle,
     statBestLabel,
     statAvgLabel,
@@ -746,11 +921,25 @@ function updateStudyStringsInPlace() {
     flashcard.summaryEl.textContent = algoLoc.summary;
     flashcard.namedHeaderLabel.textContent = t(uiLang, 'realCodeTitle');
     flashcard.howTitle.textContent = t(uiLang, 'howItWorksTitle');
+    flashcard.howHint.textContent = t(uiLang, 'walkthroughHint');
+    flashcard.prevStepBtn.textContent = t(uiLang, 'prevStepBtn');
+    flashcard.nextStepBtn.textContent = t(uiLang, 'nextStepBtn');
 
-    flashcard.stepsOl.replaceChildren();
-    for (const stepStr of algoLoc.steps) {
-      flashcard.stepsOl.appendChild(el('li', { text: stepStr }));
-    }
+    flashcard.stepCards.forEach((sc, idx) => {
+      sc.stepBadgeNode.textContent = t(uiLang, 'stepBadge', { num: idx + 1 });
+      if (sc.range) {
+        const [startLn, endLn] = sc.range;
+        sc.linePillNode.textContent =
+          startLn === endLn
+            ? t(uiLang, 'lineSingle', { line: startLn })
+            : t(uiLang, 'lineRange', { start: startLn, end: endLn });
+        sc.linePillNode.classList.remove('hidden');
+      } else {
+        sc.linePillNode.classList.add('hidden');
+      }
+      sc.descNode.textContent = algoLoc.steps[idx] || '';
+    });
+    flashcard.applySpotlight();
 
     flashcard.compTitle.textContent = t(uiLang, 'complexityTitle');
     flashcard.statBestLabel.textContent = t(uiLang, 'timeBest');

@@ -50,66 +50,123 @@
           "skeleton": "#include <stdlib.h>\n\nstruct Node {\n    int data;\n    struct Node *next;\n};\n\nstruct Node* reverse_list(struct Node *head) {\n    struct Node *prev = NULL;\n    struct Node *curr = head;\n    while ({{b1}}) {\n        struct Node *next_node = {{b2}};\n        curr->next = {{b3}};\n        prev = {{b4}};\n        curr = next_node;\n    }\n    return {{b5}};\n}",
           "blanks": {
             "b1": {
-              "canonical": ["curr != NULL", "NULL != curr", "curr"],
+              "canonical": [
+                "curr != NULL",
+                "NULL != curr",
+                "curr"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`curr` işaretçisi listenin sonuna (`NULL`) ulaşmadığı sürece döngüyü sürdür.",
                 "en": "Loop while `curr` is not `NULL` (`curr != NULL`)."
               },
               "tests": {
-                "positive": ["curr != NULL", "curr", "NULL != curr"],
-                "negative": ["curr->next != NULL", "curr == NULL"]
+                "positive": [
+                  "curr != NULL",
+                  "curr",
+                  "NULL != curr"
+                ],
+                "negative": [
+                  "curr->next != NULL",
+                  "curr == NULL"
+                ]
               }
             },
             "b2": {
-              "canonical": ["curr->next"],
+              "canonical": [
+                "curr->next"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Bağlantıyı koparmadan önce bir sonraki düğümün adresini (`curr->next`) sakla.",
                 "en": "Save the pointer to the next node (`curr->next`) before redirecting it."
               },
               "tests": {
-                "positive": ["curr->next"],
-                "negative": ["curr.next", "prev->next"]
+                "positive": [
+                  "curr->next"
+                ],
+                "negative": [
+                  "curr.next",
+                  "prev->next"
+                ]
               }
             },
             "b3": {
-              "canonical": ["prev"],
+              "canonical": [
+                "prev"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Mevcut düğümün `next` okunu bir önceki düğüme (`prev`) yönlendir.",
                 "en": "Point `curr->next` backward to `prev`."
               },
               "tests": {
-                "positive": ["prev"],
-                "negative": ["next_node", "head"]
+                "positive": [
+                  "prev"
+                ],
+                "negative": [
+                  "next_node",
+                  "head"
+                ]
               }
             },
             "b4": {
-              "canonical": ["curr"],
+              "canonical": [
+                "curr"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`prev` işaretçisini mevcut düğüme (`curr`) ilerlet.",
                 "en": "Advance `prev` to `curr`."
               },
               "tests": {
-                "positive": ["curr"],
-                "negative": ["next_node", "prev->next"]
+                "positive": [
+                  "curr"
+                ],
+                "negative": [
+                  "next_node",
+                  "prev->next"
+                ]
               }
             },
             "b5": {
-              "canonical": ["prev"],
+              "canonical": [
+                "prev"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Döngü bittiğinde `curr` `NULL` olur; ters çevrilmiş listenin yeni başı `prev` işaretçisidir.",
                 "en": "When `curr` becomes `NULL`, `prev` points to the new head of the reversed list."
               },
               "tests": {
-                "positive": ["prev"],
-                "negative": ["curr", "head"]
+                "positive": [
+                  "prev"
+                ],
+                "negative": [
+                  "curr",
+                  "head"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              9,
+              10
+            ],
+            [
+              11,
+              12
+            ],
+            [
+              13,
+              13
+            ],
+            [
+              14,
+              17
+            ]
+          ]
         },
         "java": {
           "anonymized": "public class MysteryChain {\n    static class Entry {\n        int val;\n        Entry link;\n    }\n\n    public static Entry transform(Entry first) {\n        Entry back = null;\n        Entry walk = first;\n        while (walk != null) {\n            Entry ahead = walk.link;\n            walk.link = back;\n            back = walk;\n            walk = ahead;\n        }\n        return back;\n    }\n}",
@@ -117,66 +174,121 @@
           "skeleton": "public class LinkedListReverse {\n    static class ListNode {\n        int val;\n        ListNode next;\n    }\n\n    public static ListNode reverseList(ListNode head) {\n        ListNode prev = null;\n        ListNode curr = head;\n        while ({{b1}}) {\n            ListNode nextTemp = {{b2}};\n            curr.next = {{b3}};\n            prev = {{b4}};\n            curr = nextTemp;\n        }\n        return {{b5}};\n    }\n}",
           "blanks": {
             "b1": {
-              "canonical": ["curr != null", "null != curr"],
+              "canonical": [
+                "curr != null",
+                "null != curr"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Java'da `while (curr)` geçerli değildir; açıkça `curr != null` kontrolü yapılmalıdır.",
                 "en": "Java requires an explicit boolean condition: `curr != null`."
               },
               "tests": {
-                "positive": ["curr != null", "null != curr"],
-                "negative": ["curr", "curr != NULL", "curr.next != null"]
+                "positive": [
+                  "curr != null",
+                  "null != curr"
+                ],
+                "negative": [
+                  "curr",
+                  "curr != NULL",
+                  "curr.next != null"
+                ]
               }
             },
             "b2": {
-              "canonical": ["curr.next"],
+              "canonical": [
+                "curr.next"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Sonraki düğüm referansını (`curr.next`) yedekle.",
                 "en": "Stash `curr.next` before reassigning it."
               },
               "tests": {
-                "positive": ["curr.next"],
-                "negative": ["curr->next", "prev.next"]
+                "positive": [
+                  "curr.next"
+                ],
+                "negative": [
+                  "curr->next",
+                  "prev.next"
+                ]
               }
             },
             "b3": {
-              "canonical": ["prev"],
+              "canonical": [
+                "prev"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Bağlantıyı geriye çevirmek için `curr.next` alanına `prev` ata.",
                 "en": "Reverse the pointer by assigning `prev` to `curr.next`."
               },
               "tests": {
-                "positive": ["prev"],
-                "negative": ["nextTemp", "head"]
+                "positive": [
+                  "prev"
+                ],
+                "negative": [
+                  "nextTemp",
+                  "head"
+                ]
               }
             },
             "b4": {
-              "canonical": ["curr"],
+              "canonical": [
+                "curr"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`prev` referansını `curr` düğümüne kaydır.",
                 "en": "Move `prev` forward to `curr`."
               },
               "tests": {
-                "positive": ["curr"],
-                "negative": ["nextTemp"]
+                "positive": [
+                  "curr"
+                ],
+                "negative": [
+                  "nextTemp"
+                ]
               }
             },
             "b5": {
-              "canonical": ["prev"],
+              "canonical": [
+                "prev"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Ters çevrilen listenin yeni baş düğümü `prev` referansıdır.",
                 "en": "Return `prev`, which is now the new head node."
               },
               "tests": {
-                "positive": ["prev"],
-                "negative": ["curr", "head"]
+                "positive": [
+                  "prev"
+                ],
+                "negative": [
+                  "curr",
+                  "head"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              8,
+              9
+            ],
+            [
+              10,
+              11
+            ],
+            [
+              12,
+              12
+            ],
+            [
+              13,
+              16
+            ]
+          ]
         },
         "python": {
           "anonymized": "class Entry:\n    def __init__(self, val=0, link=None):\n        self.val = val\n        self.link = link\n\ndef mystery_flip(first):\n    back = None\n    walk = first\n    while walk is not None:\n        ahead = walk.link\n        walk.link = back\n        back = walk\n        walk = ahead\n    return back",
@@ -184,66 +296,122 @@
           "skeleton": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\ndef reverse_list(head):\n    prev = None\n    curr = head\n    while {{b1}}:\n        nxt = {{b2}}\n        curr.next = {{b3}}\n        prev = {{b4}}\n        curr = nxt\n    return {{b5}}",
           "blanks": {
             "b1": {
-              "canonical": ["curr is not None", "curr != None", "curr"],
+              "canonical": [
+                "curr is not None",
+                "curr != None",
+                "curr"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`curr` düğümü `None` olmadığı sürece (`curr is not None`) ilerle.",
                 "en": "Continue while `curr is not None` (or `while curr:`)."
               },
               "tests": {
-                "positive": ["curr is not None", "curr", "curr != None"],
-                "negative": ["curr is None", "curr.next is not None"]
+                "positive": [
+                  "curr is not None",
+                  "curr",
+                  "curr != None"
+                ],
+                "negative": [
+                  "curr is None",
+                  "curr.next is not None"
+                ]
               }
             },
             "b2": {
-              "canonical": ["curr.next"],
+              "canonical": [
+                "curr.next"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Bağlantıyı çevirmeden önce `curr.next` düğümünü `nxt` değişkeninde sakla.",
                 "en": "Save `curr.next` before mutating the link."
               },
               "tests": {
-                "positive": ["curr.next"],
-                "negative": ["prev.next", "curr"]
+                "positive": [
+                  "curr.next"
+                ],
+                "negative": [
+                  "prev.next",
+                  "curr"
+                ]
               }
             },
             "b3": {
-              "canonical": ["prev"],
+              "canonical": [
+                "prev"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`curr.next` referansını geriye (`prev`) bağla.",
                 "en": "Redirect `curr.next` to `prev`."
               },
               "tests": {
-                "positive": ["prev"],
-                "negative": ["nxt", "None"]
+                "positive": [
+                  "prev"
+                ],
+                "negative": [
+                  "nxt",
+                  "None"
+                ]
               }
             },
             "b4": {
-              "canonical": ["curr"],
+              "canonical": [
+                "curr"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`prev` işaretçisini `curr` konumuna ilerlet.",
                 "en": "Advance `prev` to `curr`."
               },
               "tests": {
-                "positive": ["curr"],
-                "negative": ["nxt"]
+                "positive": [
+                  "curr"
+                ],
+                "negative": [
+                  "nxt"
+                ]
               }
             },
             "b5": {
-              "canonical": ["prev"],
+              "canonical": [
+                "prev"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Yeni baş düğüm olan `prev`'i döndür.",
                 "en": "Return `prev` as the new head."
               },
               "tests": {
-                "positive": ["prev"],
-                "negative": ["curr", "head"]
+                "positive": [
+                  "prev"
+                ],
+                "negative": [
+                  "curr",
+                  "head"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              7,
+              8
+            ],
+            [
+              9,
+              10
+            ],
+            [
+              11,
+              11
+            ],
+            [
+              12,
+              14
+            ]
+          ]
         }
       }
     },
@@ -296,54 +464,107 @@
           "skeleton": "#include <string.h>\n\nint is_balanced(const char *s) {\n    int n = (int)strlen(s);\n    char stack[n + 1];\n    int top = -1;\n    for (int i = 0; i < n; i++) {\n        char c = s[i];\n        if (c == '(' || c == '[' || c == '{') {\n            {{b1}};\n        } else {\n            if ({{b2}}) return 0;\n            char open = {{b3}};\n            if ((c == ')' && open != '(') ||\n                (c == ']' && open != '[') ||\n                (c == '}' && open != '{')) return 0;\n        }\n    }\n    return {{b4}};\n}",
           "blanks": {
             "b1": {
-              "canonical": ["stack[++top] = c"],
+              "canonical": [
+                "stack[++top] = c"
+              ],
               "allowOuterParens": false,
               "hints": {
                 "tr": "`top` başlangıçta `-1` olduğu için önce artırıp sonra yazmalısın: `stack[++top] = c`.",
                 "en": "Since `top` starts at `-1`, pre-increment `top` when pushing: `stack[++top] = c`."
               },
               "tests": {
-                "positive": ["stack[++top] = c", "stack[++top]=c"],
-                "negative": ["stack[top++] = c", "stack[top] = c"]
+                "positive": [
+                  "stack[++top] = c",
+                  "stack[++top]=c"
+                ],
+                "negative": [
+                  "stack[top++] = c",
+                  "stack[top] = c"
+                ]
               }
             },
             "b2": {
-              "canonical": ["top < 0", "top == -1", "-1 == top"],
+              "canonical": [
+                "top < 0",
+                "top == -1",
+                "-1 == top"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Kapanış parantezi geldiğinde yığın boşsa (`top < 0` veya `top == -1`) eşleşme imkansızdır.",
                 "en": "If the stack is empty (`top < 0` or `top == -1`) on a closing bracket, return 0."
               },
               "tests": {
-                "positive": ["top < 0", "top == -1"],
-                "negative": ["top <= 0", "top > 0"]
+                "positive": [
+                  "top < 0",
+                  "top == -1"
+                ],
+                "negative": [
+                  "top <= 0",
+                  "top > 0"
+                ]
               }
             },
             "b3": {
-              "canonical": ["stack[top--]"],
+              "canonical": [
+                "stack[top--]"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Yığının tepesindeki karakteri oku ve `top` indeksini 1 azalt (`stack[top--]`).",
                 "en": "Pop the top character and post-decrement `top`: `stack[top--]`."
               },
               "tests": {
-                "positive": ["stack[top--]"],
-                "negative": ["stack[--top]", "stack[top++]"]
+                "positive": [
+                  "stack[top--]"
+                ],
+                "negative": [
+                  "stack[--top]",
+                  "stack[top++]"
+                ]
               }
             },
             "b4": {
-              "canonical": ["top == -1", "-1 == top", "top < 0"],
+              "canonical": [
+                "top == -1",
+                "-1 == top",
+                "top < 0"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Döngü sonunda açık kalan parantez olmaması için yığın tamamen boş olmalıdır (`top == -1`).",
                 "en": "All brackets matched only if the stack is empty at the end (`top == -1`)."
               },
               "tests": {
-                "positive": ["top == -1", "top < 0"],
-                "negative": ["1", "top == 0"]
+                "positive": [
+                  "top == -1",
+                  "top < 0"
+                ],
+                "negative": [
+                  "1",
+                  "top == 0"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              7,
+              8
+            ],
+            [
+              9,
+              10
+            ],
+            [
+              12,
+              16
+            ],
+            [
+              19,
+              19
+            ]
+          ]
         },
         "java": {
           "anonymized": "import java.util.*;\n\npublic class MysteryValidator {\n    public static boolean verify(String txt) {\n        Deque<Character> box = new ArrayDeque<>();\n        for (char ch : txt.toCharArray()) {\n            if (ch == '(') box.push(')');\n            else if (ch == '[') box.push(']');\n            else if (ch == '{') box.push('}');\n            else if (box.isEmpty() || box.pop() != ch) return false;\n        }\n        return box.isEmpty();\n    }\n}",
@@ -351,54 +572,104 @@
           "skeleton": "import java.util.*;\n\npublic class ValidParentheses {\n    public static boolean isValid(String s) {\n        Deque<Character> stack = new ArrayDeque<>();\n        for (char c : {{b1}}) {\n            if (c == '(') {{b2}};\n            else if (c == '[') stack.push(']');\n            else if (c == '{') stack.push('}');\n            else if ({{b3}}) return false;\n        }\n        return {{b4}};\n    }\n}",
           "blanks": {
             "b1": {
-              "canonical": ["s.toCharArray()"],
+              "canonical": [
+                "s.toCharArray()"
+              ],
               "allowOuterParens": false,
               "hints": {
                 "tr": "Java'da `String` üzerinde `for-each` ile dönmek için `s.toCharArray()` çağrılır.",
                 "en": "Convert `s` into a character array for enhanced-for iteration via `s.toCharArray()`."
               },
               "tests": {
-                "positive": ["s.toCharArray()"],
-                "negative": ["s", "s.split(\"\")"]
+                "positive": [
+                  "s.toCharArray()"
+                ],
+                "negative": [
+                  "s",
+                  "s.split(\"\")"
+                ]
               }
             },
             "b2": {
-              "canonical": ["stack.push(')')", "stack.addFirst(')')"],
+              "canonical": [
+                "stack.push(')')",
+                "stack.addFirst(')')"
+              ],
               "allowOuterParens": false,
               "hints": {
                 "tr": "Diğer iki satırdaki zarif desene dikkat et: `'('` görüldüğünde beklenen kapanış karakteri olan `')'` yığına itiliyor (`stack.push(')')`).",
                 "en": "Follow the pattern on the next two lines: push the expected closing bracket `stack.push(')')`."
               },
               "tests": {
-                "positive": ["stack.push(')')", "stack.addFirst(')')"],
-                "negative": ["stack.push('(')", "stack.pop()"]
+                "positive": [
+                  "stack.push(')')",
+                  "stack.addFirst(')')"
+                ],
+                "negative": [
+                  "stack.push('(')",
+                  "stack.pop()"
+                ]
               }
             },
             "b3": {
-              "canonical": ["stack.isEmpty() || stack.pop() != c"],
+              "canonical": [
+                "stack.isEmpty() || stack.pop() != c"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Yığın boşsa (`stack.isEmpty()`) VEYA yığından çekilen beklenen karakter `c`'ye eşit değilse (`stack.pop() != c`) geçersizdir.",
                 "en": "Invalid if `stack.isEmpty() || stack.pop() != c`."
               },
               "tests": {
-                "positive": ["stack.isEmpty() || stack.pop() != c"],
-                "negative": ["stack.pop() != c || stack.isEmpty()", "stack.isEmpty() && stack.pop() != c"]
+                "positive": [
+                  "stack.isEmpty() || stack.pop() != c"
+                ],
+                "negative": [
+                  "stack.pop() != c || stack.isEmpty()",
+                  "stack.isEmpty() && stack.pop() != c"
+                ]
               }
             },
             "b4": {
-              "canonical": ["stack.isEmpty()", "stack.size() == 0"],
+              "canonical": [
+                "stack.isEmpty()",
+                "stack.size() == 0"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Eşleşmemiş açılış parantezi kalmadığını doğrulamak için `stack.isEmpty()` döndür.",
                 "en": "Return `stack.isEmpty()` to ensure no unclosed brackets remain."
               },
               "tests": {
-                "positive": ["stack.isEmpty()", "stack.size() == 0"],
-                "negative": ["true", "!stack.isEmpty()"]
+                "positive": [
+                  "stack.isEmpty()",
+                  "stack.size() == 0"
+                ],
+                "negative": [
+                  "true",
+                  "!stack.isEmpty()"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              6,
+              6
+            ],
+            [
+              7,
+              9
+            ],
+            [
+              10,
+              10
+            ],
+            [
+              12,
+              12
+            ]
+          ]
         },
         "python": {
           "anonymized": "def mystery_verify(txt):\n    pairs = {')': '(', ']': '[', '}': '{'}\n    box = []\n    for ch in txt:\n        if ch in '([{':\n            box.append(ch)\n        elif not box or box.pop() != pairs[ch]:\n            return False\n    return len(box) == 0",
@@ -406,54 +677,110 @@
           "skeleton": "def is_valid_parentheses(s):\n    pairs = {')': '(', ']': '[', '}': '{'}\n    stack = []\n    for ch in s:\n        if {{b1}}:\n            {{b2}}\n        elif {{b3}}:\n            return False\n    return {{b4}}",
           "blanks": {
             "b1": {
-              "canonical": ["ch in '([{'", "ch in \"([{\"", "ch not in pairs"],
+              "canonical": [
+                "ch in '([{'",
+                "ch in \"([{\"",
+                "ch not in pairs"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Karakterin bir açılış parantezi olup olmadığını `ch in '([{'` ile kontrol et.",
                 "en": "Check whether `ch` is an opening bracket (`ch in '([{'`)."
               },
               "tests": {
-                "positive": ["ch in '([{'", "ch in \"([{\"", "ch not in pairs"],
-                "negative": ["ch in pairs", "ch == '('"]
+                "positive": [
+                  "ch in '([{'",
+                  "ch in \"([{\"",
+                  "ch not in pairs"
+                ],
+                "negative": [
+                  "ch in pairs",
+                  "ch == '('"
+                ]
               }
             },
             "b2": {
-              "canonical": ["stack.append(ch)"],
+              "canonical": [
+                "stack.append(ch)"
+              ],
               "allowOuterParens": false,
               "hints": {
                 "tr": "Açılış parantezini yığına (listeye) `stack.append(ch)` ile ekle.",
                 "en": "Push `ch` onto the list stack with `stack.append(ch)`."
               },
               "tests": {
-                "positive": ["stack.append(ch)"],
-                "negative": ["stack.push(ch)", "stack.pop()"]
+                "positive": [
+                  "stack.append(ch)"
+                ],
+                "negative": [
+                  "stack.push(ch)",
+                  "stack.pop()"
+                ]
               }
             },
             "b3": {
-              "canonical": ["not stack or stack.pop() != pairs[ch]", "len(stack) == 0 or stack.pop() != pairs[ch]"],
+              "canonical": [
+                "not stack or stack.pop() != pairs[ch]",
+                "len(stack) == 0 or stack.pop() != pairs[ch]"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Yığın boşsa (`not stack`) VEYA tepeden çıkarılan karakter `pairs[ch]` ile eşleşmiyorsa (`stack.pop() != pairs[ch]`) `False` dön.",
                 "en": "Fail if `not stack or stack.pop() != pairs[ch]`."
               },
               "tests": {
-                "positive": ["not stack or stack.pop() != pairs[ch]", "len(stack) == 0 or stack.pop() != pairs[ch]"],
-                "negative": ["stack.pop() != pairs[ch] or not stack", "not stack and stack.pop() != pairs[ch]"]
+                "positive": [
+                  "not stack or stack.pop() != pairs[ch]",
+                  "len(stack) == 0 or stack.pop() != pairs[ch]"
+                ],
+                "negative": [
+                  "stack.pop() != pairs[ch] or not stack",
+                  "not stack and stack.pop() != pairs[ch]"
+                ]
               }
             },
             "b4": {
-              "canonical": ["not stack", "len(stack) == 0", "stack == []"],
+              "canonical": [
+                "not stack",
+                "len(stack) == 0",
+                "stack == []"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Tüm açılışlar kapandıysa `stack` boş olmalıdır (`not stack` veya `len(stack) == 0`).",
                 "en": "Return `not stack` (or `len(stack) == 0`) so unclosed brackets return `False`."
               },
               "tests": {
-                "positive": ["not stack", "len(stack) == 0", "stack == []"],
-                "negative": ["True", "bool(stack)"]
+                "positive": [
+                  "not stack",
+                  "len(stack) == 0",
+                  "stack == []"
+                ],
+                "negative": [
+                  "True",
+                  "bool(stack)"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              9,
+              9
+            ]
+          ]
         }
       }
     },
@@ -506,66 +833,125 @@
           "skeleton": "#include <stdlib.h>\n\nstruct TreeNode {\n    int key;\n    struct TreeNode *left;\n    struct TreeNode *right;\n};\n\nstruct TreeNode* bst_search(struct TreeNode *root, int target) {\n    struct TreeNode *curr = root;\n    while ({{b1}}) {\n        if ({{b2}}) return curr;\n        if ({{b3}}) curr = {{b4}};\n        else curr = {{b5}};\n    }\n    return NULL;\n}",
           "blanks": {
             "b1": {
-              "canonical": ["curr != NULL", "NULL != curr", "curr"],
+              "canonical": [
+                "curr != NULL",
+                "NULL != curr",
+                "curr"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Mevcut düğüm `NULL` olmadığı sürece (`curr != NULL`) ağaçta inmeye devam et.",
                 "en": "Continue descending while `curr != NULL`."
               },
               "tests": {
-                "positive": ["curr != NULL", "curr"],
-                "negative": ["curr == NULL", "root != NULL"]
+                "positive": [
+                  "curr != NULL",
+                  "curr"
+                ],
+                "negative": [
+                  "curr == NULL",
+                  "root != NULL"
+                ]
               }
             },
             "b2": {
-              "canonical": ["target == curr->key", "curr->key == target"],
+              "canonical": [
+                "target == curr->key",
+                "curr->key == target"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Aranan `target` değeri mevcut düğümün anahtarına (`curr->key`) eşitse düğümü bulduk.",
                 "en": "Return `curr` if `target == curr->key`."
               },
               "tests": {
-                "positive": ["target == curr->key", "curr->key == target"],
-                "negative": ["target = curr->key", "target == curr.key"]
+                "positive": [
+                  "target == curr->key",
+                  "curr->key == target"
+                ],
+                "negative": [
+                  "target = curr->key",
+                  "target == curr.key"
+                ]
               }
             },
             "b3": {
-              "canonical": ["target < curr->key", "curr->key > target"],
+              "canonical": [
+                "target < curr->key",
+                "curr->key > target"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "BST kuralına göre `target < curr->key` ise aranan değer sol alt ağaçtadır.",
                 "en": "By the BST invariant, go left when `target < curr->key`."
               },
               "tests": {
-                "positive": ["target < curr->key", "curr->key > target"],
-                "negative": ["target > curr->key"]
+                "positive": [
+                  "target < curr->key",
+                  "curr->key > target"
+                ],
+                "negative": [
+                  "target > curr->key"
+                ]
               }
             },
             "b4": {
-              "canonical": ["curr->left"],
+              "canonical": [
+                "curr->left"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Sol alt ağaca inmek için `curr` işaretçisini `curr->left` yap.",
                 "en": "Descend to the left child (`curr->left`)."
               },
               "tests": {
-                "positive": ["curr->left"],
-                "negative": ["curr->right", "curr.left"]
+                "positive": [
+                  "curr->left"
+                ],
+                "negative": [
+                  "curr->right",
+                  "curr.left"
+                ]
               }
             },
             "b5": {
-              "canonical": ["curr->right"],
+              "canonical": [
+                "curr->right"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Hedef daha büyükse sağ alt ağaca (`curr->right`) in.",
                 "en": "Otherwise descend to the right child (`curr->right`)."
               },
               "tests": {
-                "positive": ["curr->right"],
-                "negative": ["curr->left", "curr.right"]
+                "positive": [
+                  "curr->right"
+                ],
+                "negative": [
+                  "curr->left",
+                  "curr.right"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              10,
+              10
+            ],
+            [
+              11,
+              12
+            ],
+            [
+              13,
+              14
+            ],
+            [
+              12,
+              16
+            ]
+          ]
         },
         "java": {
           "anonymized": "public class MysteryHierarchy {\n    static class Cell {\n        int code;\n        Cell branchA, branchB;\n    }\n\n    public static Cell query(Cell top, int goal) {\n        Cell p = top;\n        while (p != null) {\n            if (goal == p.code) return p;\n            p = (goal < p.code) ? p.branchA : p.branchB;\n        }\n        return null;\n    }\n}",
@@ -573,66 +959,121 @@
           "skeleton": "public class BSTSearch {\n    static class TreeNode {\n        int key;\n        TreeNode left, right;\n    }\n\n    public static TreeNode searchBST(TreeNode root, int target) {\n        TreeNode curr = root;\n        while ({{b1}}) {\n            if ({{b2}}) return curr;\n            if ({{b3}}) curr = {{b4}};\n            else curr = {{b5}};\n        }\n        return null;\n    }\n}",
           "blanks": {
             "b1": {
-              "canonical": ["curr != null", "null != curr"],
+              "canonical": [
+                "curr != null",
+                "null != curr"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`curr != null` olduğu sürece aramayı sürdür.",
                 "en": "Traverse while `curr != null`."
               },
               "tests": {
-                "positive": ["curr != null", "null != curr"],
-                "negative": ["curr != NULL", "curr"]
+                "positive": [
+                  "curr != null",
+                  "null != curr"
+                ],
+                "negative": [
+                  "curr != NULL",
+                  "curr"
+                ]
               }
             },
             "b2": {
-              "canonical": ["target == curr.key", "curr.key == target"],
+              "canonical": [
+                "target == curr.key",
+                "curr.key == target"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`target` değeri `curr.key`'e eşit mi kontrol et.",
                 "en": "Check if `target == curr.key`."
               },
               "tests": {
-                "positive": ["target == curr.key", "curr.key == target"],
-                "negative": ["target == curr->key"]
+                "positive": [
+                  "target == curr.key",
+                  "curr.key == target"
+                ],
+                "negative": [
+                  "target == curr->key"
+                ]
               }
             },
             "b3": {
-              "canonical": ["target < curr.key", "curr.key > target"],
+              "canonical": [
+                "target < curr.key",
+                "curr.key > target"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`target < curr.key` ise sol çocuğa yönel.",
                 "en": "Branch left when `target < curr.key`."
               },
               "tests": {
-                "positive": ["target < curr.key", "curr.key > target"],
-                "negative": ["target > curr.key"]
+                "positive": [
+                  "target < curr.key",
+                  "curr.key > target"
+                ],
+                "negative": [
+                  "target > curr.key"
+                ]
               }
             },
             "b4": {
-              "canonical": ["curr.left"],
+              "canonical": [
+                "curr.left"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Sol çocuğa (`curr.left`) ilerle.",
                 "en": "Move to `curr.left`."
               },
               "tests": {
-                "positive": ["curr.left"],
-                "negative": ["curr.right"]
+                "positive": [
+                  "curr.left"
+                ],
+                "negative": [
+                  "curr.right"
+                ]
               }
             },
             "b5": {
-              "canonical": ["curr.right"],
+              "canonical": [
+                "curr.right"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Sağ çocuğa (`curr.right`) ilerle.",
                 "en": "Move to `curr.right`."
               },
               "tests": {
-                "positive": ["curr.right"],
-                "negative": ["curr.left"]
+                "positive": [
+                  "curr.right"
+                ],
+                "negative": [
+                  "curr.left"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              8,
+              8
+            ],
+            [
+              9,
+              10
+            ],
+            [
+              11,
+              12
+            ],
+            [
+              10,
+              14
+            ]
+          ]
         },
         "python": {
           "anonymized": "class Cell:\n    def __init__(self, code=0, branch_a=None, branch_b=None):\n        self.code = code\n        self.branch_a = branch_a\n        self.branch_b = branch_b\n\ndef mystery_lookup_node(top, goal):\n    p = top\n    while p is not None:\n        if goal == p.code:\n            return p\n        elif goal < p.code:\n            p = p.branch_a\n        else:\n            p = p.branch_b\n    return None",
@@ -640,66 +1081,122 @@
           "skeleton": "class TreeNode:\n    def __init__(self, key=0, left=None, right=None):\n        self.key = key\n        self.left = left\n        self.right = right\n\ndef search_bst(root, target):\n    curr = root\n    while {{b1}}:\n        if {{b2}}:\n            return curr\n        elif {{b3}}:\n            curr = {{b4}}\n        else:\n            curr = {{b5}}\n    return None",
           "blanks": {
             "b1": {
-              "canonical": ["curr is not None", "curr != None", "curr"],
+              "canonical": [
+                "curr is not None",
+                "curr != None",
+                "curr"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`curr is not None` olduğu sürece ağaçta aşağı inmeye devam et.",
                 "en": "Loop while `curr is not None`."
               },
               "tests": {
-                "positive": ["curr is not None", "curr", "curr != None"],
-                "negative": ["curr is None"]
+                "positive": [
+                  "curr is not None",
+                  "curr",
+                  "curr != None"
+                ],
+                "negative": [
+                  "curr is None"
+                ]
               }
             },
             "b2": {
-              "canonical": ["target == curr.key", "curr.key == target"],
+              "canonical": [
+                "target == curr.key",
+                "curr.key == target"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`target == curr.key` olduğunda aranan düğüm bulunmuştur.",
                 "en": "Check whether `target == curr.key`."
               },
               "tests": {
-                "positive": ["target == curr.key", "curr.key == target"],
-                "negative": ["target != curr.key"]
+                "positive": [
+                  "target == curr.key",
+                  "curr.key == target"
+                ],
+                "negative": [
+                  "target != curr.key"
+                ]
               }
             },
             "b3": {
-              "canonical": ["target < curr.key", "curr.key > target"],
+              "canonical": [
+                "target < curr.key",
+                "curr.key > target"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Hedef mevcut düğümün anahtarından küçükse (`target < curr.key`) sola in.",
                 "en": "Go left if `target < curr.key`."
               },
               "tests": {
-                "positive": ["target < curr.key", "curr.key > target"],
-                "negative": ["target > curr.key"]
+                "positive": [
+                  "target < curr.key",
+                  "curr.key > target"
+                ],
+                "negative": [
+                  "target > curr.key"
+                ]
               }
             },
             "b4": {
-              "canonical": ["curr.left"],
+              "canonical": [
+                "curr.left"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Sol alt ağaca (`curr.left`) geç.",
                 "en": "Advance `curr` to `curr.left`."
               },
               "tests": {
-                "positive": ["curr.left"],
-                "negative": ["curr.right"]
+                "positive": [
+                  "curr.left"
+                ],
+                "negative": [
+                  "curr.right"
+                ]
               }
             },
             "b5": {
-              "canonical": ["curr.right"],
+              "canonical": [
+                "curr.right"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Sağ alt ağaca (`curr.right`) geç.",
                 "en": "Advance `curr` to `curr.right`."
               },
               "tests": {
-                "positive": ["curr.right"],
-                "negative": ["curr.left"]
+                "positive": [
+                  "curr.right"
+                ],
+                "negative": [
+                  "curr.left"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              8,
+              8
+            ],
+            [
+              9,
+              11
+            ],
+            [
+              12,
+              15
+            ],
+            [
+              16,
+              16
+            ]
+          ]
         }
       }
     },
@@ -752,54 +1249,104 @@
           "skeleton": "#include <stdlib.h>\n\nstruct ListNode {\n    int val;\n    struct ListNode *next;\n};\n\nint has_cycle(struct ListNode *head) {\n    struct ListNode *slow = head;\n    struct ListNode *fast = head;\n    while ({{b1}}) {\n        slow = {{b2}};\n        fast = {{b3}};\n        if ({{b4}}) return 1;\n    }\n    return 0;\n}",
           "blanks": {
             "b1": {
-              "canonical": ["fast != NULL && fast->next != NULL", "fast && fast->next"],
+              "canonical": [
+                "fast != NULL && fast->next != NULL",
+                "fast && fast->next"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`fast->next->next` okuyabilmek için hem `fast` hem de `fast->next` `NULL` olmamalıdır.",
                 "en": "Guard both `fast != NULL && fast->next != NULL` before advancing `fast` by two steps."
               },
               "tests": {
-                "positive": ["fast != NULL && fast->next != NULL", "fast && fast->next"],
-                "negative": ["fast != NULL", "fast->next != NULL"]
+                "positive": [
+                  "fast != NULL && fast->next != NULL",
+                  "fast && fast->next"
+                ],
+                "negative": [
+                  "fast != NULL",
+                  "fast->next != NULL"
+                ]
               }
             },
             "b2": {
-              "canonical": ["slow->next"],
+              "canonical": [
+                "slow->next"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Yavaş işaretçiyi 1 düğüm ileri taşı: `slow->next`.",
                 "en": "Advance `slow` by 1 step: `slow->next`."
               },
               "tests": {
-                "positive": ["slow->next"],
-                "negative": ["slow->next->next", "fast->next"]
+                "positive": [
+                  "slow->next"
+                ],
+                "negative": [
+                  "slow->next->next",
+                  "fast->next"
+                ]
               }
             },
             "b3": {
-              "canonical": ["fast->next->next"],
+              "canonical": [
+                "fast->next->next"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Hızlı işaretçiyi 2 düğüm ileri taşı: `fast->next->next`.",
                 "en": "Advance `fast` by 2 steps: `fast->next->next`."
               },
               "tests": {
-                "positive": ["fast->next->next"],
-                "negative": ["fast->next", "slow->next->next"]
+                "positive": [
+                  "fast->next->next"
+                ],
+                "negative": [
+                  "fast->next",
+                  "slow->next->next"
+                ]
               }
             },
             "b4": {
-              "canonical": ["slow == fast", "fast == slow"],
+              "canonical": [
+                "slow == fast",
+                "fast == slow"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "İki işaretçi aynı düğüm adresinde buluştu mu (`slow == fast`) kontrol et.",
                 "en": "Check if the two pointers meet at the same node (`slow == fast`)."
               },
               "tests": {
-                "positive": ["slow == fast", "fast == slow"],
-                "negative": ["slow->val == fast->val", "slow != fast"]
+                "positive": [
+                  "slow == fast",
+                  "fast == slow"
+                ],
+                "negative": [
+                  "slow->val == fast->val",
+                  "slow != fast"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              9,
+              10
+            ],
+            [
+              11,
+              11
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              14,
+              16
+            ]
+          ]
         },
         "java": {
           "anonymized": "public class MysteryDualPace {\n    static class Cell {\n        int val;\n        Cell link;\n    }\n\n    public static boolean check(Cell start) {\n        Cell p1 = start;\n        Cell p2 = start;\n        while (p2 != null && p2.link != null) {\n            p1 = p1.link;\n            p2 = p2.link.link;\n            if (p1 == p2) return true;\n        }\n        return false;\n    }\n}",
@@ -807,54 +1354,99 @@
           "skeleton": "public class FloydCycleDetection {\n    static class ListNode {\n        int val;\n        ListNode next;\n    }\n\n    public static boolean hasCycle(ListNode head) {\n        ListNode slow = head;\n        ListNode fast = head;\n        while ({{b1}}) {\n            slow = {{b2}};\n            fast = {{b3}};\n            if ({{b4}}) return true;\n        }\n        return false;\n    }\n}",
           "blanks": {
             "b1": {
-              "canonical": ["fast != null && fast.next != null"],
+              "canonical": [
+                "fast != null && fast.next != null"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`fast.next.next` çağrısı için `fast != null && fast.next != null` şarttır.",
                 "en": "Require `fast != null && fast.next != null`."
               },
               "tests": {
-                "positive": ["fast != null && fast.next != null"],
-                "negative": ["fast != null", "fast != NULL"]
+                "positive": [
+                  "fast != null && fast.next != null"
+                ],
+                "negative": [
+                  "fast != null",
+                  "fast != NULL"
+                ]
               }
             },
             "b2": {
-              "canonical": ["slow.next"],
+              "canonical": [
+                "slow.next"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`slow` bir adım ilerler (`slow.next`).",
                 "en": "Move `slow` forward one step: `slow.next`."
               },
               "tests": {
-                "positive": ["slow.next"],
-                "negative": ["slow.next.next"]
+                "positive": [
+                  "slow.next"
+                ],
+                "negative": [
+                  "slow.next.next"
+                ]
               }
             },
             "b3": {
-              "canonical": ["fast.next.next"],
+              "canonical": [
+                "fast.next.next"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`fast` iki adım ilerler (`fast.next.next`).",
                 "en": "Move `fast` forward two steps: `fast.next.next`."
               },
               "tests": {
-                "positive": ["fast.next.next"],
-                "negative": ["fast.next"]
+                "positive": [
+                  "fast.next.next"
+                ],
+                "negative": [
+                  "fast.next"
+                ]
               }
             },
             "b4": {
-              "canonical": ["slow == fast", "fast == slow"],
+              "canonical": [
+                "slow == fast",
+                "fast == slow"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Referans eşitliği `slow == fast` ile buluşma kontrolü yap.",
                 "en": "Check pointer identity: `slow == fast`."
               },
               "tests": {
-                "positive": ["slow == fast", "fast == slow"],
-                "negative": ["slow.val == fast.val"]
+                "positive": [
+                  "slow == fast",
+                  "fast == slow"
+                ],
+                "negative": [
+                  "slow.val == fast.val"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              8,
+              9
+            ],
+            [
+              10,
+              10
+            ],
+            [
+              11,
+              12
+            ],
+            [
+              13,
+              15
+            ]
+          ]
         },
         "python": {
           "anonymized": "class Cell:\n    def __init__(self, val=0, link=None):\n        self.val = val\n        self.link = link\n\ndef mystery_dual_pace(start):\n    p1 = start\n    p2 = start\n    while p2 is not None and p2.link is not None:\n        p1 = p1.link\n        p2 = p2.link.link\n        if p1 is p2:\n            return True\n    return False",
@@ -862,54 +1454,101 @@
           "skeleton": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\ndef has_cycle(head):\n    slow = head\n    fast = head\n    while {{b1}}:\n        slow = {{b2}}\n        fast = {{b3}}\n        if {{b4}}:\n            return True\n    return False",
           "blanks": {
             "b1": {
-              "canonical": ["fast is not None and fast.next is not None", "fast and fast.next"],
+              "canonical": [
+                "fast is not None and fast.next is not None",
+                "fast and fast.next"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`fast` ve `fast.next` değerlerinin ikisi de `None` olmamalıdır (`fast is not None and fast.next is not None`).",
                 "en": "Ensure `fast is not None and fast.next is not None`."
               },
               "tests": {
-                "positive": ["fast is not None and fast.next is not None", "fast and fast.next"],
-                "negative": ["fast is not None"]
+                "positive": [
+                  "fast is not None and fast.next is not None",
+                  "fast and fast.next"
+                ],
+                "negative": [
+                  "fast is not None"
+                ]
               }
             },
             "b2": {
-              "canonical": ["slow.next"],
+              "canonical": [
+                "slow.next"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`slow` bir adım ilerler (`slow.next`).",
                 "en": "Advance `slow` one step (`slow.next`)."
               },
               "tests": {
-                "positive": ["slow.next"],
-                "negative": ["slow.next.next"]
+                "positive": [
+                  "slow.next"
+                ],
+                "negative": [
+                  "slow.next.next"
+                ]
               }
             },
             "b3": {
-              "canonical": ["fast.next.next"],
+              "canonical": [
+                "fast.next.next"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`fast` iki adım ilerler (`fast.next.next`).",
                 "en": "Advance `fast` two steps (`fast.next.next`)."
               },
               "tests": {
-                "positive": ["fast.next.next"],
-                "negative": ["fast.next"]
+                "positive": [
+                  "fast.next.next"
+                ],
+                "negative": [
+                  "fast.next"
+                ]
               }
             },
             "b4": {
-              "canonical": ["slow is fast", "slow == fast", "fast is slow"],
+              "canonical": [
+                "slow is fast",
+                "slow == fast",
+                "fast is slow"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "İki işaretçinin aynı düğüm nesnesini gösterip göstermediğini `slow is fast` ile kontrol et.",
                 "en": "Check whether both pointers point to the same node: `slow is fast`."
               },
               "tests": {
-                "positive": ["slow is fast", "slow == fast"],
-                "negative": ["slow.val == fast.val"]
+                "positive": [
+                  "slow is fast",
+                  "slow == fast"
+                ],
+                "negative": [
+                  "slow.val == fast.val"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              7,
+              8
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              10,
+              11
+            ],
+            [
+              12,
+              14
+            ]
+          ]
         }
       }
     },
@@ -962,66 +1601,123 @@
           "skeleton": "#include <stdio.h>\n\nint find_root(int parent[], int x) {\n    if ({{b1}}) {\n        parent[x] = {{b2}};\n    }\n    return parent[x];\n}\n\nint unite(int parent[], int rank[], int x, int y) {\n    int rx = find_root(parent, x);\n    int ry = find_root(parent, y);\n    if ({{b3}}) return 0;\n    if (rank[rx] < rank[ry]) {{b4}};\n    else if (rank[rx] > rank[ry]) parent[ry] = rx;\n    else { parent[ry] = rx; {{b5}}; }\n    return 1;\n}",
           "blanks": {
             "b1": {
-              "canonical": ["parent[x] != x", "x != parent[x]"],
+              "canonical": [
+                "parent[x] != x",
+                "x != parent[x]"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`x` kendi kendisinin ebeveyni değilse (`parent[x] != x`) henüz köke ulaşmamışız demektir.",
                 "en": "Recurse while `x` is not its own root (`parent[x] != x`)."
               },
               "tests": {
-                "positive": ["parent[x] != x", "x != parent[x]"],
-                "negative": ["parent[x] == x"]
+                "positive": [
+                  "parent[x] != x",
+                  "x != parent[x]"
+                ],
+                "negative": [
+                  "parent[x] == x"
+                ]
               }
             },
             "b2": {
-              "canonical": ["find_root(parent, parent[x])"],
+              "canonical": [
+                "find_root(parent, parent[x])"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Yol sıkıştırma için ebeveyninin kökünü özyinelemeli bul ve `parent[x]`'e bağla: `find_root(parent, parent[x])`.",
                 "en": "Apply path compression by recursively resolving `find_root(parent, parent[x])`."
               },
               "tests": {
-                "positive": ["find_root(parent, parent[x])"],
-                "negative": ["find_root(parent, x)", "parent[x]"]
+                "positive": [
+                  "find_root(parent, parent[x])"
+                ],
+                "negative": [
+                  "find_root(parent, x)",
+                  "parent[x]"
+                ]
               }
             },
             "b3": {
-              "canonical": ["rx == ry", "ry == rx"],
+              "canonical": [
+                "rx == ry",
+                "ry == rx"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "İki düğümün kökleri eşitse (`rx == ry`) zaten aynı kümededirler; birleştirmeye gerek yoktur.",
                 "en": "If `rx == ry`, both elements are already in the same set."
               },
               "tests": {
-                "positive": ["rx == ry", "ry == rx"],
-                "negative": ["rx != ry", "x == y"]
+                "positive": [
+                  "rx == ry",
+                  "ry == rx"
+                ],
+                "negative": [
+                  "rx != ry",
+                  "x == y"
+                ]
               }
             },
             "b4": {
-              "canonical": ["parent[rx] = ry"],
+              "canonical": [
+                "parent[rx] = ry"
+              ],
               "allowOuterParens": false,
               "hints": {
                 "tr": "`rx` ağacının derecesi daha küçük olduğu için onu `ry` kökünün altına bağla: `parent[rx] = ry`.",
                 "en": "Attach the lower-rank root `rx` under `ry`: `parent[rx] = ry`."
               },
               "tests": {
-                "positive": ["parent[rx] = ry"],
-                "negative": ["parent[ry] = rx"]
+                "positive": [
+                  "parent[rx] = ry"
+                ],
+                "negative": [
+                  "parent[ry] = rx"
+                ]
               }
             },
             "b5": {
-              "canonical": ["rank[rx]++", "++rank[rx]", "rank[rx] += 1"],
+              "canonical": [
+                "rank[rx]++",
+                "++rank[rx]",
+                "rank[rx] += 1"
+              ],
               "allowOuterParens": false,
               "hints": {
                 "tr": "Eşit dereceli iki ağaç birleştiğinde yeni kök olan `rx`'in derecesi 1 artar: `rank[rx]++`.",
                 "en": "When ranks tie, increment the chosen root's rank: `rank[rx]++`."
               },
               "tests": {
-                "positive": ["rank[rx]++", "rank[rx] += 1"],
-                "negative": ["rank[ry]++"]
+                "positive": [
+                  "rank[rx]++",
+                  "rank[rx] += 1"
+                ],
+                "negative": [
+                  "rank[ry]++"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              4,
+              7
+            ],
+            [
+              11,
+              12
+            ],
+            [
+              13,
+              13
+            ],
+            [
+              14,
+              16
+            ]
+          ]
         },
         "java": {
           "anonymized": "public class MysteryComponentMerge {\n    private final int[] rep;\n    private final int[] lvl;\n\n    public MysteryComponentMerge(int n) {\n        rep = new int[n];\n        lvl = new int[n];\n        for (int i = 0; i < n; i++) rep[i] = i;\n    }\n\n    public int rootOf(int x) {\n        if (rep[x] != x) rep[x] = rootOf(rep[x]);\n        return rep[x];\n    }\n\n    public boolean joinSets(int x, int y) {\n        int rx = rootOf(x), ry = rootOf(y);\n        if (rx == ry) return false;\n        if (lvl[rx] < lvl[ry]) rep[rx] = ry;\n        else if (lvl[rx] > lvl[ry]) rep[ry] = rx;\n        else { rep[ry] = rx; lvl[rx]++; }\n        return true;\n    }\n}",
@@ -1029,66 +1725,119 @@
           "skeleton": "public class DisjointSetUnion {\n    private final int[] parent;\n    private final int[] rank;\n\n    public DisjointSetUnion(int n) {\n        parent = new int[n];\n        rank = new int[n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    public int find(int x) {\n        if ({{b1}}) parent[x] = {{b2}};\n        return parent[x];\n    }\n\n    public boolean unite(int x, int y) {\n        int rx = find(x), ry = find(y);\n        if ({{b3}}) return false;\n        if (rank[rx] < rank[ry]) {{b4}};\n        else if (rank[rx] > rank[ry]) parent[ry] = rx;\n        else { parent[ry] = rx; {{b5}}; }\n        return true;\n    }\n}",
           "blanks": {
             "b1": {
-              "canonical": ["parent[x] != x", "x != parent[x]"],
+              "canonical": [
+                "parent[x] != x",
+                "x != parent[x]"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`x` kök değilse (`parent[x] != x`) yukarı doğru sıkıştır.",
                 "en": "Check if `parent[x] != x`."
               },
               "tests": {
-                "positive": ["parent[x] != x"],
-                "negative": ["parent[x] == x"]
+                "positive": [
+                  "parent[x] != x"
+                ],
+                "negative": [
+                  "parent[x] == x"
+                ]
               }
             },
             "b2": {
-              "canonical": ["find(parent[x])"],
+              "canonical": [
+                "find(parent[x])"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Yol sıkıştırma için `find(parent[x])` çağrısını `parent[x]`'e ata.",
                 "en": "Assign `find(parent[x])` for path compression."
               },
               "tests": {
-                "positive": ["find(parent[x])"],
-                "negative": ["find(x)"]
+                "positive": [
+                  "find(parent[x])"
+                ],
+                "negative": [
+                  "find(x)"
+                ]
               }
             },
             "b3": {
-              "canonical": ["rx == ry", "ry == rx"],
+              "canonical": [
+                "rx == ry",
+                "ry == rx"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Kökler aynıysa (`rx == ry`) zaten aynı bileşendedirler.",
                 "en": "Return false if `rx == ry`."
               },
               "tests": {
-                "positive": ["rx == ry"],
-                "negative": ["rx != ry"]
+                "positive": [
+                  "rx == ry"
+                ],
+                "negative": [
+                  "rx != ry"
+                ]
               }
             },
             "b4": {
-              "canonical": ["parent[rx] = ry"],
+              "canonical": [
+                "parent[rx] = ry"
+              ],
               "allowOuterParens": false,
               "hints": {
                 "tr": "Küçük dereceli `rx` kökünü `ry`'ye bağla: `parent[rx] = ry`.",
                 "en": "Attach `rx` under `ry`: `parent[rx] = ry`."
               },
               "tests": {
-                "positive": ["parent[rx] = ry"],
-                "negative": ["parent[ry] = rx"]
+                "positive": [
+                  "parent[rx] = ry"
+                ],
+                "negative": [
+                  "parent[ry] = rx"
+                ]
               }
             },
             "b5": {
-              "canonical": ["rank[rx]++", "++rank[rx]", "rank[rx] += 1"],
+              "canonical": [
+                "rank[rx]++",
+                "++rank[rx]",
+                "rank[rx] += 1"
+              ],
               "allowOuterParens": false,
               "hints": {
                 "tr": "Eşit derecede birleşme sonrası kök `rx`'in derecesini artır: `rank[rx]++`.",
                 "en": "Increment `rank[rx]` when ranks are equal: `rank[rx]++`."
               },
               "tests": {
-                "positive": ["rank[rx]++", "rank[rx] += 1"],
-                "negative": ["rank[ry]++"]
+                "positive": [
+                  "rank[rx]++",
+                  "rank[rx] += 1"
+                ],
+                "negative": [
+                  "rank[ry]++"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              12,
+              13
+            ],
+            [
+              17,
+              17
+            ],
+            [
+              18,
+              18
+            ],
+            [
+              19,
+              21
+            ]
+          ]
         },
         "python": {
           "anonymized": "class MysteryComponentMerge:\n    def __init__(self, n):\n        self.rep = list(range(n))\n        self.lvl = [0] * n\n\n    def root_of(self, x):\n        if self.rep[x] != x:\n            self.rep[x] = self.root_of(self.rep[x])\n        return self.rep[x]\n\n    def join_sets(self, x, y):\n        rx, ry = self.root_of(x), self.root_of(y)\n        if rx == ry:\n            return False\n        if self.lvl[rx] < self.lvl[ry]:\n            self.rep[rx] = ry\n        elif self.lvl[rx] > self.lvl[ry]:\n            self.rep[ry] = rx\n        else:\n            self.rep[ry] = rx\n            self.lvl[rx] += 1\n        return True",
@@ -1096,66 +1845,117 @@
           "skeleton": "class DisjointSetUnion:\n    def __init__(self, n):\n        self.parent = list(range(n))\n        self.rank = [0] * n\n\n    def find(self, x):\n        if {{b1}}:\n            self.parent[x] = {{b2}}\n        return self.parent[x]\n\n    def unite(self, x, y):\n        rx, ry = self.find(x), self.find(y)\n        if {{b3}}:\n            return False\n        if self.rank[rx] < self.rank[ry]:\n            {{b4}}\n        elif self.rank[rx] > self.rank[ry]:\n            self.parent[ry] = rx\n        else:\n            self.parent[ry] = rx\n            {{b5}}\n        return True",
           "blanks": {
             "b1": {
-              "canonical": ["self.parent[x] != x", "x != self.parent[x]"],
+              "canonical": [
+                "self.parent[x] != x",
+                "x != self.parent[x]"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`self.parent[x] != x` olduğu sürece köke doğru yol sıkıştır.",
                 "en": "Check if `self.parent[x] != x`."
               },
               "tests": {
-                "positive": ["self.parent[x] != x"],
-                "negative": ["self.parent[x] == x"]
+                "positive": [
+                  "self.parent[x] != x"
+                ],
+                "negative": [
+                  "self.parent[x] == x"
+                ]
               }
             },
             "b2": {
-              "canonical": ["self.find(self.parent[x])"],
+              "canonical": [
+                "self.find(self.parent[x])"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Özyinelemeli yol sıkıştırma çağrısı: `self.find(self.parent[x])`.",
                 "en": "Apply path compression: `self.find(self.parent[x])`."
               },
               "tests": {
-                "positive": ["self.find(self.parent[x])"],
-                "negative": ["self.find(x)"]
+                "positive": [
+                  "self.find(self.parent[x])"
+                ],
+                "negative": [
+                  "self.find(x)"
+                ]
               }
             },
             "b3": {
-              "canonical": ["rx == ry", "ry == rx"],
+              "canonical": [
+                "rx == ry",
+                "ry == rx"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Kökler aynıysa (`rx == ry`) zaten birleşiklerdir.",
                 "en": "Return False when `rx == ry`."
               },
               "tests": {
-                "positive": ["rx == ry"],
-                "negative": ["rx != ry"]
+                "positive": [
+                  "rx == ry"
+                ],
+                "negative": [
+                  "rx != ry"
+                ]
               }
             },
             "b4": {
-              "canonical": ["self.parent[rx] = ry"],
+              "canonical": [
+                "self.parent[rx] = ry"
+              ],
               "allowOuterParens": false,
               "hints": {
                 "tr": "`self.parent[rx] = ry` ile küçük ağacı büyüğe bağla.",
                 "en": "Link `rx` under `ry`: `self.parent[rx] = ry`."
               },
               "tests": {
-                "positive": ["self.parent[rx] = ry"],
-                "negative": ["self.parent[ry] = rx"]
+                "positive": [
+                  "self.parent[rx] = ry"
+                ],
+                "negative": [
+                  "self.parent[ry] = rx"
+                ]
               }
             },
             "b5": {
-              "canonical": ["self.rank[rx] += 1", "self.rank[rx] = self.rank[rx] + 1"],
+              "canonical": [
+                "self.rank[rx] += 1",
+                "self.rank[rx] = self.rank[rx] + 1"
+              ],
               "allowOuterParens": false,
               "hints": {
                 "tr": "Eşit derecelerde yeni kök `rx`'in derecesini artır: `self.rank[rx] += 1`.",
                 "en": "Increment rank of `rx`: `self.rank[rx] += 1`."
               },
               "tests": {
-                "positive": ["self.rank[rx] += 1"],
-                "negative": ["self.rank[ry] += 1"]
+                "positive": [
+                  "self.rank[rx] += 1"
+                ],
+                "negative": [
+                  "self.rank[ry] += 1"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              7,
+              9
+            ],
+            [
+              12,
+              12
+            ],
+            [
+              13,
+              14
+            ],
+            [
+              15,
+              21
+            ]
+          ]
         }
       }
     },
@@ -1208,54 +2008,104 @@
           "skeleton": "#include <stdio.h>\n\nvoid min_heap_push(int heap[], int *size, int val) {\n    int i = (*size)++;\n    heap[i] = val;\n    while ({{b1}}) {\n        int parent = {{b2}};\n        if ({{b3}}) break;\n        int tmp = heap[i]; heap[i] = heap[parent]; heap[parent] = tmp;\n        {{b4}};\n    }\n}",
           "blanks": {
             "b1": {
-              "canonical": ["i > 0", "0 < i", "i != 0"],
+              "canonical": [
+                "i > 0",
+                "0 < i",
+                "i != 0"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Kök düğüme (`0`) ulaşana kadar yukarı tırmanmaya devam et (`i > 0`).",
                 "en": "Keep climbing until reaching the root (`i > 0`)."
               },
               "tests": {
-                "positive": ["i > 0", "0 < i"],
-                "negative": ["i >= 0", "i > 1"]
+                "positive": [
+                  "i > 0",
+                  "0 < i"
+                ],
+                "negative": [
+                  "i >= 0",
+                  "i > 1"
+                ]
               }
             },
             "b2": {
-              "canonical": ["(i - 1) / 2"],
+              "canonical": [
+                "(i - 1) / 2"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "0-tabanlı yığında `i` düğümünün ebeveyni `(i - 1) / 2` indeksindedir.",
                 "en": "In a 0-indexed heap, the parent of `i` sits at `(i - 1) / 2`."
               },
               "tests": {
-                "positive": ["(i - 1) / 2"],
-                "negative": ["i / 2", "i - 1 / 2"]
+                "positive": [
+                  "(i - 1) / 2"
+                ],
+                "negative": [
+                  "i / 2",
+                  "i - 1 / 2"
+                ]
               }
             },
             "b3": {
-              "canonical": ["heap[parent] <= heap[i]", "heap[i] >= heap[parent]"],
+              "canonical": [
+                "heap[parent] <= heap[i]",
+                "heap[i] >= heap[parent]"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Min-heap kuralı: ebeveyn çocuktan küçük veya eşitse (`heap[parent] <= heap[i]`) dur.",
                 "en": "Min-heap invariant holds once `heap[parent] <= heap[i]`."
               },
               "tests": {
-                "positive": ["heap[parent] <= heap[i]", "heap[i] >= heap[parent]"],
-                "negative": ["heap[parent] > heap[i]"]
+                "positive": [
+                  "heap[parent] <= heap[i]",
+                  "heap[i] >= heap[parent]"
+                ],
+                "negative": [
+                  "heap[parent] > heap[i]"
+                ]
               }
             },
             "b4": {
-              "canonical": ["i = parent"],
+              "canonical": [
+                "i = parent"
+              ],
               "allowOuterParens": false,
               "hints": {
                 "tr": "Takastan sonra `i` indeksini yukarıdaki ebeveyn konumuna (`i = parent`) taşı.",
                 "en": "Move index `i` up to `parent`: `i = parent`."
               },
               "tests": {
-                "positive": ["i = parent"],
-                "negative": ["parent = i", "i--"]
+                "positive": [
+                  "i = parent"
+                ],
+                "negative": [
+                  "parent = i",
+                  "i--"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              7
+            ],
+            [
+              8,
+              8
+            ],
+            [
+              9,
+              10
+            ]
+          ]
         },
         "java": {
           "anonymized": "import java.util.*;\n\npublic class MysteryClimbArray {\n    public static void insertItem(List<Integer> buf, int item) {\n        buf.add(item);\n        int i = buf.size() - 1;\n        while (i > 0) {\n            int par = (i - 1) / 2;\n            if (buf.get(par) <= buf.get(i)) break;\n            Collections.swap(buf, i, par);\n            i = par;\n        }\n    }\n}",
@@ -1263,54 +2113,98 @@
           "skeleton": "import java.util.*;\n\npublic class MinHeapPush {\n    public static void push(List<Integer> heap, int val) {\n        heap.add(val);\n        int i = heap.size() - 1;\n        while ({{b1}}) {\n            int parent = {{b2}};\n            if ({{b3}}) break;\n            Collections.swap(heap, i, parent);\n            {{b4}};\n        }\n    }\n}",
           "blanks": {
             "b1": {
-              "canonical": ["i > 0", "0 < i"],
+              "canonical": [
+                "i > 0",
+                "0 < i"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Kök indeksi `0`'ın üzerinde olduğumuz sürece (`i > 0`) devam et.",
                 "en": "Continue while `i > 0`."
               },
               "tests": {
-                "positive": ["i > 0"],
-                "negative": ["i >= 0"]
+                "positive": [
+                  "i > 0"
+                ],
+                "negative": [
+                  "i >= 0"
+                ]
               }
             },
             "b2": {
-              "canonical": ["(i - 1) / 2"],
+              "canonical": [
+                "(i - 1) / 2"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Ebeveyn indeksi `(i - 1) / 2` olarak hesaplanır.",
                 "en": "Compute parent index `(i - 1) / 2`."
               },
               "tests": {
-                "positive": ["(i - 1) / 2"],
-                "negative": ["i / 2"]
+                "positive": [
+                  "(i - 1) / 2"
+                ],
+                "negative": [
+                  "i / 2"
+                ]
               }
             },
             "b3": {
-              "canonical": ["heap.get(parent) <= heap.get(i)", "heap.get(i) >= heap.get(parent)"],
+              "canonical": [
+                "heap.get(parent) <= heap.get(i)",
+                "heap.get(i) >= heap.get(parent)"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Ebeveyn değerini `heap.get(parent) <= heap.get(i)` ile kontrol et.",
                 "en": "Break when `heap.get(parent) <= heap.get(i)`."
               },
               "tests": {
-                "positive": ["heap.get(parent) <= heap.get(i)"],
-                "negative": ["heap.get(parent) > heap.get(i)"]
+                "positive": [
+                  "heap.get(parent) <= heap.get(i)"
+                ],
+                "negative": [
+                  "heap.get(parent) > heap.get(i)"
+                ]
               }
             },
             "b4": {
-              "canonical": ["i = parent"],
+              "canonical": [
+                "i = parent"
+              ],
               "allowOuterParens": false,
               "hints": {
                 "tr": "Takas sonrası `i`'yi ebeveyne (`i = parent`) güncelle.",
                 "en": "Update `i = parent`."
               },
               "tests": {
-                "positive": ["i = parent"],
-                "negative": ["parent = i"]
+                "positive": [
+                  "i = parent"
+                ],
+                "negative": [
+                  "parent = i"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              5,
+              6
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              10,
+              11
+            ]
+          ]
         },
         "python": {
           "anonymized": "def mystery_climb_array(buf, item):\n    buf.append(item)\n    i = len(buf) - 1\n    while i > 0:\n        par = (i - 1) // 2\n        if buf[par] <= buf[i]:\n            break\n        buf[i], buf[par] = buf[par], buf[i]\n        i = par",
@@ -1318,54 +2212,99 @@
           "skeleton": "def min_heap_push(heap, val):\n    heap.append(val)\n    i = len(heap) - 1\n    while {{b1}}:\n        parent = {{b2}}\n        if {{b3}}:\n            break\n        heap[i], heap[parent] = heap[parent], heap[i]\n        {{b4}}",
           "blanks": {
             "b1": {
-              "canonical": ["i > 0", "0 < i"],
+              "canonical": [
+                "i > 0",
+                "0 < i"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`i > 0` iken yukarı süzülmeye devam et.",
                 "en": "Keep sifting up while `i > 0`."
               },
               "tests": {
-                "positive": ["i > 0"],
-                "negative": ["i >= 0"]
+                "positive": [
+                  "i > 0"
+                ],
+                "negative": [
+                  "i >= 0"
+                ]
               }
             },
             "b2": {
-              "canonical": ["(i - 1) // 2"],
+              "canonical": [
+                "(i - 1) // 2"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "Python'da tam sayı ebeveyn indeksi için `(i - 1) // 2` yaz.",
                 "en": "Use floor division `(i - 1) // 2` for the parent index."
               },
               "tests": {
-                "positive": ["(i - 1) // 2"],
-                "negative": ["(i - 1) / 2", "i // 2"]
+                "positive": [
+                  "(i - 1) // 2"
+                ],
+                "negative": [
+                  "(i - 1) / 2",
+                  "i // 2"
+                ]
               }
             },
             "b3": {
-              "canonical": ["heap[parent] <= heap[i]", "heap[i] >= heap[parent]"],
+              "canonical": [
+                "heap[parent] <= heap[i]",
+                "heap[i] >= heap[parent]"
+              ],
               "allowOuterParens": true,
               "hints": {
                 "tr": "`heap[parent] <= heap[i]` sağlandığında min-heap düzeni tamamdır.",
                 "en": "Break once `heap[parent] <= heap[i]`."
               },
               "tests": {
-                "positive": ["heap[parent] <= heap[i]"],
-                "negative": ["heap[parent] > heap[i]"]
+                "positive": [
+                  "heap[parent] <= heap[i]"
+                ],
+                "negative": [
+                  "heap[parent] > heap[i]"
+                ]
               }
             },
             "b4": {
-              "canonical": ["i = parent"],
+              "canonical": [
+                "i = parent"
+              ],
               "allowOuterParens": false,
               "hints": {
                 "tr": "`i` değişkenini `parent` konumuna ilerlet: `i = parent`.",
                 "en": "Set `i = parent`."
               },
               "tests": {
-                "positive": ["i = parent"],
-                "negative": ["parent = i"]
+                "positive": [
+                  "i = parent"
+                ],
+                "negative": [
+                  "parent = i"
+                ]
               }
             }
-          }
+          },
+          "stepLines": [
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              7
+            ],
+            [
+              8,
+              9
+            ]
+          ]
         }
       }
     }

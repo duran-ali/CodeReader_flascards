@@ -23,7 +23,7 @@ Tamamen statik çalışan (**GitHub Pages** uyumlu, sıfır backend, sıfır har
    - Doğrulayıcı düz `replace(/\s+/g, '')` kullanmaz; `return x`, `not in`, `is not`, `int mid`, `else if` kelime sınırlarını koruyan **token tabanlı** kanonik eşleştirme yapar.
 5. **Güvenli DOM Render (Sıfır `innerHTML`) & Parçalı Veri (`Lazy-Load`):**
    - `#include <stdio.h>`, `List<Integer>`, `&&`, `<=` ifadelerinin bozulmaması ve XSS oluşmaması için tüm kod satırları ve segmentler güvenli DOM metin düğümleriyle oluşturulur.
-   - Konsept veri dosyaları (`data/*.json`) yalnızca ihtiyaç duyulduğunda yüklenir (**5 konsept / 28 algoritma / 84 C-Java-Python uyarlaması**; ilk yükleme boyutu ~26 KB gzip, `< 200 KB` hedefinin çok altında).
+   - Konsept veri dosyaları (`data/*.json`) yalnızca ihtiyaç duyulduğunda yüklenir (**6 konsept / 34 algoritma / 102 C-Java-Python uyarlaması**; ilk yükleme boyutu ~29 KB gzip, `< 200 KB` hedefinin çok altında).
 
 ---
 
@@ -72,7 +72,8 @@ npm test
 │   ├── searching.json          # Binary Search, Lower Bound, Two-Pointer, Sliding Window, BFS, Iterative DFS
 │   ├── datastructures.json     # Linked List Reverse, Floyd Cycle, Stack Brackets, BST Search, Union-Find DSU, Min-Heap Push
 │   ├── dynamic-greedy.json     # Kadane, 0/1 Knapsack, Coin Change, LCS, Interval Scheduling
-│   └── graphs-strings.json     # Dijkstra, Kahn Topological Sort, KMP LPS, Euclid GCD & Fast Pow, Brian Kernighan Popcount
+│   ├── graphs-strings.json     # Dijkstra, Kahn Topological Sort, KMP LPS, Euclid GCD & Fast Pow, Brian Kernighan Popcount
+│   └── trees-backtracking.json # Tree Max Depth, Invert Tree, Level-Order BFS, Backtracking Subsets, Sieve, Two Sum HashMap
 ├── scripts/
 │   ├── validate-content.mjs    # Şema, çeviri, paket boyutu ve gcc/javac/python-ast doğrulayıcı
 │   └── dev-server.mjs          # Sıfır bağımlılıklı yerel HTTP sunucusu

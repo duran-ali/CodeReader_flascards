@@ -235,6 +235,31 @@ try {
           }
         }
 
+        // Validate stepLines mapping against named code lines and i18n steps length
+        const namedLineCount = String(block.named ?? '').replace(/\r\n/g, '\n').split('\n').length;
+        const expectedStepsLen = algo.i18n?.tr?.steps?.length ?? 0;
+        if (!Array.isArray(block.stepLines) || block.stepLines.length !== expectedStepsLen) {
+          fail(
+            `${blockLabel} stepLines must be an array of length ${expectedStepsLen} (got ${block.stepLines?.length})`
+          );
+        } else {
+          block.stepLines.forEach((range, sIdx) => {
+            if (
+              !Array.isArray(range) ||
+              range.length !== 2 ||
+              !Number.isInteger(range[0]) ||
+              !Number.isInteger(range[1]) ||
+              range[0] < 1 ||
+              range[1] < range[0] ||
+              range[1] > namedLineCount
+            ) {
+              fail(
+                `${blockLabel} stepLines[${sIdx}] (${JSON.stringify(range)}) out of bounds for named code (${namedLineCount} lines)`
+              );
+            }
+          });
+        }
+
         // Anonymized snippet must NOT leak the algorithm's English/Turkish identifiers
         const forbiddenNames = [
           algo.id.replace(/-/g, '_'),

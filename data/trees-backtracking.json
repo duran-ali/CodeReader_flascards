@@ -1,0 +1,1283 @@
+{
+  "conceptId": "trees-backtracking",
+  "algorithms": [
+    {
+      "id": "binary-tree-max-depth",
+      "complexity": {
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(h)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "İkili Ağaç Maksimum Derinlik (Binary Tree Max Depth)",
+          "category": "Ağaçlar, Geri İzleme ve Klasik Problemler",
+          "summary": "Böl-ve-fethet özyinelemesiyle bir ikili ağacın kökünden en uzak yaprağına kadar olan düğüm sayısını (yüksekliğini) O(n) zamanda hesaplar.",
+          "steps": [
+            "Taban durumu: Düğüm boşsa (`NULL / null / None`) derinlik `0` döndür.",
+            "Sol alt ağacın maksimum derinliğini (`left_depth`) özyinelemeli olarak hesapla.",
+            "Sağ alt ağacın maksimum derinliğini (`right_depth`) özyinelemeli olarak hesapla.",
+            "İki alt ağaçtan büyük olanına mevcut düğümü ekle (`1 + max(left_depth, right_depth)`)."
+          ],
+          "langNotes": {
+            "c": "Çağrı yığını belleği ağacın yüksekliği `O(h)` kadardır: dengeli ağaçta `O(log n)`, tek tarafa yatık zincir ağaçta `O(n)` olur.",
+            "java": "`Math.max(leftDepth, rightDepth) + 1` ifadesi post-order (önce çocuklar, sonra kök) birleştirme deseninin en temel örneğidir.",
+            "python": "Python'da `1 + max(max_depth(root.left), max_depth(root.right))` ile 3 satırda yazılabilir; 1000+ derinlikli çarpık ağaçlarda döngüsel BFS tercih edilir."
+          }
+        },
+        "en": {
+          "name": "Binary Tree Maximum Depth (Recursive Height)",
+          "category": "Trees, Backtracking & Classics",
+          "summary": "Computes the maximum node depth from root to farthest leaf in O(n) time via post-order divide-and-conquer recursion.",
+          "steps": [
+            "Base case: if the current node is empty (`NULL / null / None`), return `0`.",
+            "Recursively compute the maximum depth of the left subtree (`leftDepth`).",
+            "Recursively compute the maximum depth of the right subtree (`rightDepth`).",
+            "Combine by returning `1 + max(leftDepth, rightDepth)` to count the current node."
+          ],
+          "langNotes": {
+            "c": "Call-stack space is `O(h)` where `h` is tree height: `O(log n)` for balanced trees and `O(n)` for skewed trees.",
+            "java": "Post-order aggregation (`1 + Math.max(left, right)`) is the foundation for tree diameter, balance checks, and subtree sums.",
+            "python": "Cleanly expressed in 3 lines; for skewed trees deeper than ~1000 nodes, switch to an iterative BFS queue to avoid `RecursionError`."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdlib.h>\n\nstruct Cell {\n    int val;\n    struct Cell *a;\n    struct Cell *b;\n};\n\nint mystery_tallest(struct Cell *node) {\n    if (node == NULL) return 0;\n    int d1 = mystery_tallest(node->a);\n    int d2 = mystery_tallest(node->b);\n    return 1 + ((d1 > d2) ? d1 : d2);\n}",
+          "named": "#include <stdlib.h>\n\nstruct TreeNode {\n    int val;\n    struct TreeNode *left;\n    struct TreeNode *right;\n};\n\nint max_depth(struct TreeNode *root) {\n    if (root == NULL) return 0;\n    int left_d = max_depth(root->left);\n    int right_d = max_depth(root->right);\n    return 1 + ((left_d > right_d) ? left_d : right_d);\n}",
+          "skeleton": "#include <stdlib.h>\n\nstruct TreeNode {\n    int val;\n    struct TreeNode *left;\n    struct TreeNode *right;\n};\n\nint max_depth(struct TreeNode *root) {\n    if ({{b1}}) return 0;\n    int left_d = {{b2}};\n    int right_d = {{b3}};\n    return {{b4}};\n}",
+          "stepLines": [[10, 10], [11, 11], [12, 12], [13, 13]],
+          "blanks": {
+            "b1": {
+              "canonical": ["root == NULL", "NULL == root", "!root"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Boş düğüme ulaşıldığında (`root == NULL`) taban durumu `0` döndürür.",
+                "en": "Base case: return `0` when `root == NULL`."
+              },
+              "tests": {
+                "positive": ["root == NULL", "!root"],
+                "negative": ["root != NULL"]
+              }
+            },
+            "b2": {
+              "canonical": ["max_depth(root->left)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol alt ağacın derinliğini özyinelemeli çağır: `max_depth(root->left)`.",
+                "en": "Recurse on the left child: `max_depth(root->left)`."
+              },
+              "tests": {
+                "positive": ["max_depth(root->left)"],
+                "negative": ["max_depth(root->right)"]
+              }
+            },
+            "b3": {
+              "canonical": ["max_depth(root->right)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sağ alt ağacın derinliğini özyinelemeli çağır: `max_depth(root->right)`.",
+                "en": "Recurse on the right child: `max_depth(root->right)`."
+              },
+              "tests": {
+                "positive": ["max_depth(root->right)"],
+                "negative": ["max_depth(root->left)"]
+              }
+            },
+            "b4": {
+              "canonical": ["1 + ((left_d > right_d) ? left_d : right_d)", "((left_d > right_d) ? left_d : right_d) + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Mevcut düğüm için `1` artı iki alt derinlikten büyük olanı döndür: `1 + ((left_d > right_d) ? left_d : right_d)`.",
+                "en": "Return `1 + ((left_d > right_d) ? left_d : right_d)`."
+              },
+              "tests": {
+                "positive": ["1 + ((left_d > right_d) ? left_d : right_d)"],
+                "negative": ["left_d + right_d"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryTallestBranch {\n    static class Cell {\n        int val;\n        Cell a, b;\n    }\n\n    public static int measure(Cell node) {\n        if (node == null) return 0;\n        int d1 = measure(node.a);\n        int d2 = measure(node.b);\n        return 1 + Math.max(d1, d2);\n    }\n}",
+          "named": "public class BinaryTreeMaxDepth {\n    static class TreeNode {\n        int val;\n        TreeNode left, right;\n    }\n\n    public static int maxDepth(TreeNode root) {\n        if (root == null) return 0;\n        int leftDepth = maxDepth(root.left);\n        int rightDepth = maxDepth(root.right);\n        return 1 + Math.max(leftDepth, rightDepth);\n    }\n}",
+          "skeleton": "public class BinaryTreeMaxDepth {\n    static class TreeNode {\n        int val;\n        TreeNode left, right;\n    }\n\n    public static int maxDepth(TreeNode root) {\n        if ({{b1}}) return 0;\n        int leftDepth = {{b2}};\n        int rightDepth = {{b3}};\n        return {{b4}};\n    }\n}",
+          "stepLines": [[8, 8], [9, 9], [10, 10], [11, 11]],
+          "blanks": {
+            "b1": {
+              "canonical": ["root == null", "null == root"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Düğüm `null` ise `0` döndür.",
+                "en": "Check `root == null`."
+              },
+              "tests": {
+                "positive": ["root == null"],
+                "negative": ["root != null"]
+              }
+            },
+            "b2": {
+              "canonical": ["maxDepth(root.left)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol alt ağacı `maxDepth(root.left)` ile hesapla.",
+                "en": "Call `maxDepth(root.left)`."
+              },
+              "tests": {
+                "positive": ["maxDepth(root.left)"],
+                "negative": ["maxDepth(root.right)"]
+              }
+            },
+            "b3": {
+              "canonical": ["maxDepth(root.right)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sağ alt ağacı `maxDepth(root.right)` ile hesapla.",
+                "en": "Call `maxDepth(root.right)`."
+              },
+              "tests": {
+                "positive": ["maxDepth(root.right)"],
+                "negative": ["maxDepth(root.left)"]
+              }
+            },
+            "b4": {
+              "canonical": ["1 + Math.max(leftDepth, rightDepth)", "Math.max(leftDepth, rightDepth) + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Mevcut düğümü ekleyerek `1 + Math.max(leftDepth, rightDepth)` döndür.",
+                "en": "Return `1 + Math.max(leftDepth, rightDepth)`."
+              },
+              "tests": {
+                "positive": ["1 + Math.max(leftDepth, rightDepth)", "Math.max(leftDepth, rightDepth) + 1"],
+                "negative": ["leftDepth + rightDepth"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "class Cell:\n    def __init__(self, val=0, a=None, b=None):\n        self.val = val\n        self.a = a\n        self.b = b\n\ndef mystery_tallest(node):\n    if node is None:\n        return 0\n    d1 = mystery_tallest(node.a)\n    d2 = mystery_tallest(node.b)\n    return 1 + max(d1, d2)",
+          "named": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef max_depth(root):\n    if root is None:\n        return 0\n    left_d = max_depth(root.left)\n    right_d = max_depth(root.right)\n    return 1 + max(left_d, right_d)",
+          "skeleton": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef max_depth(root):\n    if {{b1}}:\n        return 0\n    left_d = {{b2}}\n    right_d = {{b3}}\n    return {{b4}}",
+          "stepLines": [[8, 9], [10, 10], [11, 11], [12, 12]],
+          "blanks": {
+            "b1": {
+              "canonical": ["root is None", "not root", "root == None"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`root is None` olduğunda `0` dön.",
+                "en": "Base case: `root is None`."
+              },
+              "tests": {
+                "positive": ["root is None", "not root"],
+                "negative": ["root is not None"]
+              }
+            },
+            "b2": {
+              "canonical": ["max_depth(root.left)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol alt ağacı `max_depth(root.left)` ile ölç.",
+                "en": "Compute `max_depth(root.left)`."
+              },
+              "tests": {
+                "positive": ["max_depth(root.left)"],
+                "negative": ["max_depth(root.right)"]
+              }
+            },
+            "b3": {
+              "canonical": ["max_depth(root.right)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sağ alt ağacı `max_depth(root.right)` ile ölç.",
+                "en": "Compute `max_depth(root.right)`."
+              },
+              "tests": {
+                "positive": ["max_depth(root.right)"],
+                "negative": ["max_depth(root.left)"]
+              }
+            },
+            "b4": {
+              "canonical": ["1 + max(left_d, right_d)", "max(left_d, right_d) + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`1 + max(left_d, right_d)` döndür.",
+                "en": "Return `1 + max(left_d, right_d)`."
+              },
+              "tests": {
+                "positive": ["1 + max(left_d, right_d)"],
+                "negative": ["left_d + right_d"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "invert-binary-tree",
+      "complexity": {
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(h)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "İkili Ağacı Ters Çevirme (Invert / Mirror Binary Tree)",
+          "category": "Ağaçlar, Geri İzleme ve Klasik Problemler",
+          "summary": "Her düğümün sol ve sağ çocuk işaretçilerini yerinde takas edip aynı işlemi iki alt ağaca da uygulayarak ağacın ayna görüntüsünü oluşturur.",
+          "steps": [
+            "Taban durumu: `root` boşsa doğrudan `NULL / null / None` döndür.",
+            "Mevcut düğümün `left` ve `right` çocuklarını yerinde takas et.",
+            "Yeni sol ve sağ alt ağaçları özyinelemeli olarak ters çevir.",
+            "Ters çevrilmiş ağacın kök düğümünü (`root`) geri döndür."
+          ],
+          "langNotes": {
+            "c": "İşaretçi takası (`struct TreeNode *tmp = root->left; ...`) düğüm verilerini kopyalamadan tüm alt ağaç dallarını O(1) işlemle yer değiştirir.",
+            "java": "Özyineleme sırası hem pre-order (önce takas sonra özyineleme) hem post-order (önce özyineleme sonra takas) şeklinde aynı doğru sonucu üretir.",
+            "python": "Python'da `root.left, root.right = root.right, root.left` ile geçici değişken olmadan tek satırda ayna takası yapılır."
+          }
+        },
+        "en": {
+          "name": "Invert Binary Tree (Mirror)",
+          "category": "Trees, Backtracking & Classics",
+          "summary": "Produces the mirror image of a binary tree in-place by swapping every node's `left` and `right` child references recursively.",
+          "steps": [
+            "Base case: if `root` is null/None, return null/None immediately.",
+            "Swap `root.left` and `root.right` pointers in-place.",
+            "Recursively invert both child subtrees.",
+            "Return the original `root` reference."
+          ],
+          "langNotes": {
+            "c": "Swapping pointers moves entire subtrees in O(1) without touching or reallocating node payloads.",
+            "java": "Both pre-order (swap then recurse) and post-order (recurse then swap) yield the exact same inverted tree.",
+            "python": "Tuple unpacking (`root.left, root.right = root.right, root.left`) performs the child swap cleanly on a single line."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdlib.h>\n\nstruct Cell {\n    int val;\n    struct Cell *a;\n    struct Cell *b;\n};\n\nstruct Cell* mystery_flip_tree(struct Cell *node) {\n    if (node == NULL) return NULL;\n    struct Cell *tmp = node->a;\n    node->a = node->b;\n    node->b = tmp;\n    mystery_flip_tree(node->a);\n    mystery_flip_tree(node->b);\n    return node;\n}",
+          "named": "#include <stdlib.h>\n\nstruct TreeNode {\n    int val;\n    struct TreeNode *left;\n    struct TreeNode *right;\n};\n\nstruct TreeNode* invert_tree(struct TreeNode *root) {\n    if (root == NULL) return NULL;\n    struct TreeNode *tmp = root->left;\n    root->left = root->right;\n    root->right = tmp;\n    invert_tree(root->left);\n    invert_tree(root->right);\n    return root;\n}",
+          "skeleton": "#include <stdlib.h>\n\nstruct TreeNode {\n    int val;\n    struct TreeNode *left;\n    struct TreeNode *right;\n};\n\nstruct TreeNode* invert_tree(struct TreeNode *root) {\n    if ({{b1}}) return NULL;\n    struct TreeNode *tmp = root->left;\n    root->left = {{b2}};\n    root->right = tmp;\n    invert_tree({{b3}});\n    invert_tree(root->right);\n    return {{b4}};\n}",
+          "stepLines": [[10, 10], [11, 13], [14, 15], [16, 16]],
+          "blanks": {
+            "b1": {
+              "canonical": ["root == NULL", "NULL == root", "!root"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Düğüm `NULL` ise (`root == NULL`) geri dön.",
+                "en": "Base case: `root == NULL`."
+              },
+              "tests": {
+                "positive": ["root == NULL", "!root"],
+                "negative": ["root != NULL"]
+              }
+            },
+            "b2": {
+              "canonical": ["root->right"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol çocuğa sağ çocuğu (`root->right`) ata.",
+                "en": "Assign `root->right` to `root->left`."
+              },
+              "tests": {
+                "positive": ["root->right"],
+                "negative": ["root->left"]
+              }
+            },
+            "b3": {
+              "canonical": ["root->left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol alt ağacı (`root->left`) özyinelemeli ters çevir.",
+                "en": "Recurse on `root->left`."
+              },
+              "tests": {
+                "positive": ["root->left"],
+                "negative": ["root"]
+              }
+            },
+            "b4": {
+              "canonical": ["root"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Kök düğüm `root` işaretçisini döndür.",
+                "en": "Return `root`."
+              },
+              "tests": {
+                "positive": ["root"],
+                "negative": ["NULL", "tmp"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryMirrorTree {\n    static class Cell {\n        int val;\n        Cell a, b;\n    }\n\n    public static Cell flip(Cell node) {\n        if (node == null) return null;\n        Cell tmp = node.a;\n        node.a = node.b;\n        node.b = tmp;\n        flip(node.a);\n        flip(node.b);\n        return node;\n    }\n}",
+          "named": "public class InvertBinaryTree {\n    static class TreeNode {\n        int val;\n        TreeNode left, right;\n    }\n\n    public static TreeNode invertTree(TreeNode root) {\n        if (root == null) return null;\n        TreeNode tmp = root.left;\n        root.left = root.right;\n        root.right = tmp;\n        invertTree(root.left);\n        invertTree(root.right);\n        return root;\n    }\n}",
+          "skeleton": "public class InvertBinaryTree {\n    static class TreeNode {\n        int val;\n        TreeNode left, right;\n    }\n\n    public static TreeNode invertTree(TreeNode root) {\n        if ({{b1}}) return null;\n        TreeNode tmp = root.left;\n        root.left = {{b2}};\n        root.right = tmp;\n        invertTree({{b3}});\n        invertTree(root.right);\n        return {{b4}};\n    }\n}",
+          "stepLines": [[8, 8], [9, 11], [12, 13], [14, 14]],
+          "blanks": {
+            "b1": {
+              "canonical": ["root == null", "null == root"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Taban durumu: `root == null`.",
+                "en": "Check `root == null`."
+              },
+              "tests": {
+                "positive": ["root == null"],
+                "negative": ["root != null"]
+              }
+            },
+            "b2": {
+              "canonical": ["root.right"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`root.left` alanına `root.right` ata.",
+                "en": "Assign `root.right`."
+              },
+              "tests": {
+                "positive": ["root.right"],
+                "negative": ["root.left"]
+              }
+            },
+            "b3": {
+              "canonical": ["root.left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol alt ağacı (`root.left`) özyinelemeli çevir.",
+                "en": "Recurse on `root.left`."
+              },
+              "tests": {
+                "positive": ["root.left"],
+                "negative": ["root"]
+              }
+            },
+            "b4": {
+              "canonical": ["root"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Dönüş değeri kök düğüm `root` olmalıdır.",
+                "en": "Return `root`."
+              },
+              "tests": {
+                "positive": ["root"],
+                "negative": ["null"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "class Cell:\n    def __init__(self, val=0, a=None, b=None):\n        self.val = val\n        self.a = a\n        self.b = b\n\ndef mystery_flip_tree(node):\n    if node is None:\n        return None\n    node.a, node.b = node.b, node.a\n    mystery_flip_tree(node.a)\n    mystery_flip_tree(node.b)\n    return node",
+          "named": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef invert_tree(root):\n    if root is None:\n        return None\n    root.left, root.right = root.right, root.left\n    invert_tree(root.left)\n    invert_tree(root.right)\n    return root",
+          "skeleton": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef invert_tree(root):\n    if {{b1}}:\n        return None\n    {{b2}}\n    invert_tree({{b3}})\n    invert_tree(root.right)\n    return {{b4}}",
+          "stepLines": [[8, 9], [10, 10], [11, 12], [13, 13]],
+          "blanks": {
+            "b1": {
+              "canonical": ["root is None", "not root", "root == None"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`root is None` ise `None` dön.",
+                "en": "Check `root is None`."
+              },
+              "tests": {
+                "positive": ["root is None", "not root"],
+                "negative": ["root is not None"]
+              }
+            },
+            "b2": {
+              "canonical": ["root.left, root.right = root.right, root.left", "root.right, root.left = root.left, root.right"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Sol ve sağ çocukları tek satırda takas et: `root.left, root.right = root.right, root.left`.",
+                "en": "Swap children with tuple unpacking: `root.left, root.right = root.right, root.left`."
+              },
+              "tests": {
+                "positive": ["root.left, root.right = root.right, root.left"],
+                "negative": ["root.left = root.right"]
+              }
+            },
+            "b3": {
+              "canonical": ["root.left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol alt ağacı (`root.left`) ters çevir.",
+                "en": "Recurse on `root.left`."
+              },
+              "tests": {
+                "positive": ["root.left"],
+                "negative": ["root"]
+              }
+            },
+            "b4": {
+              "canonical": ["root"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Kök düğümü (`root`) döndür.",
+                "en": "Return `root`."
+              },
+              "tests": {
+                "positive": ["root"],
+                "negative": ["None"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "binary-tree-level-order",
+      "complexity": {
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(n)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "İkili Ağaç Seviye Gezinmesi (Level-Order BFS)",
+          "category": "Ağaçlar, Geri İzleme ve Klasik Problemler",
+          "summary": "Bir FIFO kuyruk kullanarak ikili ağacı kökten aşağıya doğru seviye seviye dolaşır; her seviyenin başındaki `level_size` sabitini dondurarak katmanları birbirinden ayırır.",
+          "steps": [
+            "`root` boşsa erken dön; aksi halde kök düğümü FIFO kuyruğuna ekle.",
+            "Kuyruk boşalana kadar her turda o seviyedeki düğüm sayısını (`level_size`) sabitle.",
+            "`level_size` kez kuyruktan düğüm çekip değerini mevcut seviye listesine ekle.",
+            "Çekilen düğümün boş olmayan `left` ve `right` çocuklarını bir sonraki seviye için kuyruğa ekle."
+          ],
+          "langNotes": {
+            "c": "`int level_size = rear - front;` ifadesi döngü başlamadan önce dondurulmazsa aynı turda eklenen alt seviye çocukları da mevcut seviyeye karışır!",
+            "java": "`int levelSize = queue.size();` değerini `for` döngüsünün koşulunda değil ÖNCESİNDE bir değişkende saklamak kritik detaydır.",
+            "python": "`for _ in range(len(queue)):` Python'da `range` nesnesini döngü başında bir kez oluşturduğu için seviye sınırını doğal olarak korur."
+          }
+        },
+        "en": {
+          "name": "Binary Tree Level-Order Traversal (BFS)",
+          "category": "Trees, Backtracking & Classics",
+          "summary": "Visits a binary tree level by level using a FIFO queue, freezing `levelSize` at the start of each iteration to group nodes by depth.",
+          "steps": [
+            "Guard empty `root`, then enqueue `root` into the FIFO queue.",
+            "While the queue is non-empty, snapshot the current `levelSize` before dequeuing.",
+            "Dequeue exactly `levelSize` nodes and collect their values into the current level.",
+            "Enqueue any non-null `left` and `right` children for the next level."
+          ],
+          "langNotes": {
+            "c": "Snapshotting `int level_size = rear - front;` before the inner loop keeps each depth layer cleanly separated.",
+            "java": "Never write `i < queue.size()` inside the inner loop because `queue.offer` mutates `queue.size()` during the level!",
+            "python": "`for _ in range(len(queue)):` evaluates `len(queue)` once upfront, cleanly isolating each tree level."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdlib.h>\n\nstruct Cell {\n    int val;\n    struct Cell *a;\n    struct Cell *b;\n};\n\nint mystery_layer_scan(struct Cell *top, int out[], int cap) {\n    if (top == NULL) return 0;\n    struct Cell *buf[cap];\n    int head = 0, tail = 0, written = 0;\n    buf[tail++] = top;\n    while (head < tail) {\n        int span = tail - head;\n        for (int i = 0; i < span; i++) {\n            struct Cell *cur = buf[head++];\n            out[written++] = cur->val;\n            if (cur->a != NULL) buf[tail++] = cur->a;\n            if (cur->b != NULL) buf[tail++] = cur->b;\n        }\n    }\n    return written;\n}",
+          "named": "#include <stdlib.h>\n\nstruct TreeNode {\n    int val;\n    struct TreeNode *left;\n    struct TreeNode *right;\n};\n\nint level_order(struct TreeNode *root, int out[], int max_nodes) {\n    if (root == NULL) return 0;\n    struct TreeNode *queue[max_nodes];\n    int front = 0, rear = 0, count = 0;\n    queue[rear++] = root;\n    while (front < rear) {\n        int level_size = rear - front;\n        for (int i = 0; i < level_size; i++) {\n            struct TreeNode *curr = queue[front++];\n            out[count++] = curr->val;\n            if (curr->left != NULL) queue[rear++] = curr->left;\n            if (curr->right != NULL) queue[rear++] = curr->right;\n        }\n    }\n    return count;\n}",
+          "skeleton": "#include <stdlib.h>\n\nstruct TreeNode {\n    int val;\n    struct TreeNode *left;\n    struct TreeNode *right;\n};\n\nint level_order(struct TreeNode *root, int out[], int max_nodes) {\n    if (root == NULL) return 0;\n    struct TreeNode *queue[max_nodes];\n    int front = 0, rear = 0, count = 0;\n    {{b1}};\n    while (front < rear) {\n        int level_size = {{b2}};\n        for (int i = 0; i < level_size; i++) {\n            struct TreeNode *curr = {{b3}};\n            out[count++] = curr->val;\n            if (curr->left != NULL) {{b4}};\n            if (curr->right != NULL) queue[rear++] = curr->right;\n        }\n    }\n    return count;\n}",
+          "stepLines": [[10, 13], [14, 15], [16, 18], [19, 20]],
+          "blanks": {
+            "b1": {
+              "canonical": ["queue[rear++] = root"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Kök düğümü kuyruğun sonuna ekle: `queue[rear++] = root`.",
+                "en": "Enqueue `root`: `queue[rear++] = root`."
+              },
+              "tests": {
+                "positive": ["queue[rear++] = root"],
+                "negative": ["queue[front++] = root"]
+              }
+            },
+            "b2": {
+              "canonical": ["rear - front"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Mevcut seviyedeki düğüm sayısı kuyruk uzunluğudur: `rear - front`.",
+                "en": "Current queue length is `rear - front`."
+              },
+              "tests": {
+                "positive": ["rear - front"],
+                "negative": ["front - rear", "rear"]
+              }
+            },
+            "b3": {
+              "canonical": ["queue[front++]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "FIFO kuyruğun başından düğüm çek: `queue[front++]`.",
+                "en": "Dequeue from front: `queue[front++]`."
+              },
+              "tests": {
+                "positive": ["queue[front++]"],
+                "negative": ["queue[--rear]"]
+              }
+            },
+            "b4": {
+              "canonical": ["queue[rear++] = curr->left"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Sol çocuğu bir sonraki seviye için kuyruğa ekle: `queue[rear++] = curr->left`.",
+                "en": "Enqueue the left child: `queue[rear++] = curr->left`."
+              },
+              "tests": {
+                "positive": ["queue[rear++] = curr->left"],
+                "negative": ["queue[rear++] = curr->right"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "import java.util.*;\n\npublic class MysteryLayerScan {\n    static class Cell {\n        int val;\n        Cell a, b;\n    }\n\n    public static List<List<Integer>> scan(Cell top) {\n        List<List<Integer>> res = new ArrayList<>();\n        if (top == null) return res;\n        Queue<Cell> q = new ArrayDeque<>();\n        q.offer(top);\n        while (!q.isEmpty()) {\n            int span = q.size();\n            List<Integer> row = new ArrayList<>();\n            for (int i = 0; i < span; i++) {\n                Cell cur = q.poll();\n                row.add(cur.val);\n                if (cur.a != null) q.offer(cur.a);\n                if (cur.b != null) q.offer(cur.b);\n            }\n            res.add(row);\n        }\n        return res;\n    }\n}",
+          "named": "import java.util.*;\n\npublic class BinaryTreeLevelOrder {\n    static class TreeNode {\n        int val;\n        TreeNode left, right;\n    }\n\n    public static List<List<Integer>> levelOrder(TreeNode root) {\n        List<List<Integer>> result = new ArrayList<>();\n        if (root == null) return result;\n        Queue<TreeNode> queue = new ArrayDeque<>();\n        queue.offer(root);\n        while (!queue.isEmpty()) {\n            int levelSize = queue.size();\n            List<Integer> level = new ArrayList<>();\n            for (int i = 0; i < levelSize; i++) {\n                TreeNode curr = queue.poll();\n                level.add(curr.val);\n                if (curr.left != null) queue.offer(curr.left);\n                if (curr.right != null) queue.offer(curr.right);\n            }\n            result.add(level);\n        }\n        return result;\n    }\n}",
+          "skeleton": "import java.util.*;\n\npublic class BinaryTreeLevelOrder {\n    static class TreeNode {\n        int val;\n        TreeNode left, right;\n    }\n\n    public static List<List<Integer>> levelOrder(TreeNode root) {\n        List<List<Integer>> result = new ArrayList<>();\n        if (root == null) return result;\n        Queue<TreeNode> queue = new ArrayDeque<>();\n        {{b1}};\n        while (!queue.isEmpty()) {\n            int levelSize = {{b2}};\n            List<Integer> level = new ArrayList<>();\n            for (int i = 0; i < levelSize; i++) {\n                TreeNode curr = {{b3}};\n                level.add(curr.val);\n                if (curr.left != null) {{b4}};\n                if (curr.right != null) queue.offer(curr.right);\n            }\n            result.add(level);\n        }\n        return result;\n    }\n}",
+          "stepLines": [[10, 13], [14, 15], [16, 19], [20, 21]],
+          "blanks": {
+            "b1": {
+              "canonical": ["queue.offer(root)", "queue.add(root)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Kök düğümü `queue.offer(root)` ile kuyruğa ekle.",
+                "en": "Enqueue `root` via `queue.offer(root)`."
+              },
+              "tests": {
+                "positive": ["queue.offer(root)", "queue.add(root)"],
+                "negative": ["queue.poll()"]
+              }
+            },
+            "b2": {
+              "canonical": ["queue.size()"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Döngü başında kuyruktaki eleman sayısını `queue.size()` ile sabitle.",
+                "en": "Snapshot the level count via `queue.size()`."
+              },
+              "tests": {
+                "positive": ["queue.size()"],
+                "negative": ["result.size()"]
+              }
+            },
+            "b3": {
+              "canonical": ["queue.poll()", "queue.remove()"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Kuyruğun başından düğümü `queue.poll()` ile çıkar.",
+                "en": "Dequeue the front node via `queue.poll()`."
+              },
+              "tests": {
+                "positive": ["queue.poll()"],
+                "negative": ["queue.peek()"]
+              }
+            },
+            "b4": {
+              "canonical": ["queue.offer(curr.left)", "queue.add(curr.left)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Sol çocuğu kuyruğa ekle: `queue.offer(curr.left)`.",
+                "en": "Enqueue left child: `queue.offer(curr.left)`."
+              },
+              "tests": {
+                "positive": ["queue.offer(curr.left)"],
+                "negative": ["queue.offer(curr.right)"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "from collections import deque\n\nclass Cell:\n    def __init__(self, val=0, a=None, b=None):\n        self.val = val\n        self.a = a\n        self.b = b\n\ndef mystery_layer_scan(top):\n    if top is None:\n        return []\n    res = []\n    q = deque([top])\n    while q:\n        row = []\n        for _ in range(len(q)):\n            cur = q.popleft()\n            row.append(cur.val)\n            if cur.a is not None:\n                q.append(cur.a)\n            if cur.b is not None:\n                q.append(cur.b)\n        res.append(row)\n    return res",
+          "named": "from collections import deque\n\nclass TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef level_order(root):\n    if root is None:\n        return []\n    result = []\n    queue = deque([root])\n    while queue:\n        level = []\n        for _ in range(len(queue)):\n            curr = queue.popleft()\n            level.append(curr.val)\n            if curr.left is not None:\n                queue.append(curr.left)\n            if curr.right is not None:\n                queue.append(curr.right)\n        result.append(level)\n    return result",
+          "skeleton": "from collections import deque\n\nclass TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef level_order(root):\n    if root is None:\n        return []\n    result = []\n    queue = {{b1}}\n    while queue:\n        level = []\n        for _ in {{b2}}:\n            curr = {{b3}}\n            level.append(curr.val)\n            if curr.left is not None:\n                {{b4}}\n            if curr.right is not None:\n                queue.append(curr.right)\n        result.append(level)\n    return result",
+          "stepLines": [[10, 13], [14, 16], [17, 18], [19, 22]],
+          "blanks": {
+            "b1": {
+              "canonical": ["deque([root])"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Kök düğümü içeren `deque([root])` kuyruğunu oluştur.",
+                "en": "Initialize `deque([root])`."
+              },
+              "tests": {
+                "positive": ["deque([root])"],
+                "negative": ["[root]"]
+              }
+            },
+            "b2": {
+              "canonical": ["range(len(queue))"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Sadece mevcut seviyedeki düğümler kadar dön: `range(len(queue))`.",
+                "en": "Loop over the snapshot length: `range(len(queue))`."
+              },
+              "tests": {
+                "positive": ["range(len(queue))"],
+                "negative": ["queue"]
+              }
+            },
+            "b3": {
+              "canonical": ["queue.popleft()"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "FIFO sırası için `queue.popleft()` çağır.",
+                "en": "Dequeue from the left: `queue.popleft()`."
+              },
+              "tests": {
+                "positive": ["queue.popleft()"],
+                "negative": ["queue.pop()"]
+              }
+            },
+            "b4": {
+              "canonical": ["queue.append(curr.left)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Sol çocuğu kuyruğa ekle: `queue.append(curr.left)`.",
+                "en": "Enqueue `curr.left`: `queue.append(curr.left)`."
+              },
+              "tests": {
+                "positive": ["queue.append(curr.left)"],
+                "negative": ["queue.append(curr.right)"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backtracking-subsets",
+      "complexity": {
+        "best": "O(n * 2^n)",
+        "average": "O(n * 2^n)",
+        "worst": "O(n * 2^n)",
+        "space": "O(n)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Geri İzleme ile Tüm Alt Kümeler (Backtracking Subsets)",
+          "category": "Ağaçlar, Geri İzleme ve Klasik Problemler",
+          "summary": "Seç → İlerle → Geri Al (choose / explore / unchoose) geri izleme şablonuyla bir kümenin `2^n` adet tüm alt kümesini (power set) üretir.",
+          "steps": [
+            "Her özyineleme çağrısının başında o anki `path` (mevcut alt küme) kopyasını sonuçlara ekle.",
+            "`i = start`'tan dizinin sonuna kadar olası bir sonraki elemanı seç.",
+            "Elemanı `path`'e ekle ve `i + 1` indeksinden özyinelemeli olarak derinleş.",
+            "Çağrı döndüğünde son eklenen elemanı `path`'ten çıkar (geri al / backtrack) ki bir sonraki dal temiz başlasın."
+          ],
+          "langNotes": {
+            "c": "C'de `path[path_len++] = nums[i]` yapıp çağrı dönüşünde `path_len--` ile geri almak yeni bellek ayırmadan O(n) yığın alanında çalışır.",
+            "java": "`result.add(new ArrayList<>(path))` ile MUTLAKA kopya alınmalıdır! Doğrudan `result.add(path)` yazılırsa tüm sonuçlar sonunda boş listeye dönüşür.",
+            "python": "`result.append(path[:])` (veya `path.copy()`) anlık kopya alır; `path.pop()` geri alma (unchoose) adımını O(1)'de tamamlar."
+          }
+        },
+        "en": {
+          "name": "Backtracking All Subsets (Power Set)",
+          "category": "Trees, Backtracking & Classics",
+          "summary": "Generates all `2^n` subsets of a collection using the classic choose → explore → unchoose backtracking recursion template.",
+          "steps": [
+            "At every recursion node, record a snapshot copy of the current `path` into `result`.",
+            "Iterate candidate index `i` from `start` through the end of `nums`.",
+            "Choose `nums[i]` onto `path` and recurse from `i + 1` (preventing duplicate combinations).",
+            "Unchoose (pop) the last element after recursion returns so sibling branches start cleanly."
+          ],
+          "langNotes": {
+            "c": "Passing `path_len + 1` or decrementing `path_len--` after recursion backtracks in O(1) without heap allocations.",
+            "java": "Always snapshot `new ArrayList<>(path)` when adding to `result` — adding `path` directly stores a live reference that gets emptied during backtracking!",
+            "python": "Always append `path[:]` (or `path.copy()`), not `path`, followed by `path.pop()` to undo the choice."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdio.h>\n\nvoid mystery_choice_tree(const int items[], int n, int idx, int buf[], int len, int *total) {\n    (*total)++;\n    for (int i = idx; i < n; i++) {\n        buf[len] = items[i];\n        mystery_choice_tree(items, n, i + 1, buf, len + 1, total);\n    }\n}",
+          "named": "#include <stdio.h>\n\nvoid generate_subsets(const int nums[], int n, int start, int path[], int path_len, int *count) {\n    (*count)++;\n    for (int i = start; i < n; i++) {\n        path[path_len] = nums[i];\n        generate_subsets(nums, n, i + 1, path, path_len + 1, count);\n    }\n}",
+          "skeleton": "#include <stdio.h>\n\nvoid generate_subsets(const int nums[], int n, int start, int path[], int path_len, int *count) {\n    {{b1}};\n    for (int i = {{b2}}; i < n; i++) {\n        path[path_len] = {{b3}};\n        generate_subsets(nums, n, {{b4}}, path, path_len + 1, count);\n    }\n}",
+          "stepLines": [[4, 4], [5, 5], [6, 7], [7, 7]],
+          "blanks": {
+            "b1": {
+              "canonical": ["(*count)++", "++(*count)", "*count += 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Her geçerli alt küme düğümünde sayacı artır: `(*count)++` (`*count++` işaretçiyi kaydırır, parantez şarttır!).",
+                "en": "Increment the pointed counter with parentheses: `(*count)++`."
+              },
+              "tests": {
+                "positive": ["(*count)++", "*count += 1"],
+                "negative": ["*count++", "count++"]
+              }
+            },
+            "b2": {
+              "canonical": ["start"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Aynı alt kümeyi farklı sıralarla tekrar üretmemek için `i = start` konumundan başla.",
+                "en": "Start at `start` to avoid duplicate permutations."
+              },
+              "tests": {
+                "positive": ["start"],
+                "negative": ["0"]
+              }
+            },
+            "b3": {
+              "canonical": ["nums[i]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Seçilen `nums[i]` elemanını `path[path_len]` konumuna yerleştir.",
+                "en": "Place `nums[i]` into `path[path_len]`."
+              },
+              "tests": {
+                "positive": ["nums[i]"],
+                "negative": ["nums[start]"]
+              }
+            },
+            "b4": {
+              "canonical": ["i + 1", "1 + i"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sonraki çağrı `i + 1` indeksinden devam etmelidir (`start + 1` değil!).",
+                "en": "Advance the next recursion start to `i + 1` (NOT `start + 1`)."
+              },
+              "tests": {
+                "positive": ["i + 1"],
+                "negative": ["start + 1", "i"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "import java.util.*;\n\npublic class MysteryChoiceTree {\n    public static List<List<Integer>> build(int[] items) {\n        List<List<Integer>> out = new ArrayList<>();\n        explore(items, 0, new ArrayList<>(), out);\n        return out;\n    }\n\n    private static void explore(int[] items, int idx, List<Integer> cur, List<List<Integer>> out) {\n        out.add(new ArrayList<>(cur));\n        for (int i = idx; i < items.length; i++) {\n            cur.add(items[i]);\n            explore(items, i + 1, cur, out);\n            cur.remove(cur.size() - 1);\n        }\n    }\n}",
+          "named": "import java.util.*;\n\npublic class BacktrackingSubsets {\n    public static List<List<Integer>> subsets(int[] nums) {\n        List<List<Integer>> result = new ArrayList<>();\n        backtrack(nums, 0, new ArrayList<>(), result);\n        return result;\n    }\n\n    private static void backtrack(int[] nums, int start, List<Integer> path, List<List<Integer>> result) {\n        result.add(new ArrayList<>(path));\n        for (int i = start; i < nums.length; i++) {\n            path.add(nums[i]);\n            backtrack(nums, i + 1, path, result);\n            path.remove(path.size() - 1);\n        }\n    }\n}",
+          "skeleton": "import java.util.*;\n\npublic class BacktrackingSubsets {\n    public static List<List<Integer>> subsets(int[] nums) {\n        List<List<Integer>> result = new ArrayList<>();\n        backtrack(nums, 0, new ArrayList<>(), result);\n        return result;\n    }\n\n    private static void backtrack(int[] nums, int start, List<Integer> path, List<List<Integer>> result) {\n        result.add({{b1}});\n        for (int i = {{b2}}; i < nums.length; i++) {\n            path.add(nums[i]);\n            backtrack(nums, {{b3}}, path, result);\n            {{b4}};\n        }\n    }\n}",
+          "stepLines": [[11, 11], [12, 12], [13, 14], [15, 15]],
+          "blanks": {
+            "b1": {
+              "canonical": ["new ArrayList<>(path)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`path` sonradan değişeceği için mutlaka kopyasını ekle: `new ArrayList<>(path)`.",
+                "en": "Snapshot a copy of `path`: `new ArrayList<>(path)`."
+              },
+              "tests": {
+                "positive": ["new ArrayList<>(path)"],
+                "negative": ["path"]
+              }
+            },
+            "b2": {
+              "canonical": ["start"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yalnızca `start` ve sonrasındaki elemanları değerlendir (`start`).",
+                "en": "Start the loop at `start`."
+              },
+              "tests": {
+                "positive": ["start"],
+                "negative": ["0"]
+              }
+            },
+            "b3": {
+              "canonical": ["i + 1", "1 + i"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Özyinelemeli çağrıda bir sonraki başlangıç indeksi `i + 1` olmalıdır.",
+                "en": "Recurse starting from `i + 1`."
+              },
+              "tests": {
+                "positive": ["i + 1"],
+                "negative": ["start + 1", "i"]
+              }
+            },
+            "b4": {
+              "canonical": ["path.remove(path.size() - 1)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Geri izleme (unchoose) adımı: son eklenen elemanı çıkar (`path.remove(path.size() - 1)`).",
+                "en": "Undo the choice by removing the last element: `path.remove(path.size() - 1)`."
+              },
+              "tests": {
+                "positive": ["path.remove(path.size() - 1)"],
+                "negative": ["path.clear()"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_choice_tree(items):\n    out = []\n    cur = []\n\n    def explore(idx):\n        out.append(cur[:])\n        for i in range(idx, len(items)):\n            cur.append(items[i])\n            explore(i + 1)\n            cur.pop()\n\n    explore(0)\n    return out",
+          "named": "def subsets(nums):\n    result = []\n    path = []\n\n    def backtrack(start):\n        result.append(path[:])\n        for i in range(start, len(nums)):\n            path.append(nums[i])\n            backtrack(i + 1)\n            path.pop()\n\n    backtrack(0)\n    return result",
+          "skeleton": "def subsets(nums):\n    result = []\n    path = []\n\n    def backtrack(start):\n        result.append({{b1}})\n        for i in range({{b2}}, len(nums)):\n            path.append(nums[i])\n            backtrack({{b3}})\n            {{b4}}\n\n    backtrack(0)\n    return result",
+          "stepLines": [[6, 6], [7, 7], [8, 9], [10, 10]],
+          "blanks": {
+            "b1": {
+              "canonical": ["path[:]", "path.copy()", "list(path)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`path` listesinin o anki kopyasını ekle: `path[:]` (veya `path.copy()`).",
+                "en": "Append a shallow copy: `path[:]` or `path.copy()`."
+              },
+              "tests": {
+                "positive": ["path[:]", "path.copy()"],
+                "negative": ["path"]
+              }
+            },
+            "b2": {
+              "canonical": ["start"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`range(start, len(nums))` ile ilerle.",
+                "en": "Begin at `start`."
+              },
+              "tests": {
+                "positive": ["start"],
+                "negative": ["0"]
+              }
+            },
+            "b3": {
+              "canonical": ["i + 1", "1 + i"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sonraki özyineleme `i + 1` indeksinden başlamalıdır.",
+                "en": "Pass `i + 1` into `backtrack`."
+              },
+              "tests": {
+                "positive": ["i + 1"],
+                "negative": ["start + 1"]
+              }
+            },
+            "b4": {
+              "canonical": ["path.pop()"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Geri alma (backtrack) için son elemanı listeden çıkar: `path.pop()`.",
+                "en": "Undo the choice with `path.pop()`."
+              },
+              "tests": {
+                "positive": ["path.pop()"],
+                "negative": ["path.clear()"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "sieve-of-eratosthenes",
+      "complexity": {
+        "best": "O(n log log n)",
+        "average": "O(n log log n)",
+        "worst": "O(n log log n)",
+        "space": "O(n)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Eratosthenes Kalburu (Sieve of Eratosthenes)",
+          "category": "Ağaçlar, Geri İzleme ve Klasik Problemler",
+          "summary": "`n`'e kadar olan tüm asal sayıları, her asal `p`'nin katlarını `p * p` değerinden başlayarak eleyerek neredeyse doğrusal `O(n log log n)` zamanda bulur.",
+          "steps": [
+            "`0` ve `1` hariç `2..n` arasındaki tüm sayıları başlangıçta asal (`true / 1`) işaretle.",
+            "`p = 2`'den `p * p <= n` olduğu sürece (karekök sınırına kadar) ilerle.",
+            "`is_prime[p]` hâlâ doğruysa `p`'nin tüm katlarını `m = p * p`'den başlayarak `p` adımlarla elenmiş (`false / 0`) işaretle.",
+            "Kalbur sonunda `is_prime[i]` doğru kalan tüm `i` indeksleri asal sayılardır."
+          ],
+          "langNotes": {
+            "c": "`p * p <= n` yerine `p <= n / p` yazmak çok büyük `n` değerlerinde 32-bit `int` taşmasını önler; `m` taramasının `p * p`'den başlaması daha küçük katların zaten elenmiş olmasından gelir.",
+            "java": "`Arrays.fill(isPrime, true)` sonrası `isPrime[0] = isPrime[1] = false` yapılır; `for (int m = p * p; m <= n; m += p)` iç döngüsü çok hızlı önbellek erişimi sağlar.",
+            "python": "Python'da dilim atamasıyla `is_prime[p * p : n + 1 : p] = [False] * ...` yazılabilir ancak açık `range(p * p, n + 1, p)` döngüsü çok okunaklıdır."
+          }
+        },
+        "en": {
+          "name": "Sieve of Eratosthenes (Prime Generator)",
+          "category": "Trees, Backtracking & Classics",
+          "summary": "Finds all prime numbers up to `n` in `O(n log log n)` time by marking multiples of each discovered prime `p` starting at `p * p`.",
+          "steps": [
+            "Initialize `isPrime[2..n]` to `true`, with `0` and `1` marked `false`.",
+            "Loop `p` from `2` while `p * p <= n`.",
+            "Whenever `isPrime[p]` is still true, mark every multiple `m = p * p, p * p + p, ... <= n` as composite (`false`).",
+            "Count or collect every index `i` where `isPrime[i]` remains true."
+          ],
+          "langNotes": {
+            "c": "Starting multiples at `p * p` skips redundant work because any smaller multiple `k * p` (`k < p`) was already crossed out by prime factors of `k`.",
+            "java": "Marking `boolean[] isPrime` with `p * p <= n` runs in just a few milliseconds for `n = 1_000_000`.",
+            "python": "`range(p * p, n + 1, p)` steps cleanly through multiples of `p`."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdio.h>\n\nint mystery_filter(int limit) {\n    if (limit < 2) return 0;\n    char flag[limit + 1];\n    for (int i = 0; i <= limit; i++) flag[i] = 1;\n    flag[0] = flag[1] = 0;\n    for (int p = 2; p * p <= limit; p++) {\n        if (flag[p]) {\n            for (int m = p * p; m <= limit; m += p) flag[m] = 0;\n        }\n    }\n    int total = 0;\n    for (int i = 2; i <= limit; i++) total += flag[i];\n    return total;\n}",
+          "named": "#include <stdio.h>\n\nint count_primes_sieve(int n) {\n    if (n < 2) return 0;\n    char is_prime[n + 1];\n    for (int i = 0; i <= n; i++) is_prime[i] = 1;\n    is_prime[0] = is_prime[1] = 0;\n    for (int p = 2; p * p <= n; p++) {\n        if (is_prime[p]) {\n            for (int m = p * p; m <= n; m += p) is_prime[m] = 0;\n        }\n    }\n    int count = 0;\n    for (int i = 2; i <= n; i++) count += is_prime[i];\n    return count;\n}",
+          "skeleton": "#include <stdio.h>\n\nint count_primes_sieve(int n) {\n    if (n < 2) return 0;\n    char is_prime[n + 1];\n    for (int i = 0; i <= n; i++) is_prime[i] = 1;\n    is_prime[0] = is_prime[1] = 0;\n    for (int p = 2; {{b1}}; p++) {\n        if ({{b2}}) {\n            for (int m = {{b3}}; m <= n; {{b4}}) is_prime[m] = 0;\n        }\n    }\n    int count = 0;\n    for (int i = 2; i <= n; i++) count += is_prime[i];\n    return count;\n}",
+          "stepLines": [[5, 7], [8, 8], [9, 11], [13, 15]],
+          "blanks": {
+            "b1": {
+              "canonical": ["p * p <= n", "p <= n / p"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`n`'in kareköküne kadar (`p * p <= n`) taramak yeterlidir.",
+                "en": "Iterate only up to `sqrt(n)`: `p * p <= n`."
+              },
+              "tests": {
+                "positive": ["p * p <= n", "p <= n / p"],
+                "negative": ["p * p < n", "p <= n"]
+              }
+            },
+            "b2": {
+              "canonical": ["is_prime[p]", "is_prime[p] == 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yalnızca henüz elenmemiş (`is_prime[p]`) asal sayıların katlarını ele.",
+                "en": "Only cross out multiples when `is_prime[p]` is still true."
+              },
+              "tests": {
+                "positive": ["is_prime[p]", "is_prime[p] == 1"],
+                "negative": ["!is_prime[p]"]
+              }
+            },
+            "b3": {
+              "canonical": ["p * p"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`p`'den küçük katlar zaten daha küçük asallarca elendi; `p * p`'den başla.",
+                "en": "Start marking multiples at `p * p`."
+              },
+              "tests": {
+                "positive": ["p * p"],
+                "negative": ["p", "2"]
+              }
+            },
+            "b4": {
+              "canonical": ["m += p", "m = m + p"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`p`'nin tüm katlarını gezmek için `m += p` adımıyla ilerle.",
+                "en": "Step by `p`: `m += p`."
+              },
+              "tests": {
+                "positive": ["m += p", "m = m + p"],
+                "negative": ["m++", "m *= p"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "import java.util.*;\n\npublic class MysteryPrimeFilter {\n    public static int countValid(int limit) {\n        if (limit < 2) return 0;\n        boolean[] flag = new boolean[limit + 1];\n        Arrays.fill(flag, true);\n        flag[0] = false;\n        flag[1] = false;\n        for (int p = 2; p * p <= limit; p++) {\n            if (flag[p]) {\n                for (int m = p * p; m <= limit; m += p) flag[m] = false;\n            }\n        }\n        int total = 0;\n        for (int i = 2; i <= limit; i++) if (flag[i]) total++;\n        return total;\n    }\n}",
+          "named": "import java.util.*;\n\npublic class SieveOfEratosthenes {\n    public static int countPrimes(int n) {\n        if (n < 2) return 0;\n        boolean[] isPrime = new boolean[n + 1];\n        Arrays.fill(isPrime, true);\n        isPrime[0] = false;\n        isPrime[1] = false;\n        for (int p = 2; p * p <= n; p++) {\n            if (isPrime[p]) {\n                for (int m = p * p; m <= n; m += p) isPrime[m] = false;\n            }\n        }\n        int count = 0;\n        for (int i = 2; i <= n; i++) if (isPrime[i]) count++;\n        return count;\n    }\n}",
+          "skeleton": "import java.util.*;\n\npublic class SieveOfEratosthenes {\n    public static int countPrimes(int n) {\n        if (n < 2) return 0;\n        boolean[] isPrime = new boolean[n + 1];\n        Arrays.fill(isPrime, true);\n        isPrime[0] = false;\n        isPrime[1] = false;\n        for (int p = 2; {{b1}}; p++) {\n            if ({{b2}}) {\n                for (int m = {{b3}}; m <= n; {{b4}}) isPrime[m] = false;\n            }\n        }\n        int count = 0;\n        for (int i = 2; i <= n; i++) if (isPrime[i]) count++;\n        return count;\n    }\n}",
+          "stepLines": [[6, 9], [10, 10], [11, 13], [15, 17]],
+          "blanks": {
+            "b1": {
+              "canonical": ["p * p <= n", "p <= n / p"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`p * p <= n` sınırına kadar ilerle.",
+                "en": "Loop while `p * p <= n`."
+              },
+              "tests": {
+                "positive": ["p * p <= n"],
+                "negative": ["p < n"]
+              }
+            },
+            "b2": {
+              "canonical": ["isPrime[p]", "isPrime[p] == true"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`isPrime[p]` doğruysa katlarını ele.",
+                "en": "Check `isPrime[p]`."
+              },
+              "tests": {
+                "positive": ["isPrime[p]"],
+                "negative": ["!isPrime[p]"]
+              }
+            },
+            "b3": {
+              "canonical": ["p * p"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Elemeye `p * p` katından başla.",
+                "en": "Start at `p * p`."
+              },
+              "tests": {
+                "positive": ["p * p"],
+                "negative": ["p"]
+              }
+            },
+            "b4": {
+              "canonical": ["m += p", "m = m + p"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`m += p` adımıyla tüm katları işaretle.",
+                "en": "Step by `m += p`."
+              },
+              "tests": {
+                "positive": ["m += p"],
+                "negative": ["m++"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_filter(limit):\n    if limit < 2:\n        return 0\n    flag = [True] * (limit + 1)\n    flag[0] = flag[1] = False\n    p = 2\n    while p * p <= limit:\n        if flag[p]:\n            for m in range(p * p, limit + 1, p):\n                flag[m] = False\n        p += 1\n    return sum(flag)",
+          "named": "def count_primes(n):\n    if n < 2:\n        return 0\n    is_prime = [True] * (n + 1)\n    is_prime[0] = is_prime[1] = False\n    p = 2\n    while p * p <= n:\n        if is_prime[p]:\n            for m in range(p * p, n + 1, p):\n                is_prime[m] = False\n        p += 1\n    return sum(is_prime)",
+          "skeleton": "def count_primes(n):\n    if n < 2:\n        return 0\n    is_prime = [True] * (n + 1)\n    is_prime[0] = is_prime[1] = False\n    p = 2\n    while {{b1}}:\n        if {{b2}}:\n            for m in {{b3}}:\n                is_prime[m] = False\n        p += 1\n    return {{b4}}",
+          "stepLines": [[4, 5], [6, 7], [8, 10], [12, 12]],
+          "blanks": {
+            "b1": {
+              "canonical": ["p * p <= n", "p ** 2 <= n"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`p * p <= n` olduğu sürece devam et.",
+                "en": "Continue while `p * p <= n`."
+              },
+              "tests": {
+                "positive": ["p * p <= n", "p ** 2 <= n"],
+                "negative": ["p <= n"]
+              }
+            },
+            "b2": {
+              "canonical": ["is_prime[p]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`is_prime[p]` hâlâ `True` ise katlarını işaretle.",
+                "en": "Check `is_prime[p]`."
+              },
+              "tests": {
+                "positive": ["is_prime[p]"],
+                "negative": ["not is_prime[p]"]
+              }
+            },
+            "b3": {
+              "canonical": ["range(p * p, n + 1, p)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`p * p`'den `n` dahil `p` adımlarla dön: `range(p * p, n + 1, p)`.",
+                "en": "Iterate multiples with `range(p * p, n + 1, p)`."
+              },
+              "tests": {
+                "positive": ["range(p * p, n + 1, p)"],
+                "negative": ["range(p, n + 1, p)"]
+              }
+            },
+            "b4": {
+              "canonical": ["sum(is_prime)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Python'da `True == 1` olduğu için toplam asal sayısını `sum(is_prime)` verir.",
+                "en": "Since `True == 1` in Python, `sum(is_prime)` counts all primes."
+              },
+              "tests": {
+                "positive": ["sum(is_prime)"],
+                "negative": ["len(is_prime)"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "two-sum-hashmap",
+      "complexity": {
+        "best": "O(1)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(n)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Hash Tablosu ile Hedef Toplam (Two Sum — O(n) Tek Geçiş)",
+          "category": "Ağaçlar, Geri İzleme ve Klasik Problemler",
+          "summary": "Sırasız bir dizide toplamı `target` olan iki elemanın indekslerini, her adımda tamamlayıcı değeri (`target - nums[i]`) hash tablosunda O(1) ortalama sürede arayarak tek geçişte bulur.",
+          "steps": [
+            "Görülen değer → indeks eşleşmelerini tutan bir hash tablosu (`seen`) oluştur.",
+            "Diziyi soldan sağa tararken mevcut eleman için gereken tamamlayıcıyı (`need = target - nums[i]`) hesapla.",
+            "`need` daha önce tabloya eklenmişse eşleşen indeks çiftini (`[seen[need], i]`) hemen döndür.",
+            "Eşleşme yoksa mevcut elemanı (`nums[i] -> i`) tabloya kaydet (aynı elemanın kendisiyle eşleşmemesi için aramadan SONRA ekle!)."
+          ],
+          "langNotes": {
+            "c": "C'de standart `HashMap` olmadığı için basit açık adreslemeli (linear probing) sabit boyutlu bir hash tablosu `used[]`, `keys[]`, `vals[]` dizileriyle kurulabilir.",
+            "java": "`Map<Integer, Integer> seen = new HashMap<>()` ile `seen.containsKey(need)` ortalama O(1)'de çalışır; `put` mutlaka `containsKey` kontrolünden SONRA yapılmalıdır.",
+            "python": "`enumerate(nums)` ile hem indeks hem değer alınır; `if need in seen:` sözlük araması C seviyesinde O(1) ortalama zamanlıdır."
+          }
+        },
+        "en": {
+          "name": "One-Pass HashMap Two Sum (O(n))",
+          "category": "Trees, Backtracking & Classics",
+          "summary": "Finds two indices in an unsorted array whose values sum to `target` in a single O(n) pass by looking up `target - nums[i]` in a hash table.",
+          "steps": [
+            "Initialize an empty hash table mapping previously seen values to their indices.",
+            "For each element `nums[i]`, compute its required complement `need = target - nums[i]`.",
+            "If `need` is already in the table, return the pair of indices immediately.",
+            "Otherwise store `nums[i] -> i` AFTER the lookup so an element never pairs with itself."
+          ],
+          "langNotes": {
+            "c": "Without a standard hash map, a lightweight open-addressing table (`used[]`, `keys[]`, `vals[]`) with linear probing achieves O(1) average lookup.",
+            "java": "`HashMap<Integer, Integer>` with `containsKey(need)` before `put(nums[i], i)` handles duplicate values like `[3, 3], target=6` accurately.",
+            "python": "`for i, x in enumerate(nums):` paired with `if need in seen:` is the canonical O(n) Python pattern."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdio.h>\n\nint mystery_complement(const int seq[], int n, int goal, int *out1, int *out2) {\n    int cap = n * 2 + 1;\n    int keys[cap], vals[cap], used[cap];\n    for (int i = 0; i < cap; i++) used[i] = 0;\n    for (int i = 0; i < n; i++) {\n        int need = goal - seq[i];\n        int h = ((need % cap) + cap) % cap;\n        while (used[h]) {\n            if (keys[h] == need) { *out1 = vals[h]; *out2 = i; return 1; }\n            h = (h + 1) % cap;\n        }\n        int ins = ((seq[i] % cap) + cap) % cap;\n        while (used[ins] && keys[ins] != seq[i]) ins = (ins + 1) % cap;\n        used[ins] = 1; keys[ins] = seq[i]; vals[ins] = i;\n    }\n    return 0;\n}",
+          "named": "#include <stdio.h>\n\nint two_sum_hash(const int nums[], int n, int target, int *out_a, int *out_b) {\n    int cap = n * 2 + 1;\n    int keys[cap], vals[cap], used[cap];\n    for (int i = 0; i < cap; i++) used[i] = 0;\n    for (int i = 0; i < n; i++) {\n        int need = target - nums[i];\n        int h = ((need % cap) + cap) % cap;\n        while (used[h]) {\n            if (keys[h] == need) { *out_a = vals[h]; *out_b = i; return 1; }\n            h = (h + 1) % cap;\n        }\n        int ins = ((nums[i] % cap) + cap) % cap;\n        while (used[ins] && keys[ins] != nums[i]) ins = (ins + 1) % cap;\n        used[ins] = 1; keys[ins] = nums[i]; vals[ins] = i;\n    }\n    return 0;\n}",
+          "skeleton": "#include <stdio.h>\n\nint two_sum_hash(const int nums[], int n, int target, int *out_a, int *out_b) {\n    int cap = n * 2 + 1;\n    int keys[cap], vals[cap], used[cap];\n    for (int i = 0; i < cap; i++) used[i] = 0;\n    for (int i = 0; i < n; i++) {\n        int need = {{b1}};\n        int h = ((need % cap) + cap) % cap;\n        while (used[h]) {\n            if ({{b2}}) { *out_a = vals[h]; *out_b = i; return 1; }\n            h = {{b3}};\n        }\n        int ins = ((nums[i] % cap) + cap) % cap;\n        while (used[ins] && keys[ins] != nums[i]) ins = (ins + 1) % cap;\n        used[ins] = 1; keys[ins] = nums[i]; {{b4}};\n    }\n    return 0;\n}",
+          "stepLines": [[4, 6], [7, 9], [10, 13], [14, 16]],
+          "blanks": {
+            "b1": {
+              "canonical": ["target - nums[i]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`nums[i]` ile toplandığında `target` edecek tamamlayıcı değer `target - nums[i]`'dir.",
+                "en": "Required complement is `target - nums[i]`."
+              },
+              "tests": {
+                "positive": ["target - nums[i]"],
+                "negative": ["nums[i] - target", "target + nums[i]"]
+              }
+            },
+            "b2": {
+              "canonical": ["keys[h] == need", "need == keys[h]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hash yuvasındaki anahtar aranan tamamlayıcıya (`keys[h] == need`) eşit mi kontrol et.",
+                "en": "Check if slot key matches: `keys[h] == need`."
+              },
+              "tests": {
+                "positive": ["keys[h] == need"],
+                "negative": ["vals[h] == need"]
+              }
+            },
+            "b3": {
+              "canonical": ["(h + 1) % cap"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Doğrusal sondalama (linear probing) ile çakışmada sonraki yuvaya sar: `(h + 1) % cap`.",
+                "en": "Advance via linear probing: `(h + 1) % cap`."
+              },
+              "tests": {
+                "positive": ["(h + 1) % cap"],
+                "negative": ["h + 1"]
+              }
+            },
+            "b4": {
+              "canonical": ["vals[ins] = i"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Anahtara karşılık gelen dizi indeksini kaydet: `vals[ins] = i`.",
+                "en": "Store the index for this key: `vals[ins] = i`."
+              },
+              "tests": {
+                "positive": ["vals[ins] = i"],
+                "negative": ["vals[ins] = nums[i]"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "import java.util.*;\n\npublic class MysteryComplementMap {\n    public static int[] solve(int[] seq, int goal) {\n        Map<Integer, Integer> table = new HashMap<>();\n        for (int i = 0; i < seq.length; i++) {\n            int need = goal - seq[i];\n            if (table.containsKey(need)) {\n                return new int[]{table.get(need), i};\n            }\n            table.put(seq[i], i);\n        }\n        return new int[]{-1, -1};\n    }\n}",
+          "named": "import java.util.*;\n\npublic class TwoSumHashMap {\n    public static int[] twoSum(int[] nums, int target) {\n        Map<Integer, Integer> seen = new HashMap<>();\n        for (int i = 0; i < nums.length; i++) {\n            int need = target - nums[i];\n            if (seen.containsKey(need)) {\n                return new int[]{seen.get(need), i};\n            }\n            seen.put(nums[i], i);\n        }\n        return new int[]{-1, -1};\n    }\n}",
+          "skeleton": "import java.util.*;\n\npublic class TwoSumHashMap {\n    public static int[] twoSum(int[] nums, int target) {\n        Map<Integer, Integer> seen = new HashMap<>();\n        for (int i = 0; i < nums.length; i++) {\n            int need = {{b1}};\n            if ({{b2}}) {\n                return new int[]{ {{b3}}, i };\n            }\n            {{b4}};\n        }\n        return new int[]{-1, -1};\n    }\n}",
+          "stepLines": [[5, 5], [6, 7], [8, 10], [11, 11]],
+          "blanks": {
+            "b1": {
+              "canonical": ["target - nums[i]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Tamamlayıcı değer: `target - nums[i]`.",
+                "en": "Compute complement: `target - nums[i]`."
+              },
+              "tests": {
+                "positive": ["target - nums[i]"],
+                "negative": ["nums[i] - target"]
+              }
+            },
+            "b2": {
+              "canonical": ["seen.containsKey(need)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`need` değerinin daha önce görülüp görülmediğini `seen.containsKey(need)` ile kontrol et.",
+                "en": "Check lookup with `seen.containsKey(need)`."
+              },
+              "tests": {
+                "positive": ["seen.containsKey(need)"],
+                "negative": ["seen.containsValue(need)"]
+              }
+            },
+            "b3": {
+              "canonical": ["seen.get(need)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Eşleşen elemanın indeksini `seen.get(need)` ile al.",
+                "en": "Retrieve the saved index with `seen.get(need)`."
+              },
+              "tests": {
+                "positive": ["seen.get(need)"],
+                "negative": ["need"]
+              }
+            },
+            "b4": {
+              "canonical": ["seen.put(nums[i], i)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Mevcut eleman ve indeksini haritaya kaydet: `seen.put(nums[i], i)`.",
+                "en": "Store value-to-index entry: `seen.put(nums[i], i)`."
+              },
+              "tests": {
+                "positive": ["seen.put(nums[i], i)"],
+                "negative": ["seen.put(i, nums[i])"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_complement(seq, goal):\n    table = {}\n    for i, x in enumerate(seq):\n        need = goal - x\n        if need in table:\n            return (table[need], i)\n        table[x] = i\n    return None",
+          "named": "def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        need = target - x\n        if need in seen:\n            return (seen[need], i)\n        seen[x] = i\n    return None",
+          "skeleton": "def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        need = {{b1}}\n        if {{b2}}:\n            return ({{b3}}, i)\n        {{b4}}\n    return None",
+          "stepLines": [[2, 2], [3, 4], [5, 6], [7, 7]],
+          "blanks": {
+            "b1": {
+              "canonical": ["target - x"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Tamamlayıcı değer: `target - x`.",
+                "en": "Complement is `target - x`."
+              },
+              "tests": {
+                "positive": ["target - x"],
+                "negative": ["x - target"]
+              }
+            },
+            "b2": {
+              "canonical": ["need in seen"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`need` sözlükte var mı kontrol et: `need in seen`.",
+                "en": "Check dictionary membership: `need in seen`."
+              },
+              "tests": {
+                "positive": ["need in seen"],
+                "negative": ["x in seen"]
+              }
+            },
+            "b3": {
+              "canonical": ["seen[need]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Daha önce kaydedilen indeksi `seen[need]` ile al.",
+                "en": "Fetch the earlier index via `seen[need]`."
+              },
+              "tests": {
+                "positive": ["seen[need]"],
+                "negative": ["need"]
+              }
+            },
+            "b4": {
+              "canonical": ["seen[x] = i"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Değer → indeks kaydını `seen[x] = i` olarak ekle.",
+                "en": "Record `seen[x] = i`."
+              },
+              "tests": {
+                "positive": ["seen[x] = i"],
+                "negative": ["seen[i] = x"]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
