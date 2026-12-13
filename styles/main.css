@@ -63,6 +63,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 button,
 input,
 select {
@@ -263,10 +267,21 @@ select {
   margin: 0 0 0.75rem;
 }
 
-/* Progressive Expanding Square -> Rectangle Tiles */
+/* Progressive Expanding Square -> Rectangle Tiles (Zero Vertical Jitter) */
+@keyframes tileFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .expand-tile-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: stretch;
   gap: 0.75rem;
 }
@@ -285,12 +300,11 @@ select {
   box-shadow: var(--shadow-xs);
   overflow: hidden;
   transition:
-    flex 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-    padding 0.22s ease,
-    border-color 0.16s ease,
-    box-shadow 0.16s ease,
-    background 0.16s ease;
+    flex-grow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    flex-basis 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
 }
 
 .choice-tile:hover {
@@ -303,53 +317,52 @@ select {
   box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
 }
 
-/* Language buttons: compact square by default */
+/* Language buttons: locked 92px height prevents any vertical jump on switch */
 .tile-square {
-  flex: 0 0 88px;
-  min-height: 88px;
+  flex: 0 0 92px;
+  height: 92px;
   padding: 0.65rem;
 }
 
 .tile-square.is-expanded {
-  flex: 1 1 280px;
-  min-height: 88px;
+  flex: 1 1 260px;
+  height: 92px;
   align-items: flex-start;
   text-align: left;
-  padding: 0.9rem 1.2rem;
+  padding: 0.75rem 1.15rem;
 }
 
-/* Mode buttons: compact tile by default */
+/* Mode buttons: locked height prevents vertical jump */
 .tile-mode-compact {
-  flex: 0 1 auto;
-  min-height: 62px;
-  padding: 0.7rem 1.15rem;
+  flex: 0 0 auto;
+  min-width: 210px;
+  height: 78px;
+  padding: 0.65rem 1.15rem;
 }
 
 .tile-mode-compact.is-expanded {
   flex: 1 1 320px;
+  height: 78px;
   align-items: flex-start;
   text-align: left;
-  padding: 0.95rem 1.25rem;
+  padding: 0.75rem 1.2rem;
 }
 
 .tile-details {
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  margin-top: 0;
-  transition: max-height 0.24s ease, opacity 0.2s ease, margin-top 0.2s ease;
+  display: none;
+  margin-top: 0.24rem;
 }
 
 .choice-tile.is-expanded .tile-details {
-  max-height: 90px;
-  opacity: 1;
-  margin-top: 0.32rem;
+  display: block;
+  animation: tileFadeIn 0.18s ease forwards;
 }
 
 .choice-tag {
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
+  line-height: 1.2;
   color: var(--text-primary);
 }
 
@@ -358,15 +371,19 @@ select {
 }
 
 .choice-desc {
-  display: block;
-  font-size: 0.82rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.8rem;
   color: var(--text-secondary);
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 .mode-title {
   font-weight: 600;
   font-size: 0.94rem;
+  line-height: 1.25;
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
@@ -378,12 +395,13 @@ select {
   color: var(--accent);
 }
 
-/* Minimalist Concept Cards (Compact -> Expand on Click) */
+/* Minimalist Concept Cards (Compact Grid -> Full-Row Expanded Card with Zero Column Void) */
 .concepts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-auto-flow: dense;
   gap: 0.85rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 .concept-card {
@@ -391,8 +409,10 @@ select {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 1.05rem 1.15rem;
+  min-height: 112px;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   cursor: pointer;
   box-shadow: var(--shadow-xs);
   transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
@@ -404,6 +424,8 @@ select {
 }
 
 .concept-card.is-expanded {
+  grid-column: 1 / -1;
+  min-height: auto;
   border-color: var(--accent);
   box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12), var(--shadow-md);
 }
@@ -417,10 +439,11 @@ select {
 .concept-details {
   display: none;
   flex-direction: column;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
   border-top: 1px solid var(--border-subtle);
+  animation: tileFadeIn 0.16s ease forwards;
 }
 
 .concept-card.is-expanded .concept-details {
@@ -428,7 +451,7 @@ select {
 }
 
 .concept-start-btn {
-  margin-top: 0.25rem;
+  margin-top: 0.35rem;
   align-self: flex-start;
 }
 
@@ -1268,8 +1291,17 @@ select {
 }
 
 @media (max-width: 860px) {
-  .prog-lang-grid,
-  .mode-grid,
+  .expand-tile-row {
+    flex-wrap: wrap;
+  }
+
+  .tile-mode-compact,
+  .tile-mode-compact.is-expanded {
+    height: auto;
+    min-height: 60px;
+    flex: 1 1 100%;
+  }
+
   .info-grid {
     grid-template-columns: 1fr;
   }
