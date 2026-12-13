@@ -436,7 +436,7 @@ select {
 
 /* Language buttons: locked 92px height prevents any vertical jump on switch */
 .tile-square {
-  flex: 0 0 92px;
+  flex: 0 0 110px;
   height: 92px;
   padding: 0.65rem;
 }
@@ -478,7 +478,7 @@ select {
 .choice-tag {
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 1.02rem;
+  font-size: 0.94rem;
   line-height: 1.2;
   color: var(--text-primary);
 }
