@@ -9,6 +9,9 @@ export const UI_STRINGS = {
     appSubtitle: 'Algoritma Okuma Kartları ve Yardımlı Kod Yazma Atölyesi',
     navMainMenu: 'Ana Menü',
     langSwitchAria: 'Arayüz dilini değiştir (TR / EN)',
+    themeSwitchAria: 'Tema seçimi (Açık / Koyu)',
+    themeLightTitle: 'Açık Tema',
+    themeDarkTitle: 'Koyu Tema',
     menuHeroBadge: 'Statik • Sıfır Backend • C / Java / Python',
     menuHeroTitle: 'Kodu İsminden Değil, Mantığından Tanı ve Tamamla',
     menuHeroDesc:
@@ -86,6 +89,9 @@ export const UI_STRINGS = {
     appSubtitle: 'Algorithm Reading Flashcards & Assisted Coding Workbench',
     navMainMenu: 'Main Menu',
     langSwitchAria: 'Switch interface language (TR / EN)',
+    themeSwitchAria: 'Theme selector (Light / Dark)',
+    themeLightTitle: 'Light Theme',
+    themeDarkTitle: 'Dark Theme',
     menuHeroBadge: 'Static • Zero Backend • C / Java / Python',
     menuHeroTitle: 'Recognize Code by Its Logic, Master It Line by Line',
     menuHeroDesc:

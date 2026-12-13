@@ -164,9 +164,10 @@ function buildStepGlassCodeBox(rawLines, range, progLang) {
  */
 function syncTopbar() {
   const state = store.getState();
-  const { uiLang, view } = state;
+  const { uiLang, view, theme } = state;
 
   document.documentElement.lang = uiLang;
+  document.documentElement.setAttribute('data-theme', theme || 'light');
   document.getElementById('brand-title').textContent = t(uiLang, 'appTitle');
   document.getElementById('brand-subtitle').textContent = t(uiLang, 'appSubtitle');
 
@@ -179,6 +180,22 @@ function syncTopbar() {
   btnTr.classList.toggle('active', uiLang === 'tr');
   btnEn.classList.toggle('active', uiLang === 'en');
   document.getElementById('ui-lang-group').setAttribute('aria-label', t(uiLang, 'langSwitchAria'));
+
+  const btnLight = document.getElementById('btn-theme-light');
+  const btnDark = document.getElementById('btn-theme-dark');
+  const themeGroup = document.getElementById('theme-toggle-group');
+  if (btnLight && btnDark && themeGroup) {
+    const activeTheme = theme || 'light';
+    btnLight.classList.toggle('active', activeTheme === 'light');
+    btnDark.classList.toggle('active', activeTheme === 'dark');
+    btnLight.setAttribute('aria-pressed', String(activeTheme === 'light'));
+    btnDark.setAttribute('aria-pressed', String(activeTheme === 'dark'));
+    btnLight.title = t(uiLang, 'themeLightTitle');
+    btnLight.setAttribute('aria-label', t(uiLang, 'themeLightTitle'));
+    btnDark.title = t(uiLang, 'themeDarkTitle');
+    btnDark.setAttribute('aria-label', t(uiLang, 'themeDarkTitle'));
+    themeGroup.setAttribute('aria-label', t(uiLang, 'themeSwitchAria'));
+  }
 }
 
 /**
@@ -1177,9 +1194,19 @@ function bootstrap() {
   document.getElementById('btn-lang-en').addEventListener('click', () => {
     store.setUiLang('en');
   });
+  document.getElementById('btn-theme-light')?.addEventListener('click', () => {
+    store.setTheme('light');
+  });
+  document.getElementById('btn-theme-dark')?.addEventListener('click', () => {
+    store.setTheme('dark');
+  });
 
   store.subscribe((state, reason) => {
     syncTopbar();
+
+    if (reason === 'theme') {
+      return;
+    }
 
     if (state.view === 'menu') {
       if (liveMenuRefs) {

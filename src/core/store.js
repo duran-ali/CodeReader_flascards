@@ -11,8 +11,10 @@
  */
 
 const STORAGE_KEY = 'codereader_flashcards_state_v1';
+const THEME_STORAGE_KEY = 'codereader_theme_v1';
 
 export const SUPPORTED_UI_LANGS = ['tr', 'en'];
+export const SUPPORTED_THEMES = ['light', 'dark'];
 export const SUPPORTED_PROG_LANGS = ['c', 'java', 'python'];
 export const SUPPORTED_MODES = ['flashcard', 'coding'];
 
@@ -34,8 +36,19 @@ export function makeBlankKey(algoId, progLang, blankId) {
  * @param {Storage | null} [storage]
  */
 export function createStore(storage = typeof sessionStorage !== 'undefined' ? sessionStorage : null) {
+  let initialTheme = 'light';
+  if (typeof localStorage !== 'undefined') {
+    try {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (SUPPORTED_THEMES.includes(savedTheme)) initialTheme = savedTheme;
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   const defaultState = {
     uiLang: 'tr',
+    theme: initialTheme, // 'light' | 'dark'
     view: 'menu', // 'menu' | 'study'
     mode: 'flashcard', // 'flashcard' | 'coding'
     primaryProgLang: 'c', // 'c' | 'java' | 'python'
@@ -111,6 +124,23 @@ export function createStore(storage = typeof sessionStorage !== 'undefined' ? se
     toggleUiLang() {
       const next = state.uiLang === 'tr' ? 'en' : 'tr';
       this.setUiLang(next);
+    },
+
+    /**
+     * Switches visual theme ('light' | 'dark') without resetting any user inputs or view state.
+     * @param {'light'|'dark'} theme
+     */
+    setTheme(theme) {
+      if (!SUPPORTED_THEMES.includes(theme) || state.theme === theme) return;
+      state = { ...state, theme };
+      if (typeof localStorage !== 'undefined') {
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, theme);
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      emit('theme');
     },
 
     /**
