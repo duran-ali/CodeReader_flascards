@@ -3,6 +3,7 @@
   --bg-base: #f8fafc;
   --bg-surface: #ffffff;
   --bg-surface-active: #ffffff;
+  --bg-pill-active: #ffffff;
   --bg-surface-muted: #f1f5f9;
   --bg-surface-hover: #f8fafc;
   --bg-topbar: rgba(255, 255, 255, 0.94);
@@ -79,6 +80,7 @@ html[data-theme='dark'] {
   --bg-base: #0b1120;
   --bg-surface: #111827;
   --bg-surface-active: #162033;
+  --bg-pill-active: #283548;
   --bg-surface-muted: #1e293b;
   --bg-surface-hover: #172133;
   --bg-topbar: rgba(11, 17, 32, 0.92);
@@ -275,7 +277,7 @@ select {
 
 .lang-pill.active,
 .theme-pill.active {
-  background: var(--bg-surface);
+  background: var(--bg-pill-active);
   color: var(--text-primary);
   box-shadow: var(--shadow-xs);
 }
