@@ -13,7 +13,7 @@
 
 import { createStore, SUPPORTED_PROG_LANGS } from './core/store.js';
 import { UI_STRINGS, t } from './core/i18n.js';
-import { CONCEPTS_CATALOG, loadConceptData } from './core/loader.js';
+import { CONCEPTS_CATALOG, loadConceptData, loadInterviewPrepData } from './core/loader.js';
 import { appendHighlightedNodes, parseSkeletonLines } from './core/highlighter.js';
 import { validateBlankAnswer } from './core/normalizer.js';
 
@@ -22,6 +22,12 @@ const store = createStore();
 /** Currently loaded concept dataset `{ conceptId, algorithms: [...] }` */
 let activeDataset = null;
 let loadingToken = 0;
+
+/** Lazy-loaded Interview Prep dataset `{ topics, guide, questions }` */
+let interviewDataset = null;
+let interviewLoadToken = 0;
+
+const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
 /**
  * Active DOM registry for live surgical updates during `uiLang`, `blankInput`, or `blankHint`
@@ -186,6 +192,12 @@ function syncTopbar() {
   const topMenuBtn = document.getElementById('top-menu-btn');
   topMenuBtn.textContent = t(uiLang, 'backToMenu');
   topMenuBtn.classList.toggle('hidden', view === 'menu');
+
+  const topInterviewBtn = document.getElementById('top-interview-btn');
+  if (topInterviewBtn) {
+    topInterviewBtn.textContent = t(uiLang, 'navInterviewPrep');
+    topInterviewBtn.classList.toggle('active-nav-btn', view === 'interview');
+  }
 
   const btnTr = document.getElementById('btn-lang-tr');
   const btnEn = document.getElementById('btn-lang-en');
@@ -356,6 +368,27 @@ function renderMenuView(container) {
   secConcepts.append(conceptsHeading, conceptsGrid);
   container.appendChild(secConcepts);
 
+  // Interview Prep Entry Banner
+  const secInterview = el('section', { className: 'menu-section' });
+  const interviewBanner = el('div', { className: 'menu-interview-card' });
+  const interviewMeta = el('div', { className: 'menu-interview-copy' });
+  const interviewBadge = el('span', { className: 'hero-badge' });
+  const interviewTitle = el('h2', { className: 'menu-interview-title' });
+  const interviewDesc = el('p', { className: 'menu-interview-desc' });
+  interviewMeta.append(interviewBadge, interviewTitle, interviewDesc);
+
+  const interviewCta = el('button', {
+    className: 'primary-btn menu-interview-cta',
+    attrs: { type: 'button', id: 'menu-interview-cta-btn' }
+  });
+  interviewCta.addEventListener('click', () => {
+    store.openInterview('quiz');
+  });
+
+  interviewBanner.append(interviewMeta, interviewCta);
+  secInterview.appendChild(interviewBanner);
+  container.appendChild(secInterview);
+
   liveMenuRefs = {
     heroBadge,
     heroTitle,
@@ -364,7 +397,11 @@ function renderMenuView(container) {
     modeHeading,
     modeTiles,
     conceptsHeading,
-    conceptCards
+    conceptCards,
+    interviewBadge,
+    interviewTitle,
+    interviewDesc,
+    interviewCta
   };
 
   syncMenuInPlace();
@@ -424,6 +461,13 @@ function syncMenuInPlace() {
     item.startBtn.textContent = t(uiLang, 'startDeckBtn');
     item.card.classList.toggle('is-expanded', isExpanded);
     item.card.setAttribute('aria-expanded', String(isExpanded));
+  }
+
+  if (liveMenuRefs.interviewBadge) {
+    liveMenuRefs.interviewBadge.textContent = t(uiLang, 'menuInterviewBadge');
+    liveMenuRefs.interviewTitle.textContent = t(uiLang, 'menuInterviewTitle');
+    liveMenuRefs.interviewDesc.textContent = t(uiLang, 'menuInterviewDesc');
+    liveMenuRefs.interviewCta.textContent = t(uiLang, 'menuInterviewCta');
   }
 }
 
@@ -1191,6 +1235,549 @@ function refreshCodingValidationAndHintsInPlace(opts = {}) {
 }
 
 /**
+ * Lazy-loads the Interview Prep dataset and renders the Interview Prep hub.
+ * @param {HTMLElement} container
+ */
+async function ensureInterviewDataAndRender(container) {
+  liveStudyRefs = null;
+  liveMenuRefs = null;
+
+  if (interviewDataset) {
+    renderInterviewView(container);
+    return;
+  }
+
+  const state = store.getState();
+  container.replaceChildren(
+    el('div', { className: 'workspace-panel', text: t(state.uiLang, 'loadingInterview') })
+  );
+
+  const myToken = ++interviewLoadToken;
+  try {
+    const data = await loadInterviewPrepData();
+    if (myToken !== interviewLoadToken) return;
+    interviewDataset = data;
+    renderInterviewView(container);
+  } catch (err) {
+    if (myToken !== interviewLoadToken) return;
+    container.replaceChildren(
+      el('div', {
+        className: 'workspace-panel',
+        text: `${t(state.uiLang, 'loadError')} (${err.message})`
+      })
+    );
+  }
+}
+
+/**
+ * Resolves a topic display label for the Interview Prep view.
+ * @param {string} topicId
+ * @param {'tr'|'en'} uiLang
+ * @returns {string}
+ */
+function getInterviewTopicLabel(topicId, uiLang) {
+  const topic = interviewDataset?.topics?.find((tp) => tp.id === topicId);
+  return topic?.i18n?.[uiLang] || topicId;
+}
+
+/**
+ * Computes score metrics for the active interview quiz session.
+ * @param {object} interviewState
+ * @returns {{answered: number, correct: number, wrong: number}}
+ */
+function computeInterviewScore(interviewState) {
+  const orderSet = new Set(interviewState.order || []);
+  let answered = 0;
+  let correct = 0;
+  let wrong = 0;
+  for (const [qId, entry] of Object.entries(interviewState.answers || {})) {
+    if (!orderSet.has(qId) || !entry) continue;
+    answered += 1;
+    if (entry.isCorrect) correct += 1;
+    else wrong += 1;
+  }
+  return { answered, correct, wrong };
+}
+
+/**
+ * Renders the Interview Prep view (`quiz` or `guide`) cleanly from store state
+ * so `TR/EN` and `Light/Dark` switches never drop active quiz progress or explanations.
+ * @param {HTMLElement} container
+ */
+function renderInterviewView(container) {
+  if (!interviewDataset) return;
+
+  const allQuestionIds = interviewDataset.questions.map((q) => q.id);
+  store.ensureInterviewQuizOrder(allQuestionIds);
+
+  const state = store.getState();
+  const { uiLang, interview } = state;
+
+  container.replaceChildren();
+  const shell = el('div', { className: 'interview-shell' });
+
+  // Header & Segmented Tabs
+  const header = el('section', { className: 'interview-header' });
+  const headerTop = el('div', { className: 'interview-header-copy' });
+  headerTop.append(
+    el('span', { className: 'hero-badge', text: t(uiLang, 'interviewHeroBadge') }),
+    el('h1', { className: 'interview-title', text: t(uiLang, 'interviewHeroTitle') })
+  );
+
+  const tabs = el('div', { className: 'interview-tabs', attrs: { role: 'tablist' } });
+  const quizTabBtn = el('button', {
+    className: `interview-tab-btn${interview.subTab === 'quiz' ? ' active' : ''}`,
+    text: t(uiLang, 'interviewTabQuiz'),
+    attrs: {
+      type: 'button',
+      id: 'interview-tab-quiz',
+      role: 'tab',
+      'aria-selected': String(interview.subTab === 'quiz')
+    }
+  });
+  quizTabBtn.addEventListener('click', () => store.setInterviewSubTab('quiz'));
+
+  const guideTabBtn = el('button', {
+    className: `interview-tab-btn${interview.subTab === 'guide' ? ' active' : ''}`,
+    text: t(uiLang, 'interviewTabGuide'),
+    attrs: {
+      type: 'button',
+      id: 'interview-tab-guide',
+      role: 'tab',
+      'aria-selected': String(interview.subTab === 'guide')
+    }
+  });
+  guideTabBtn.addEventListener('click', () => store.setInterviewSubTab('guide'));
+
+  tabs.append(quizTabBtn, guideTabBtn);
+  header.append(headerTop, tabs);
+  shell.appendChild(header);
+
+  if (interview.subTab === 'guide') {
+    shell.appendChild(buildInterviewGuideSection(uiLang, interview.guideFilter));
+  } else {
+    shell.appendChild(buildInterviewQuizSection(uiLang, interview));
+  }
+
+  container.appendChild(shell);
+}
+
+/**
+ * Builds the Mixed-Topic Randomized Interview Quiz section (active question or summary).
+ * @param {'tr'|'en'} uiLang
+ * @param {object} interview
+ * @returns {HTMLElement}
+ */
+function buildInterviewQuizSection(uiLang, interview) {
+  const questionMap = new Map(interviewDataset.questions.map((q) => [q.id, q]));
+  const order = interview.order || [];
+  const score = computeInterviewScore(interview);
+  const allQuestionIds = interviewDataset.questions.map((q) => q.id);
+
+  if (interview.completed) {
+    return buildInterviewQuizSummary(uiLang, interview, order, questionMap, score, allQuestionIds);
+  }
+
+  const total = order.length;
+  const boundedIdx = Math.max(0, Math.min(total - 1, interview.currentIdx || 0));
+  const q = questionMap.get(order[boundedIdx]);
+  if (!q) {
+    return el('div', { className: 'workspace-panel', text: t(uiLang, 'loadError') });
+  }
+
+  const qLoc = q.i18n[uiLang];
+  const answerRecord = interview.answers?.[q.id] || null;
+  const inspected =
+    typeof interview.inspectedOption === 'number'
+      ? interview.inspectedOption
+      : answerRecord
+        ? answerRecord.firstSelectedIdx
+        : null;
+
+  const card = el('section', {
+    className: 'workspace-panel quiz-card',
+    attrs: { 'data-question-id': q.id }
+  });
+
+  // Top meta bar: Counter, Topic badge, Difficulty badge, Live score, New Shuffled Quiz button
+  const metaBar = el('div', { className: 'quiz-meta-bar' });
+  const metaLeft = el('div', { className: 'quiz-meta-badges' });
+  metaLeft.append(
+    el('span', {
+      className: 'badge badge-counter',
+      text: t(uiLang, 'quizQuestionCounter', { current: boundedIdx + 1, total })
+    }),
+    el('span', {
+      className: 'badge badge-topic',
+      text: getInterviewTopicLabel(q.topic, uiLang)
+    }),
+    el('span', {
+      className: `badge badge-diff diff-${q.difficulty}`,
+      text: t(
+        uiLang,
+        q.difficulty === 'easy'
+          ? 'difficultyEasy'
+          : q.difficulty === 'hard'
+            ? 'difficultyHard'
+            : 'difficultyMedium'
+      )
+    })
+  );
+
+  const metaRight = el('div', { className: 'quiz-meta-actions' });
+  metaRight.appendChild(
+    el('span', {
+      className: 'quiz-score-pill',
+      text: t(uiLang, 'quizScoreLabel', { correct: score.correct, wrong: score.wrong })
+    })
+  );
+
+  const reshuffleBtn = el('button', {
+    className: 'secondary-btn quiz-reshuffle-btn',
+    text: t(uiLang, 'quizNewShuffledBtn'),
+    attrs: { type: 'button', id: 'quiz-reshuffle-btn' }
+  });
+  reshuffleBtn.addEventListener('click', () => store.startNewInterviewQuiz(allQuestionIds));
+  metaRight.appendChild(reshuffleBtn);
+
+  metaBar.append(metaLeft, metaRight);
+  card.appendChild(metaBar);
+
+  // Progress bar
+  const progressTrack = el('div', { className: 'progress-bar-track quiz-progress-bar' });
+  const pct = total > 0 ? Math.round((score.answered / total) * 100) : 0;
+  const progressFill = el('div', { className: 'progress-bar-fill' });
+  progressFill.style.width = `${pct}%`;
+  progressTrack.appendChild(progressFill);
+  card.appendChild(progressTrack);
+
+  // Question prompt
+  card.appendChild(el('h2', { className: 'quiz-prompt', text: qLoc.prompt }));
+
+  // 4 clickable options (always remain clickable so users can inspect every wrong option's reason)
+  const optionsList = el('div', { className: 'quiz-options-list' });
+  qLoc.options.forEach((optText, idx) => {
+    const letter = OPTION_LETTERS[idx] || String(idx + 1);
+    const isCorrectOpt = idx === q.correctIndex;
+    const wasClickedWrong = Boolean(answerRecord?.clickedWrong?.includes(idx));
+    const isInspected = inspected === idx;
+
+    let cls = 'quiz-option-btn';
+    if (answerRecord) {
+      if (isCorrectOpt) cls += ' is-correct';
+      if (wasClickedWrong) cls += ' is-wrong';
+    }
+    if (isInspected) cls += ' is-inspected';
+
+    const btn = el('button', {
+      className: cls,
+      attrs: {
+        type: 'button',
+        'data-option-index': String(idx),
+        'aria-pressed': String(isInspected)
+      }
+    });
+    btn.append(
+      el('span', { className: 'opt-letter', text: letter }),
+      el('span', { className: 'opt-text', text: optText })
+    );
+    btn.addEventListener('click', () => {
+      store.selectInterviewOption(q.id, idx, q.correctIndex);
+    });
+    optionsList.appendChild(btn);
+  });
+  card.appendChild(optionsList);
+
+  // Per-option immediate explanation callouts
+  if (inspected !== null && inspected >= 0 && inspected < qLoc.options.length) {
+    const feedbackStack = el('div', { className: 'feedback-stack', attrs: { id: 'quiz-feedback-area' } });
+    const inspectedLetter = OPTION_LETTERS[inspected] || String(inspected + 1);
+    const correctLetter = OPTION_LETTERS[q.correctIndex] || String(q.correctIndex + 1);
+
+    if (inspected !== q.correctIndex) {
+      const wrongCard = el('div', {
+        className: 'feedback-card feedback-wrong',
+        attrs: { id: 'quiz-feedback-wrong' }
+      });
+      wrongCard.append(
+        el('div', {
+          className: 'feedback-title',
+          text: `✕ ${t(uiLang, 'quizWhyWrongTitle', { letter: inspectedLetter })}`
+        }),
+        el('p', {
+          className: 'feedback-body',
+          text: qLoc.whyWrong?.[String(inspected)] || ''
+        })
+      );
+      feedbackStack.appendChild(wrongCard);
+
+      const correctCard = el('div', {
+        className: 'feedback-card feedback-correct',
+        attrs: { id: 'quiz-feedback-correct' }
+      });
+      correctCard.append(
+        el('div', {
+          className: 'feedback-title',
+          text: `✓ ${t(uiLang, 'quizWhyCorrectTitle', { letter: correctLetter })}`
+        }),
+        el('p', { className: 'feedback-body', text: qLoc.whyCorrect })
+      );
+      feedbackStack.appendChild(correctCard);
+    } else {
+      const correctCard = el('div', {
+        className: 'feedback-card feedback-correct',
+        attrs: { id: 'quiz-feedback-correct' }
+      });
+      correctCard.append(
+        el('div', {
+          className: 'feedback-title',
+          text: `✓ ${t(uiLang, 'quizCorrectBadge')} — ${t(uiLang, 'quizWhyCorrectTitle', { letter: correctLetter })}`
+        }),
+        el('p', { className: 'feedback-body', text: qLoc.whyCorrect })
+      );
+      feedbackStack.appendChild(correctCard);
+    }
+
+    feedbackStack.appendChild(
+      el('p', {
+        className: 'feedback-meta-hint',
+        text: `${t(uiLang, 'quizExploreOtherWrongHint')} (${t(uiLang, 'quizFirstAttemptNote')})`
+      })
+    );
+    card.appendChild(feedbackStack);
+  }
+
+  // Footer navigation controls
+  const navRow = el('div', { className: 'quiz-nav-row' });
+  const prevBtn = el('button', {
+    className: 'secondary-btn',
+    text: t(uiLang, 'quizPrevBtn'),
+    attrs: { type: 'button', id: 'quiz-prev-btn' }
+  });
+  prevBtn.disabled = boundedIdx === 0;
+  prevBtn.addEventListener('click', () => store.goToInterviewQuestion(boundedIdx - 1));
+
+  const nextActionWrap = el('div', { className: 'quiz-nav-right' });
+  if (boundedIdx < total - 1) {
+    const nextBtn = el('button', {
+      className: 'primary-btn',
+      text: t(uiLang, 'quizNextBtn'),
+      attrs: { type: 'button', id: 'quiz-next-btn' }
+    });
+    nextBtn.addEventListener('click', () => store.goToInterviewQuestion(boundedIdx + 1));
+    nextActionWrap.appendChild(nextBtn);
+  } else {
+    const finishBtn = el('button', {
+      className: 'primary-btn',
+      text: t(uiLang, 'quizFinishBtn'),
+      attrs: { type: 'button', id: 'quiz-finish-btn' }
+    });
+    finishBtn.addEventListener('click', () => store.finishInterviewQuiz());
+    nextActionWrap.appendChild(finishBtn);
+  }
+
+  navRow.append(prevBtn, nextActionWrap);
+  card.appendChild(navRow);
+
+  return card;
+}
+
+/**
+ * Builds the post-quiz performance summary card with per-topic breakdown & missed-question retry.
+ * @param {'tr'|'en'} uiLang
+ * @param {object} interview
+ * @param {string[]} order
+ * @param {Map<string, object>} questionMap
+ * @param {{answered: number, correct: number, wrong: number}} score
+ * @param {string[]} allQuestionIds
+ * @returns {HTMLElement}
+ */
+function buildInterviewQuizSummary(uiLang, interview, order, questionMap, score, allQuestionIds) {
+  const total = order.length;
+  const pct = total > 0 ? Math.round((score.correct / total) * 100) : 0;
+
+  const summary = el('section', { className: 'workspace-panel quiz-summary-card' });
+  summary.append(
+    el('h2', { className: 'info-card-title', text: t(uiLang, 'quizSummaryTitle') }),
+    el('p', {
+      className: 'quiz-summary-accuracy',
+      text: t(uiLang, 'quizSummaryAccuracy', { pct, correct: score.correct, total })
+    })
+  );
+
+  // Per-topic breakdown
+  const topicTotals = new Map();
+  for (const qId of order) {
+    const q = questionMap.get(qId);
+    if (!q) continue;
+    if (!topicTotals.has(q.topic)) {
+      topicTotals.set(q.topic, { total: 0, correct: 0 });
+    }
+    const bucket = topicTotals.get(q.topic);
+    bucket.total += 1;
+    if (interview.answers?.[qId]?.isCorrect) {
+      bucket.correct += 1;
+    }
+  }
+
+  const breakdownBox = el('div', { className: 'topic-breakdown-list' });
+  breakdownBox.appendChild(
+    el('h3', { className: 'info-block-title', text: t(uiLang, 'quizTopicBreakdown') })
+  );
+  for (const [topicId, stats] of topicTotals.entries()) {
+    const row = el('div', { className: 'topic-breakdown-row' });
+    row.append(
+      el('span', { className: 'topic-breakdown-name', text: getInterviewTopicLabel(topicId, uiLang) }),
+      el('span', {
+        className: 'topic-breakdown-score',
+        text: `${stats.correct} / ${stats.total}`
+      })
+    );
+    breakdownBox.appendChild(row);
+  }
+  summary.appendChild(breakdownBox);
+
+  const actions = el('div', { className: 'quiz-summary-actions' });
+  if (score.wrong > 0) {
+    const retryBtn = el('button', {
+      className: 'primary-btn',
+      text: t(uiLang, 'quizRetryMissedBtn', { count: score.wrong }),
+      attrs: { type: 'button', id: 'quiz-retry-missed-btn' }
+    });
+    retryBtn.addEventListener('click', () => store.retryMissedInterviewQuiz());
+    actions.appendChild(retryBtn);
+  }
+
+  const newBtn = el('button', {
+    className: score.wrong > 0 ? 'secondary-btn' : 'primary-btn',
+    text: t(uiLang, 'quizNewShuffledBtn'),
+    attrs: { type: 'button', id: 'quiz-summary-new-btn' }
+  });
+  newBtn.addEventListener('click', () => store.startNewInterviewQuiz(allQuestionIds));
+  actions.appendChild(newBtn);
+
+  summary.appendChild(actions);
+  return summary;
+}
+
+/**
+ * Builds the Most-Asked International Interview Algorithms reference guide section.
+ * @param {'tr'|'en'} uiLang
+ * @param {string} activeFilter
+ * @returns {HTMLElement}
+ */
+function buildInterviewGuideSection(uiLang, activeFilter) {
+  const wrap = el('section', { className: 'guide-section' });
+  const guideItems = interviewDataset.guide || [];
+
+  // Topic filter pills
+  const filterRow = el('div', { className: 'guide-filter-row' });
+  const allPill = el('button', {
+    className: `guide-filter-pill${activeFilter === 'all' ? ' active' : ''}`,
+    text: t(uiLang, 'guideFilterAll', { count: guideItems.length }),
+    attrs: { type: 'button', 'data-guide-filter': 'all' }
+  });
+  allPill.addEventListener('click', () => store.setInterviewGuideFilter('all'));
+  filterRow.appendChild(allPill);
+
+  for (const topic of interviewDataset.topics || []) {
+    const pill = el('button', {
+      className: `guide-filter-pill${activeFilter === topic.id ? ' active' : ''}`,
+      text: topic.i18n[uiLang],
+      attrs: { type: 'button', 'data-guide-filter': topic.id }
+    });
+    pill.addEventListener('click', () => store.setInterviewGuideFilter(topic.id));
+    filterRow.appendChild(pill);
+  }
+  wrap.appendChild(filterRow);
+
+  const visibleItems =
+    activeFilter === 'all'
+      ? guideItems
+      : guideItems.filter((item) => item.topic === activeFilter);
+
+  const grid = el('div', { className: 'guide-grid' });
+  for (const item of visibleItems) {
+    const loc = item.i18n[uiLang];
+    const card = el('article', {
+      className: 'guide-card',
+      attrs: { 'data-guide-id': item.id }
+    });
+
+    const head = el('div', { className: 'guide-card-head' });
+    head.append(
+      el('h3', { className: 'guide-card-title', text: loc.name }),
+      el('span', {
+        className: `freq-badge freq-${item.frequency}`,
+        text: t(
+          uiLang,
+          item.frequency === 'very-high' ? 'guideFreqVeryHigh' : 'guideFreqHigh'
+        )
+      })
+    );
+
+    const pills = el('div', { className: 'guide-meta-pills' });
+    pills.append(
+      el('span', { className: 'badge badge-topic', text: getInterviewTopicLabel(item.topic, uiLang) }),
+      el('span', { className: 'badge badge-mono', text: `Time: ${item.time}` }),
+      el('span', { className: 'badge badge-mono', text: `Space: ${item.space}` })
+    );
+
+    const sigBlock = el('div', { className: 'guide-detail-block' });
+    sigBlock.append(
+      el('span', { className: 'guide-detail-label', text: t(uiLang, 'guideSignalsLabel') }),
+      el('p', { className: 'guide-detail-text', text: loc.signals })
+    );
+
+    const propBlock = el('div', { className: 'guide-detail-block' });
+    propBlock.append(
+      el('span', { className: 'guide-detail-label', text: t(uiLang, 'guidePropertiesLabel') }),
+      el('p', { className: 'guide-detail-text', text: loc.properties })
+    );
+
+    const pitfallBlock = el('div', { className: 'guide-pitfall-block' });
+    pitfallBlock.append(
+      el('span', { className: 'guide-detail-label', text: t(uiLang, 'guidePitfallLabel') }),
+      el('p', { className: 'guide-detail-text', text: loc.pitfall })
+    );
+
+    card.append(head, pills, sigBlock, propBlock, pitfallBlock);
+
+    if (item.algoRef && item.algoRef.conceptId && item.algoRef.algoId) {
+      const practiceBtn = el('button', {
+        className: 'secondary-btn guide-practice-btn',
+        text: t(uiLang, 'guidePracticeBtn'),
+        attrs: { type: 'button' }
+      });
+      practiceBtn.addEventListener('click', async () => {
+        try {
+          const data = await loadConceptData(item.algoRef.conceptId);
+          activeDataset = data;
+          const idx = data.algorithms.findIndex((a) => a.id === item.algoRef.algoId);
+          store.openView('study', {
+            conceptId: item.algoRef.conceptId,
+            cardIndex: idx >= 0 ? idx : 0,
+            mode: 'flashcard'
+          });
+        } catch {
+          store.openView('study', {
+            conceptId: item.algoRef.conceptId,
+            cardIndex: 0,
+            mode: 'flashcard'
+          });
+        }
+      });
+      card.appendChild(practiceBtn);
+    }
+
+    grid.appendChild(card);
+  }
+
+  wrap.appendChild(grid);
+  return wrap;
+}
+
+/**
  * Central State Subscription Dispatcher.
  */
 function bootstrap() {
@@ -1202,6 +1789,9 @@ function bootstrap() {
   });
   document.getElementById('top-menu-btn').addEventListener('click', () => {
     store.openView('menu');
+  });
+  document.getElementById('top-interview-btn')?.addEventListener('click', () => {
+    store.openInterview('quiz');
   });
   document.getElementById('btn-lang-tr').addEventListener('click', () => {
     store.setUiLang('tr');
@@ -1229,6 +1819,11 @@ function bootstrap() {
       } else {
         renderMenuView(mainContainer);
       }
+      return;
+    }
+
+    if (state.view === 'interview') {
+      ensureInterviewDataAndRender(mainContainer);
       return;
     }
 
@@ -1263,6 +1858,8 @@ function bootstrap() {
   syncTopbar();
   if (store.getState().view === 'menu') {
     renderMenuView(mainContainer);
+  } else if (store.getState().view === 'interview') {
+    ensureInterviewDataAndRender(mainContainer);
   } else {
     ensureDatasetAndRenderStudy(mainContainer);
   }

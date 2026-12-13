@@ -17,6 +17,22 @@ export const SUPPORTED_UI_LANGS = ['tr', 'en'];
 export const SUPPORTED_THEMES = ['light', 'dark'];
 export const SUPPORTED_PROG_LANGS = ['c', 'cpp', 'java', 'python', 'javascript'];
 export const SUPPORTED_MODES = ['flashcard', 'coding'];
+export const SUPPORTED_VIEWS = ['menu', 'study', 'interview'];
+
+/**
+ * Returns a Fisher-Yates shuffled shallow copy of the given array.
+ * @template T
+ * @param {T[]} items
+ * @returns {T[]}
+ */
+export function shuffleArray(items) {
+  const arr = Array.isArray(items) ? [...items] : [];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
 /**
  * Builds the composite key for a specific blank input & hint stage.
@@ -46,10 +62,20 @@ export function createStore(storage = typeof sessionStorage !== 'undefined' ? se
     }
   }
 
+  const defaultInterviewState = {
+    subTab: 'quiz', // 'quiz' | 'guide'
+    guideFilter: 'all',
+    order: [],
+    currentIdx: 0,
+    completed: false,
+    answers: {},
+    inspectedOption: null
+  };
+
   const defaultState = {
     uiLang: 'tr',
     theme: initialTheme, // 'light' | 'dark'
-    view: 'menu', // 'menu' | 'study'
+    view: 'menu', // 'menu' | 'study' | 'interview'
     mode: 'flashcard', // 'flashcard' | 'coding'
     primaryProgLang: 'c', // 'c' | 'java' | 'python'
     activeCardProgLang: 'c', // temporary per-card override
@@ -58,7 +84,9 @@ export function createStore(storage = typeof sessionStorage !== 'undefined' ? se
     // Keyed by algoId -> boolean (whether flashcard info card is revealed)
     revealedCards: {},
     // Keyed by `${algoId}::${progLang}::${blankId}` -> { value: string, hintStage: 0 | 1 | 2 }
-    blanks: {}
+    blanks: {},
+    // Interview Prep & randomized mixed-topic quiz state (uiLang-independent)
+    interview: { ...defaultInterviewState }
   };
 
   let state = { ...defaultState };
@@ -69,11 +97,20 @@ export function createStore(storage = typeof sessionStorage !== 'undefined' ? se
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === 'object') {
+          const parsedInterview =
+            parsed.interview && typeof parsed.interview === 'object' ? parsed.interview : {};
           state = {
             ...defaultState,
             ...parsed,
+            view: SUPPORTED_VIEWS.includes(parsed.view) ? parsed.view : defaultState.view,
             revealedCards: { ...(parsed.revealedCards || {}) },
-            blanks: { ...(parsed.blanks || {}) }
+            blanks: { ...(parsed.blanks || {}) },
+            interview: {
+              ...defaultInterviewState,
+              ...parsedInterview,
+              order: Array.isArray(parsedInterview.order) ? [...parsedInterview.order] : [],
+              answers: { ...(parsedInterview.answers || {}) }
+            }
           };
         }
       }
@@ -346,6 +383,213 @@ export function createStore(storage = typeof sessionStorage !== 'undefined' ? se
         blanks: nextBlanks
       };
       emit('blankReset');
+    },
+
+    /**
+     * Opens the Interview Prep hub (`quiz` or `guide` sub-tab).
+     * @param {'quiz'|'guide'} [subTab]
+     */
+    openInterview(subTab) {
+      const nextSubTab = subTab === 'quiz' || subTab === 'guide' ? subTab : state.interview.subTab;
+      state = {
+        ...state,
+        view: 'interview',
+        interview: {
+          ...state.interview,
+          subTab: nextSubTab
+        }
+      };
+      emit('view');
+    },
+
+    /**
+     * Switches Interview Prep sub-tab ('quiz' | 'guide').
+     * @param {'quiz'|'guide'} subTab
+     */
+    setInterviewSubTab(subTab) {
+      if ((subTab !== 'quiz' && subTab !== 'guide') || state.interview.subTab === subTab) return;
+      state = {
+        ...state,
+        interview: {
+          ...state.interview,
+          subTab
+        }
+      };
+      emit('interviewUpdate');
+    },
+
+    /**
+     * Updates topic filter on the Interview Guide tab.
+     * @param {string} topicId
+     */
+    setInterviewGuideFilter(topicId) {
+      const next = topicId || 'all';
+      if (state.interview.guideFilter === next) return;
+      state = {
+        ...state,
+        interview: {
+          ...state.interview,
+          guideFilter: next
+        }
+      };
+      emit('interviewUpdate');
+    },
+
+    /**
+     * Ensures `state.interview.order` has a valid shuffled list matching `questionIds`.
+     * @param {string[]} questionIds
+     */
+    ensureInterviewQuizOrder(questionIds) {
+      const validSet = new Set(questionIds);
+      const curOrder = Array.isArray(state.interview.order) ? state.interview.order : [];
+      const allValid =
+        curOrder.length > 0 && curOrder.every((id) => validSet.has(id));
+      if (allValid) return;
+
+      const shuffled = shuffleArray(questionIds);
+      state = {
+        ...state,
+        interview: {
+          ...state.interview,
+          order: shuffled,
+          currentIdx: 0,
+          completed: false,
+          answers: {},
+          inspectedOption: null
+        }
+      };
+      emit('interviewUpdate');
+    },
+
+    /**
+     * Starts a freshly shuffled quiz over `questionIds`.
+     * @param {string[]} questionIds
+     */
+    startNewInterviewQuiz(questionIds) {
+      const shuffled = shuffleArray(questionIds);
+      if (
+        shuffled.length > 1 &&
+        shuffled.length === state.interview.order.length &&
+        shuffled.every((id, idx) => id === state.interview.order[idx])
+      ) {
+        [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+      }
+      state = {
+        ...state,
+        interview: {
+          ...state.interview,
+          subTab: 'quiz',
+          order: shuffled,
+          currentIdx: 0,
+          completed: false,
+          answers: {},
+          inspectedOption: null
+        }
+      };
+      emit('interviewUpdate');
+    },
+
+    /**
+     * Re-runs only questions answered incorrectly on the first attempt in shuffled order.
+     */
+    retryMissedInterviewQuiz() {
+      const missed = (state.interview.order || []).filter((qId) => {
+        const ans = state.interview.answers?.[qId];
+        return ans && !ans.isCorrect;
+      });
+      if (missed.length === 0) return;
+
+      state = {
+        ...state,
+        interview: {
+          ...state.interview,
+          subTab: 'quiz',
+          order: shuffleArray(missed),
+          currentIdx: 0,
+          completed: false,
+          answers: {},
+          inspectedOption: null
+        }
+      };
+      emit('interviewUpdate');
+    },
+
+    /**
+     * Handles clicking an answer option. Records the first attempt for score integrity,
+     * and allows clicking additional wrong options to inspect why each is incorrect.
+     * @param {string} qId
+     * @param {number} optIdx
+     * @param {number} correctIndex
+     */
+    selectInterviewOption(qId, optIdx, correctIndex) {
+      const prevAnswers = state.interview.answers || {};
+      const existing = prevAnswers[qId];
+      let nextEntry;
+      if (!existing) {
+        nextEntry = {
+          firstSelectedIdx: optIdx,
+          isCorrect: optIdx === correctIndex,
+          clickedWrong: optIdx !== correctIndex ? [optIdx] : []
+        };
+      } else {
+        const nextClickedWrong = [...(existing.clickedWrong || [])];
+        if (optIdx !== correctIndex && !nextClickedWrong.includes(optIdx)) {
+          nextClickedWrong.push(optIdx);
+        }
+        nextEntry = {
+          ...existing,
+          clickedWrong: nextClickedWrong
+        };
+      }
+
+      state = {
+        ...state,
+        interview: {
+          ...state.interview,
+          answers: {
+            ...prevAnswers,
+            [qId]: nextEntry
+          },
+          inspectedOption: optIdx
+        }
+      };
+      emit('interviewUpdate');
+    },
+
+    /**
+     * Navigates between quiz questions without clearing recorded answers.
+     * @param {number} nextIdx
+     */
+    goToInterviewQuestion(nextIdx) {
+      const total = state.interview.order.length;
+      if (total <= 0) return;
+      const bounded = Math.max(0, Math.min(total - 1, nextIdx));
+      const targetId = state.interview.order[bounded];
+      const existing = state.interview.answers?.[targetId];
+      state = {
+        ...state,
+        interview: {
+          ...state.interview,
+          currentIdx: bounded,
+          completed: false,
+          inspectedOption: existing ? existing.firstSelectedIdx : null
+        }
+      };
+      emit('interviewUpdate');
+    },
+
+    /**
+     * Marks the active quiz run as completed to show the summary breakdown.
+     */
+    finishInterviewQuiz() {
+      state = {
+        ...state,
+        interview: {
+          ...state.interview,
+          completed: true
+        }
+      };
+      emit('interviewUpdate');
     }
   };
 }

@@ -14,7 +14,7 @@ import {
   parseSkeletonLines,
   assembleCompletedCode
 } from '../src/core/highlighter.js';
-import { createStore, makeBlankKey } from '../src/core/store.js';
+import { createStore, makeBlankKey, shuffleArray } from '../src/core/store.js';
 import { CONCEPTS_CATALOG } from '../src/core/loader.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -226,4 +226,83 @@ test('Safe highlighter preserves <stdio.h>, List<Integer>, &&, and XSS payloads 
     b2: { canonical: ['i - 1'] }
   });
   assert.equal(completed, '    int j = i - 1;');
+});
+
+test('shuffleArray returns a permutation without mutating the source array', () => {
+  const src = ['a', 'b', 'c', 'd', 'e', 'f'];
+  const copyBefore = [...src];
+  const shuffled = shuffleArray(src);
+  assert.deepEqual(src, copyBefore);
+  assert.equal(shuffled.length, src.length);
+  assert.deepEqual([...shuffled].sort(), [...src].sort());
+});
+
+test('Interview prep dataset has complete bilingual guide, questions, and per-option wrong/correct reasons', () => {
+  const raw = fs.readFileSync(path.join(ROOT_DIR, 'data', 'interview-prep.json'), 'utf8');
+  const data = JSON.parse(raw);
+
+  assert.ok(Array.isArray(data.topics) && data.topics.length >= 5);
+  assert.ok(Array.isArray(data.guide) && data.guide.length >= 16);
+  assert.ok(Array.isArray(data.questions) && data.questions.length >= 24);
+
+  for (const q of data.questions) {
+    assert.ok(Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex <= 3);
+    for (const uiLang of ['tr', 'en']) {
+      const loc = q.i18n[uiLang];
+      assert.equal(loc.options.length, 4);
+      assert.ok(loc.whyCorrect.trim().length > 10, `${q.id} (${uiLang}) missing whyCorrect`);
+      for (let i = 0; i < 4; i += 1) {
+        if (i === q.correctIndex) continue;
+        assert.ok(
+          loc.whyWrong[String(i)]?.trim().length > 10,
+          `${q.id} (${uiLang}) missing whyWrong['${i}']`
+        );
+      }
+    }
+  }
+});
+
+test('Store preserves interview quiz order, first-attempt scoring, and wrong-option explanations across TR/EN & Light/Dark toggles', () => {
+  const mem = createMemoryStorage();
+  const store = createStore(mem);
+
+  store.openInterview('quiz');
+  assert.equal(store.getState().view, 'interview');
+
+  const ids = ['q1', 'q2', 'q3', 'q4'];
+  store.ensureInterviewQuizOrder(ids);
+  const initialOrder = [...store.getState().interview.order];
+  assert.equal(initialOrder.length, 4);
+
+  const firstId = initialOrder[0];
+  // Click wrong option 0 (correctIndex is 2)
+  store.selectInterviewOption(firstId, 0, 2);
+  assert.equal(store.getState().interview.inspectedOption, 0);
+  assert.deepEqual(store.getState().interview.answers[firstId], {
+    firstSelectedIdx: 0,
+    isCorrect: false,
+    clickedWrong: [0]
+  });
+
+  // Click another wrong option 1 -> firstSelectedIdx stays 0, inspectedOption updates to 1
+  store.selectInterviewOption(firstId, 1, 2);
+  assert.equal(store.getState().interview.inspectedOption, 1);
+  assert.deepEqual(store.getState().interview.answers[firstId], {
+    firstSelectedIdx: 0,
+    isCorrect: false,
+    clickedWrong: [0, 1]
+  });
+
+  // Toggle TR -> EN and Light -> Dark: quiz order, answers, and inspected option stay intact
+  store.setUiLang('en');
+  store.setTheme('dark');
+  assert.equal(store.getState().view, 'interview');
+  assert.deepEqual(store.getState().interview.order, initialOrder);
+  assert.equal(store.getState().interview.inspectedOption, 1);
+  assert.equal(store.getState().interview.answers[firstId].firstSelectedIdx, 0);
+
+  // Rehydrate from sessionStorage
+  const rehydrated = createStore(mem);
+  assert.deepEqual(rehydrated.getState().interview.order, initialOrder);
+  assert.equal(rehydrated.getState().interview.inspectedOption, 1);
 });

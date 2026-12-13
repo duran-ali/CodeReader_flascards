@@ -1,0 +1,1549 @@
+{
+  "version": 1,
+  "topics": [
+    {
+      "id": "complexity",
+      "i18n": {
+        "tr": "Karmaşıklık & Temel Kavramlar",
+        "en": "Complexity & Fundamentals"
+      }
+    },
+    {
+      "id": "arrays-window",
+      "i18n": {
+        "tr": "Diziler, İki İşaretçi & Pencere",
+        "en": "Arrays, Two Pointers & Sliding Window"
+      }
+    },
+    {
+      "id": "sorting-searching",
+      "i18n": {
+        "tr": "Sıralama & İkili Arama",
+        "en": "Sorting & Binary Search"
+      }
+    },
+    {
+      "id": "datastructures",
+      "i18n": {
+        "tr": "Veri Yapıları & Yığınlar",
+        "en": "Data Structures & Heaps"
+      }
+    },
+    {
+      "id": "graphs-trees",
+      "i18n": {
+        "tr": "Graf & Ağaç Algoritmaları",
+        "en": "Graphs & Trees"
+      }
+    },
+    {
+      "id": "dp-greedy",
+      "i18n": {
+        "tr": "Dinamik Programlama & Açgözlü",
+        "en": "Dynamic Programming & Greedy"
+      }
+    }
+  ],
+  "guide": [
+    {
+      "id": "guide-hashmap-two-sum",
+      "topic": "arrays-window",
+      "frequency": "very-high",
+      "time": "O(n)",
+      "space": "O(n)",
+      "algoRef": { "conceptId": "trees-backtracking", "algoId": "two-sum-hashmap" },
+      "i18n": {
+        "tr": {
+          "name": "HashMap ile Tamamlayıcı Arama (Two Sum)",
+          "signals": "Çift toplam/fark soruları, tekrarsız hızlı üyelik kontrolü, O(n²) iç içe döngüyü O(n) tek geçişe düşürme.",
+          "properties": "Her eleman x için aranan hedef (target - x) daha önce görüldü mü kontrolü ortalama O(1) sürede yapılır.",
+          "pitfall": "Aynı elemanı kendisiyle eşleştirmemek için önce tabloda arayıp sonra mevcut elemanı eklemek gerekir."
+        },
+        "en": {
+          "name": "HashMap Complement Lookup (Two Sum)",
+          "signals": "Pair-sum/difference queries, fast duplicate checks, or reducing an O(n²) nested loop into a single O(n) pass.",
+          "properties": "Checks whether (target - x) was already seen in O(1) average lookup time per element.",
+          "pitfall": "Query the map before inserting the current index so an element is never paired with itself."
+        }
+      }
+    },
+    {
+      "id": "guide-prefix-sum",
+      "topic": "arrays-window",
+      "frequency": "very-high",
+      "time": "O(n)",
+      "space": "O(n)",
+      "algoRef": { "conceptId": "advanced-patterns", "algoId": "prefix-sum-subarray-k" },
+      "i18n": {
+        "tr": {
+          "name": "Önek Toplamı (Prefix Sum) + HashMap",
+          "signals": "Negatif sayıların da bulunabildiği dizilerde toplamı K olan kesintisiz alt dizi sayısı veya aralık toplamı sorguları.",
+          "properties": "prefix[j] - prefix[i] = k eşitliğinden yararlanarak daha önce kaç kez (currSum - k) görüldüğünü sayar.",
+          "pitfall": "Başlangıçta freq[0] = 1 eklemeyi unutmak, 0. indeksten başlayan geçerli alt dizileri kaçırır."
+        },
+        "en": {
+          "name": "Prefix Sum + Frequency HashMap",
+          "signals": "Contiguous subarray sum equals K or range sum queries when the array can contain negative numbers.",
+          "properties": "Uses prefix[j] - prefix[i] = k and counts previous occurrences of (currSum - k) in O(n) time.",
+          "pitfall": "Forgetting to seed freq[0] = 1 misses valid subarrays starting at index 0."
+        }
+      }
+    },
+    {
+      "id": "guide-sliding-window",
+      "topic": "arrays-window",
+      "frequency": "very-high",
+      "time": "O(n)",
+      "space": "O(1) - O(k)",
+      "algoRef": { "conceptId": "strings-matrix", "algoId": "longest-substring-no-repeat" },
+      "i18n": {
+        "tr": {
+          "name": "Kayan Pencere (Sliding Window)",
+          "signals": "Pozitif sayılar veya karakter frekansları üzerinde 'en uzun/en kısa kesintisiz alt dizi/alt dizge' soruları.",
+          "properties": "Sağ ve sol işaretçi yalnızca ileri hareket ettiği için her eleman en fazla iki kez ziyaret edilir (O(n)).",
+          "pitfall": "Dizi negatif elemanlar içeriyorsa pencere büyüdükçe toplam azalabileceği için monotonluk bozulur."
+        },
+        "en": {
+          "name": "Sliding Window (Fixed & Variable)",
+          "signals": "'Longest/shortest contiguous subarray or substring' on non-negative weights or character frequencies.",
+          "properties": "Both left and right pointers move monotonically forward, giving linear O(n) total work.",
+          "pitfall": "Breaks if negative numbers can decrease the sum when expanding the window."
+        }
+      }
+    },
+    {
+      "id": "guide-two-pointers",
+      "topic": "arrays-window",
+      "frequency": "very-high",
+      "time": "O(n)",
+      "space": "O(1)",
+      "algoRef": { "conceptId": "searching", "algoId": "two-pointer-pair-sum" },
+      "i18n": {
+        "tr": {
+          "name": "İki İşaretçi (Two Pointers)",
+          "signals": "Sıralı dizide çift arama, yerinde eleman silme/bölümleme, palindrom veya üçlü toplam (3Sum) problemleri.",
+          "properties": "Ek HashSet veya bellek ayırmadan O(1) ekstra alanla uçlardan merkeze ya da yavaş/hızlı olarak ilerler.",
+          "pitfall": "İki uçtan yaklaşma (l < r) yöntemi sıralanmamış dizide çalışmaz; ön koşul sıralı yapıdır."
+        },
+        "en": {
+          "name": "Two Pointers (Converging & Fast/Slow)",
+          "signals": "Sorted pair search, in-place deduplication/partitioning, palindrome validation, or 3Sum problems.",
+          "properties": "Achieves O(n) traversal with O(1) auxiliary space instead of allocating hash tables.",
+          "pitfall": "Converging l < r search assumes sorted order; applying it to unsorted data misses valid pairs."
+        }
+      }
+    },
+    {
+      "id": "guide-binary-search",
+      "topic": "sorting-searching",
+      "frequency": "very-high",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "algoRef": { "conceptId": "advanced-patterns", "algoId": "binary-search-rotated" },
+      "i18n": {
+        "tr": {
+          "name": "İkili Arama (Binary Search) & Alt Sınır",
+          "signals": "Sıralı veya döndürülmüş sıralı dizi, 'minimum olası maksimum kapasite' gibi monoton karar uzayı soruları.",
+          "properties": "Her adımda arama uzayını yarıya indirir; Lower Bound ile ilk geçerli koşulu sağlayan sınırı bulur.",
+          "pitfall": "Sabit tamsayılı dillerde (l + r) / 2 taşma yapabilir; l + (r - l) / 2 kullanılmalıdır."
+        },
+        "en": {
+          "name": "Binary Search & Search on Answer",
+          "signals": "Sorted or rotated sorted arrays, or monotonic feasibility problems ('minimize the maximum capacity').",
+          "properties": "Halves the candidate search space each step; Lower Bound pinpoints the first index satisfying a predicate.",
+          "pitfall": "In C/C++/Java, (l + r) / 2 can overflow 32-bit ints; always write l + (r - l) / 2."
+        }
+      }
+    },
+    {
+      "id": "guide-bfs",
+      "topic": "graphs-trees",
+      "frequency": "very-high",
+      "time": "O(V + E)",
+      "space": "O(V)",
+      "algoRef": { "conceptId": "searching", "algoId": "graph-bfs" },
+      "i18n": {
+        "tr": {
+          "name": "Genişlik Öncelikli Arama (BFS)",
+          "signals": "Ağırlıksız grafta veya ızgarada (grid) en kısa yol/minimum adım sayısı, ağaçta katman katman (level-order) gezinme.",
+          "properties": "FIFO kuyruk kullanır ve düğümleri başlangıçtan uzaklığına göre artan sırada keşfeder.",
+          "pitfall": "Visited işaretlemesi kuyruktan çıkarırken değil, kuyruğa eklerken yapılmazsa aynı düğüm defalarca kuyruğa girer."
+        },
+        "en": {
+          "name": "Breadth-First Search (BFS)",
+          "signals": "Shortest path/minimum steps in an unweighted graph or grid, and level-order binary tree traversal.",
+          "properties": "Uses a FIFO queue so nodes are discovered in strictly non-decreasing distance from the source.",
+          "pitfall": "Marking visited on dequeue instead of enqueue allows duplicate insertions and memory blowup."
+        }
+      }
+    },
+    {
+      "id": "guide-dfs",
+      "topic": "graphs-trees",
+      "frequency": "very-high",
+      "time": "O(V + E)",
+      "space": "O(V)",
+      "algoRef": { "conceptId": "searching", "algoId": "graph-dfs-iterative" },
+      "i18n": {
+        "tr": {
+          "name": "Derinlik Öncelikli Arama (DFS)",
+          "signals": "Bağlı bileşenler (adasayısı), yol varlığı, ağaç derinliği/özellikleri ve alt ağaç doğrulaması.",
+          "properties": "Özyineleme çağrı yığını veya açık LIFO Stack ile bir dalı sonuna kadar araştırıp geri döner.",
+          "pitfall": "Çok derin çizgisel graflarda özyinelemeli DFS stack overflow üretebilir; büyük N için iteratif yığın gerekir."
+        },
+        "en": {
+          "name": "Depth-First Search (DFS)",
+          "signals": "Connected components (number of islands), path existence, tree height/diameter, and subtree checks.",
+          "properties": "Explores as deep as possible along each branch via recursion or an explicit LIFO stack.",
+          "pitfall": "Recursive DFS can hit stack overflow on skewed graphs/trees of size 10^5+; use an explicit stack if depth is unbounded."
+        }
+      }
+    },
+    {
+      "id": "guide-dijkstra",
+      "topic": "graphs-trees",
+      "frequency": "high",
+      "time": "O((V + E) log V)",
+      "space": "O(V + E)",
+      "algoRef": { "conceptId": "graphs-strings", "algoId": "dijkstra-shortest-path" },
+      "i18n": {
+        "tr": {
+          "name": "Dijkstra En Kısa Yol Algoritması",
+          "signals": "Negatif olmayan kenar ağırlıklarına sahip yönlü/yönsüz graflarda tek kaynaktan en kısa maliyet.",
+          "properties": "Min-Heap (PriorityQueue) ile en küçük kesinleşmemiş mesafeyi seçip komşuları gevşetir (relax).",
+          "pitfall": "Negatif kenar ağırlıkları açgözlü kesinleştirme varsayımını bozar; negatif ağırlıkta Bellman-Ford gerekir."
+        },
+        "en": {
+          "name": "Dijkstra's Shortest Path",
+          "signals": "Single-source minimum cost path in directed or undirected graphs with non-negative edge weights.",
+          "properties": "Greedily extracts the closest unsettled vertex from a Min-Heap and relaxes outgoing edges.",
+          "pitfall": "Fails when negative edge weights exist because finalized distances could still decrease later."
+        }
+      }
+    },
+    {
+      "id": "guide-kahn-toposort",
+      "topic": "graphs-trees",
+      "frequency": "high",
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "algoRef": { "conceptId": "graphs-strings", "algoId": "topological-sort-kahn" },
+      "i18n": {
+        "tr": {
+          "name": "Topolojik Sıralama (Kahn Algoritması)",
+          "signals": "Ders önkoşulları, derleme bağımlılık sıralaması ve yönlü grafta döngü (cycle) olup olmadığının tespiti.",
+          "properties": "Giriş derecesi (in-degree) 0 olan düğümleri kuyruğa alır; işlenen komşuların derecesini azaltır.",
+          "pitfall": "Çıktı listesinin uzunluğu V'den küçük kalırsa grafta kesinlikle bir yönlü döngü vardır."
+        },
+        "en": {
+          "name": "Topological Sort (Kahn's Algorithm)",
+          "signals": "Course prerequisites, task build scheduling, and cycle detection in directed graphs (DAG validation).",
+          "properties": "Starts a BFS queue with in-degree 0 vertices and decrements neighbor in-degrees as nodes complete.",
+          "pitfall": "If fewer than V nodes are popped, a directed cycle exists — always verify processedCount === V."
+        }
+      }
+    },
+    {
+      "id": "guide-union-find",
+      "topic": "datastructures",
+      "frequency": "high",
+      "time": "O(α(n))",
+      "space": "O(n)",
+      "algoRef": { "conceptId": "datastructures", "algoId": "union-find-dsu" },
+      "i18n": {
+        "tr": {
+          "name": "Union-Find (Ayrık Kümeler / DSU)",
+          "signals": "Dinamik bağlantı ekleme, yönsüz grafta döngü tespiti, Kruskal MST ve bileşen birleştirme.",
+          "properties": "Yol sıkıştırma (path compression) + boyuta/sıraya göre birleştirme ile neredeyse O(1) sürede çalışır.",
+          "pitfall": "Sadece bir optimizasyonu uygulamak veya union sırasında köklerin zaten eşit olduğunu kontrol etmemek performansı/doğruluğu bozar."
+        },
+        "en": {
+          "name": "Union-Find (Disjoint Set Union)",
+          "signals": "Dynamic connectivity queries, undirected cycle detection, Kruskal's MST, and merging equivalence groups.",
+          "properties": "Combining path compression with union by rank/size gives amortized O(α(n)) inverse-Ackermann time.",
+          "pitfall": "Always check rootA !== rootB before decrementing component count or updating subtree sizes."
+        }
+      }
+    },
+    {
+      "id": "guide-monotonic-stack",
+      "topic": "datastructures",
+      "frequency": "very-high",
+      "time": "O(n)",
+      "space": "O(n)",
+      "algoRef": { "conceptId": "advanced-patterns", "algoId": "monotonic-stack-next-greater" },
+      "i18n": {
+        "tr": {
+          "name": "Monotonik Yığın (Monotonic Stack)",
+          "signals": "Sonraki/önceki en büyük veya en küçük eleman, günlük sıcaklıklar ve histogramdaki en büyük dikdörtgen.",
+          "properties": "İçerideki while döngüsüne rağmen her indeks yığına en fazla 1 kez girip 1 kez çıktığı için amortize O(n) sürer.",
+          "pitfall": "Yığına değerlerin kendisi yerine indeksleri koymak, iki eleman arasındaki mesafeyi (gün/genişlik) hesaplamayı kolaylaştırır."
+        },
+        "en": {
+          "name": "Monotonic Stack",
+          "signals": "Next/previous greater or smaller element, daily temperatures, and largest rectangle in histogram.",
+          "properties": "Runs in O(n) amortized time because each index is pushed and popped at most once.",
+          "pitfall": "Push indices rather than values so span widths or circular wrap-around offsets stay trivial to compute."
+        }
+      }
+    },
+    {
+      "id": "guide-heap-top-k",
+      "topic": "datastructures",
+      "frequency": "very-high",
+      "time": "O(n log k)",
+      "space": "O(k)",
+      "algoRef": { "conceptId": "datastructures", "algoId": "min-heap-push" },
+      "i18n": {
+        "tr": {
+          "name": "Binary Heap / Öncelik Kuyruğu (Top-K)",
+          "signals": "Veri akışında medyan, en büyük/küçük K eleman, K sıralı listeyi birleştirme ve olay planlama.",
+          "properties": "Boyutu K ile sınırlı Min-Heap tutarak en büyük K elemanı O(n log k) zaman ve O(k) bellekle bulur.",
+          "pitfall": "En büyük K eleman için Max-Heap yerine boyutu K olan Min-Heap kullanılmalıdır ki en küçük aday O(1)'de görülsün."
+        },
+        "en": {
+          "name": "Binary Heap / Priority Queue (Top-K)",
+          "signals": "Streaming Top-K largest/smallest elements, K-way merge, and dual-heap running median.",
+          "properties": "Maintaining a Min-Heap of fixed size K finds the Top-K largest elements in O(n log k) time and O(k) space.",
+          "pitfall": "Use a size-K Min-Heap (not Max-Heap) for Top-K largest so the threshold element sits at the root."
+        }
+      }
+    },
+    {
+      "id": "guide-sorting-tradeoffs",
+      "topic": "sorting-searching",
+      "frequency": "high",
+      "time": "O(n log n)",
+      "space": "O(1) - O(n)",
+      "algoRef": { "conceptId": "sorting", "algoId": "merge-sort" },
+      "i18n": {
+        "tr": {
+          "name": "Sıralama Tercihleri (Merge / Quick / Timsort)",
+          "signals": "Kararlılık (stability) gereksinimi, en kötü durum garantisi, önbellek dostu yerinde sıralama ve bağlı liste sıralaması.",
+          "properties": "Merge Sort kararlı ve garantili O(n log n) sunar (O(n) alan); QuickSort yerinde O(log n) yığın kullanır; Timsort gerçek veride çok hızlıdır.",
+          "pitfall": "Sıralı bir dizide son elemanı pivot seçen QuickSort O(n²) zamana düşer; rastgele veya median-of-three pivot gerekir."
+        },
+        "en": {
+          "name": "Sorting Trade-offs (Merge / Quick / Timsort)",
+          "signals": "Stability requirements, worst-case latency guarantees, in-place cache locality, or sorting linked lists.",
+          "properties": "Merge Sort is stable and strictly O(n log n) with O(n) buffer; QuickSort is cache-friendly in-place O(n log n) avg; Timsort exploits existing runs.",
+          "pitfall": "Deterministic endpoint pivots degrade QuickSort to O(n²) on already-sorted inputs; use randomized pivots or Introsort."
+        }
+      }
+    },
+    {
+      "id": "guide-intervals",
+      "topic": "dp-greedy",
+      "frequency": "very-high",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "algoRef": { "conceptId": "advanced-patterns", "algoId": "merge-intervals" },
+      "i18n": {
+        "tr": {
+          "name": "Aralık Desenleri (Merge & Greedy Scheduling)",
+          "signals": "Çakışan toplantıları birleştirme, minimum toplantı odası sayısı, maksimum çakışmayan aralık seçimi.",
+          "properties": "Birleştirme (Merge) problemlerinde başlangıca göre; maksimum adet seçme (Scheduling) problemlerinde bitişe göre sıralanır.",
+          "pitfall": "Aralıkları birleştirirken bitiş değerini doğrudan curr.end yapmak yerine max(lastEnd, curr.end) alınmalıdır."
+        },
+        "en": {
+          "name": "Interval Patterns (Merge vs Scheduling)",
+          "signals": "Merging overlapping intervals, minimum meeting rooms, or selecting maximum non-overlapping tasks.",
+          "properties": "Sort by start time for merging intervals; sort by earliest end time for maximizing non-overlapping intervals.",
+          "pitfall": "When merging nested intervals, update end with max(lastEnd, curr.end) rather than overwriting with curr.end."
+        }
+      }
+    },
+    {
+      "id": "guide-dp-core",
+      "topic": "dp-greedy",
+      "frequency": "very-high",
+      "time": "O(n) - O(n*W)",
+      "space": "O(n) - O(W)",
+      "algoRef": { "conceptId": "dynamic-greedy", "algoId": "knapsack-01-dp" },
+      "i18n": {
+        "tr": {
+          "name": "Temel Dinamik Programlama (Knapsack / Kadane / LCS)",
+          "signals": "Örtüşen alt problemler, 'toplam kaç farklı yol', 'minimum/maksimum maliyet' veya ardışık olmayan seçim kararları.",
+          "properties": "Durum tanımı + geçiş bağıntısı + taban durumundan oluşur; 0/1 Knapsack tek boyuta indirgendiğinde kapasite tersten döner.",
+          "pitfall": "1B 0/1 Knapsack'te döngüyü ileri yönde kurmak aynı eşyanın birden fazla kez alınmasına (Unbounded Knapsack) yol açar."
+        },
+        "en": {
+          "name": "Core Dynamic Programming (Knapsack / Kadane / LCS)",
+          "signals": "Overlapping subproblems asking for optimal cost or total number of ways where greedy choice fails.",
+          "properties": "Built from state definition, recurrence transition, and base cases; 1D 0/1 Knapsack iterates capacity backward.",
+          "pitfall": "Iterating capacity forward in 1D 0/1 Knapsack accidentally allows reusing the same item (Unbounded Knapsack)."
+        }
+      }
+    },
+    {
+      "id": "guide-backtracking",
+      "topic": "graphs-trees",
+      "frequency": "high",
+      "time": "O(2^n) / O(n!)",
+      "space": "O(n)",
+      "algoRef": { "conceptId": "trees-backtracking", "algoId": "backtracking-subsets" },
+      "i18n": {
+        "tr": {
+          "name": "Geri İzleme (Backtracking)",
+          "signals": "Tüm alt kümeleri, permütasyonları, kombinasyon toplamlarını veya geçerli parantez/N-Queens dizilimlerini üretme.",
+          "properties": "Seç (choose) -> özyinele (explore) -> geri al (unchoose) şablonuyla karar ağacını dallanıp budayarak gezer.",
+          "pitfall": "Sonuç listesine mevcut yolun kopyasını (snapshot) eklememek, sonraki pop işlemlerinin kayıtlı sonucu silmesine neden olur."
+        },
+        "en": {
+          "name": "Backtracking (Choose-Explore-Unchoose)",
+          "signals": "Generating all subsets, permutations, combination sums, N-Queens, or constraint-satisfaction paths.",
+          "properties": "Follows the choose -> recurse -> unchoose template with pruning to explore the decision tree.",
+          "pitfall": "Appending the mutable path by reference instead of a copy causes later pops to mutate stored results."
+        }
+      }
+    },
+    {
+      "id": "guide-bit-manipulation",
+      "topic": "complexity",
+      "frequency": "high",
+      "time": "O(set bits)",
+      "space": "O(1)",
+      "algoRef": { "conceptId": "graphs-strings", "algoId": "brian-kernighan-popcount" },
+      "i18n": {
+        "tr": {
+          "name": "Bit Manipülasyonu (XOR & Kernighan Popcount)",
+          "signals": "Ek bellek olmadan tekil sayıyı bulma, 2'nin kuvveti testi, bit maskesiyle alt küme temsil etme ve 1 bitlerini sayma.",
+          "properties": "`n & (n - 1)` ifadesi her adımda en sağdaki 1 bitini söndürür; `a ^ a = 0` özelliği ise çiftleri eler.",
+          "pitfall": "C/C++/Java'da 31-bit kaydırma veya negatif sayılarda sağa kaydırma (>> vs >>>) işaret biti taşması üretebilir."
+        },
+        "en": {
+          "name": "Bit Manipulation (XOR & Kernighan Popcount)",
+          "signals": "Finding single numbers in O(1) space, power-of-two checks, bitmask DP states, and counting set bits.",
+          "properties": "`n & (n - 1)` clears the lowest set bit in O(k) steps; `a ^ a = 0` cancels duplicate pairs.",
+          "pitfall": "Shifting signed integers >= 31 bits or confusing arithmetic (`>>`) vs logical (`>>>`) shift causes subtle bugs."
+        }
+      }
+    },
+    {
+      "id": "guide-fast-pow-gcd",
+      "topic": "complexity",
+      "frequency": "high",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "algoRef": { "conceptId": "graphs-strings", "algoId": "gcd-euclidean-fast-pow" },
+      "i18n": {
+        "tr": {
+          "name": "Hızlı Üs Alma & Öklid EBOB (Binary Exponentiation)",
+          "signals": "Çok büyük üslerin modüler hesabı, kesir sadeleştirme, ızgara adım periyodu ve logaritmik tekrarlama ilişkileri.",
+          "properties": "Üssü her adımda yarıya bölerek O(n) çarpma yerine O(log n) adımda sonucu hesaplar.",
+          "pitfall": "Modüler çarpmada 32-bit int sınırını aşmamak için ara çarpımları 64-bit (`long` / `long long`) tutmak gerekir."
+        },
+        "en": {
+          "name": "Binary Exponentiation & Euclidean GCD",
+          "signals": "Large modular powers `pow(x, n) % M`, fraction normalization, cycle periods, and O(log n) recurrence steps.",
+          "properties": "Squares the base and halves the exponent each iteration to drop runtime from O(n) to O(log n).",
+          "pitfall": "Intermediate products `(a * b) % mod` can overflow 32-bit ints in C/Java unless cast to 64-bit."
+        }
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-dijkstra-negative-weights",
+      "topic": "graphs-trees",
+      "difficulty": "medium",
+      "correctIndex": 1,
+      "i18n": {
+        "tr": {
+          "prompt": "Standart Dijkstra algoritması neden negatif ağırlıklı kenarlar içeren bir grafta yanlış en kısa yol üretebilir?",
+          "options": [
+            "Min-Heap veri yapısı negatif sayıları sıralayamaz.",
+            "Bir düğümün kesinleştiği anda mesafesinin bir daha küçülmeyeceğini varsayar; ancak sonraki negatif kenar bu yolu daha ucuz yapabilir.",
+            "Dijkstra yalnızca yönsüz graflarda çalışır.",
+            "Negatif ağırlıklar zaman karmaşıklığını üstel O(2^V) seviyesine çıkarır."
+          ],
+          "whyCorrect": "Dijkstra açgözlü bir stratejiyle kuyruktan çektiği en yakın düğümün mesafesini kesinleşmiş sayar; fakat ilerideki bir negatif kenar daha uzak bir yoldan dönüp o düğümün maliyetini düşürebilir.",
+          "whyWrong": {
+            "0": "Yanlış: Min-Heap tamsayıları işaretinden bağımsız olarak kolayca sıralar; sorun veri yapısında değil algoritmanın açgözlü varsayımındadır.",
+            "2": "Yanlış: Dijkstra hem yönlü hem de yönsüz graflarda kenar ağırlıkları >= 0 olduğu sürece eksiksiz çalışır.",
+            "3": "Yanlış: Sorun çalışma süresi değil doğruluğudur; ayrıca visited kontrolü olan standart Dijkstra sonsuz döngüye veya O(2^V)'ye değil yanlış cevaba gider."
+          }
+        },
+        "en": {
+          "prompt": "Why can standard Dijkstra's algorithm return an incorrect shortest path when a graph contains negative edge weights?",
+          "options": [
+            "A Min-Heap cannot compare or order negative numbers.",
+            "It greedily assumes a vertex's settled distance can never be reduced later, which a downstream negative edge can violate.",
+            "Dijkstra only supports undirected graphs.",
+            "Negative weights automatically force Dijkstra into O(2^V) exponential time."
+          ],
+          "whyCorrect": "Once Dijkstra pops the closest unsettled node, it treats that distance as final; a later negative edge along another path could still lower that distance.",
+          "whyWrong": {
+            "0": "Incorrect: Priority queues compare signed numbers normally; the flaw lies in the greedy invariant, not heap ordering.",
+            "2": "Incorrect: Dijkstra works on both directed and undirected graphs as long as all edge weights are non-negative.",
+            "3": "Incorrect: The core failure is incorrectness, not exponential runtime; Dijkstra with visited checks fails to re-relax settled nodes."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-sliding-window-negatives",
+      "topic": "arrays-window",
+      "difficulty": "medium",
+      "correctIndex": 2,
+      "i18n": {
+        "tr": {
+          "prompt": "Hem pozitif hem negatif tamsayılar içeren bir dizide toplamı tam olarak K olan kesintisiz alt dizilerin sayısını bulmak için en doğru O(n) yaklaşım hangisidir?",
+          "options": [
+            "Klasik Sliding Window (toplam > K olunca sol işaretçiyi kaydır)",
+            "Diziyi küçükten büyüğe sıralayıp Two-Pointer kullanmak",
+            "Önek Toplamı (Prefix Sum) ve frekans HashMap'i kullanmak",
+            "Greedy olarak her adımda en büyük elemanı seçmek"
+          ],
+          "whyCorrect": "Önek Toplamı + HashMap negatif sayılarda da bozulmaz; currSum - k değerinin geçmiş frekansını toplayarak O(n) zamanda kesin sayıyı bulur.",
+          "whyWrong": {
+            "0": "Yanlış: Negatif sayılar varken pencere genişledikçe toplam artmak zorunda değildir; toplam > K olunca solu küçültmek geçerli alt dizileri atlar.",
+            "1": "Yanlış: Diziyi sıralamak elemanların orijinal komşuluk sırasını bozar; artık kesintisiz alt diziler (subarray) bulunamaz.",
+            "3": "Yanlış: Alt dizi sayma problemi bir optimizasyon değil sayım problemidir; açgözlü seçim burada geçersizdir."
+          }
+        },
+        "en": {
+          "prompt": "What is the optimal O(n) strategy to count contiguous subarrays summing to K when the array may contain negative integers?",
+          "options": [
+            "Standard Sliding Window (shrink left whenever sum > K)",
+            "Sort the array and apply converging Two Pointers",
+            "Prefix Sum combined with a frequency HashMap",
+            "Greedily pick the largest elements at each step"
+          ],
+          "whyCorrect": "Prefix Sum + HashMap makes no monotonicity assumptions: adding the recorded frequency of (currSum - k) handles negative and positive numbers in O(n) time.",
+          "whyWrong": {
+            "0": "Incorrect: With negative values, expanding a window can decrease the sum and shrinking can increase it, breaking sliding-window invariants.",
+            "1": "Incorrect: Sorting destroys the original contiguous positions required for subarrays.",
+            "3": "Incorrect: Counting all valid subarrays cannot be solved via a local greedy rule."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-knapsack-backward-loop",
+      "topic": "dp-greedy",
+      "difficulty": "hard",
+      "correctIndex": 0,
+      "i18n": {
+        "tr": {
+          "prompt": "0/1 Knapsack problemi 2 boyutlu tablodan 1 boyutlu dp[w] dizisine indirgendiğinde, kapasite döngüsü neden büyükten küçüğe (W -> weight[i]) çalıştırılır?",
+          "options": [
+            "Aynı eşyanın mevcut iterasyonda birden fazla kez kullanılmasını engellemek için",
+            "Önbellek (CPU cache) yazma hızını artırmak için",
+            "dp[0] taban durumunun üzerine yazılmasını önlemek için",
+            "Açgözlü olarak önce en ağır eşyaları seçmek için"
+          ],
+          "whyCorrect": "Kapasiteyi tersten güncellemek, dp[w - weight[i]] değerinin hâlâ bir önceki satıra (eşya olmadan önceki duruma) ait kalmasını sağlar ve her eşyanın en fazla 1 kez seçilmesini garanti eder.",
+          "whyWrong": {
+            "1": "Yanlış: Gerçekte ileri tarama donanım önbelleğiyle daha uyumludur; geri döngü performans için değil matematiksel doğruluk için zorunludur.",
+            "2": "Yanlış: Döngü sınırı weight[i] >= 1 olduğu sürece dp[0] zaten güncellenmez; yönün sebebi dp[w - weight[i]] bağımlılığıdır.",
+            "3": "Yanlış: Bu döngü eşya ağırlıklarına göre değil çanta kapasitesine göre ilerler; DP açgözlü seçim yapmaz."
+          }
+        },
+        "en": {
+          "prompt": "When space-optimizing 0/1 Knapsack into a 1D dp[w] array, why must the capacity loop iterate backward from W down to weight[i]?",
+          "options": [
+            "To prevent using the same item multiple times in the current iteration",
+            "Purely to improve CPU cache line prefetching",
+            "To avoid overwriting the dp[0] base case",
+            "To greedily prioritize heavier items first"
+          ],
+          "whyCorrect": "Iterating backward ensures dp[w - weight[i]] still reflects the previous row (before the current item was considered), enforcing at-most-once usage.",
+          "whyWrong": {
+            "1": "Incorrect: Forward iteration is actually more cache-friendly; backward iteration is required strictly for transition correctness.",
+            "2": "Incorrect: As long as item weights are positive, w stops at weight[i] and never touches dp[0] anyway.",
+            "3": "Incorrect: The loop iterates over knapsack capacity, not items, and DP evaluates all combinations rather than greedy picks."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-lru-cache-structures",
+      "topic": "datastructures",
+      "difficulty": "medium",
+      "correctIndex": 3,
+      "i18n": {
+        "tr": {
+          "prompt": "Hem get(key) hem de put(key, value) işlemlerini en kötü/ortalama O(1) zamanda yapan bir LRU Cache tasarımında hangi iki veri yapısı birlikte kullanılır?",
+          "options": [
+            "Binary Search Tree (BST) ve Stack",
+            "HashMap ve Tek Yönlü Bağlı Liste (Singly Linked List)",
+            "Min-Heap ve Dinamik Dizi",
+            "HashMap ve Çift Yönlü Bağlı Liste (Doubly Linked List)"
+          ],
+          "whyCorrect": "HashMap anahtardan düğüme O(1) erişim sağlar; Çift Yönlü Bağlı Liste ise prev işaretçisi sayesinde ortadaki herhangi bir düğümü O(1) sürede çıkarıp başa taşımayı mümkün kılar.",
+          "whyWrong": {
+            "0": "Yanlış: BST işlemleri O(log n) sürer ve Stack yalnızca en üstteki elemana O(1) erişim verir.",
+            "1": "Yanlış: Tek yönlü bağlı listede verilen bir düğümü ortadan silmek için bir önceki düğümü bulmak gerekir, bu da O(n) tarama demektir.",
+            "2": "Yanlış: Min-Heap'te bir anahtarın kullanım zamanını güncellemek ve dizi ortasından silmek O(1) değildir."
+          }
+        },
+        "en": {
+          "prompt": "Which pair of data structures backs a classic LRU Cache to achieve O(1) time for both get(key) and put(key, value)?",
+          "options": [
+            "Binary Search Tree (BST) and a Stack",
+            "HashMap and a Singly Linked List",
+            "Min-Heap and a Dynamic Array",
+            "HashMap and a Doubly Linked List"
+          ],
+          "whyCorrect": "The HashMap provides O(1) lookup from key to list node, while the Doubly Linked List uses prev/next pointers to detach and promote any node in O(1) time.",
+          "whyWrong": {
+            "0": "Incorrect: BST lookups take O(log n), and a Stack does not allow O(1) middle-node removal.",
+            "1": "Incorrect: Removing an arbitrary node from a Singly Linked List requires locating its predecessor in O(n) time.",
+            "2": "Incorrect: Searching or updating an arbitrary key inside a Min-Heap or shifting a Dynamic Array breaks O(1) bounds."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-top-k-largest-heap",
+      "topic": "datastructures",
+      "difficulty": "easy",
+      "correctIndex": 1,
+      "i18n": {
+        "tr": {
+          "prompt": "Çok büyük (ör. 10 milyon elemanlı) bir akıştan en büyük K=50 elemanı en düşük bellek ve optimal zamanla çıkarmak için hangi yapı tercih edilir?",
+          "options": [
+            "Boyutu N olan bir Max-Heap kurup 50 kez pop yapmak",
+            "Boyutu K=50 ile sınırlandırılmış bir Min-Heap kullanmak",
+            "Tüm elemanları QuickSort ile sıralayıp son 50 elemanı almak",
+            "Tek yönlü bağlı listeyi sürekli sıralı tutmak"
+          ],
+          "whyCorrect": "K boyutlu Min-Heap sadece O(k) bellek kullanır; yeni gelen eleman kök (en küçük aday) ile O(1)'de kıyaslanır ve yalnızca daha büyükse O(log k) sürede eklenir. Toplam süre O(n log k) olur.",
+          "whyWrong": {
+            "0": "Yanlış: Tüm N=10M elemanı bellekte Max-Heap içine almak O(n) bellek gerektirir ve akış (streaming) senaryosuna uymaz.",
+            "2": "Yanlış: QuickSort O(n) bellek ve O(n log n) zaman harcar; k << n iken gereksiz maliyetlidir ve akış verisinde tüm veriyi beklemek gerekir.",
+            "3": "Yanlış: Bağlı listeyi sıralı tutmak her eklemede O(k) arama gerektirir (toplam O(n*k)) ve büyük K için O(n log k)'dan yavaştır."
+          }
+        },
+        "en": {
+          "prompt": "To find the top K=50 largest elements from a massive 10-million-item stream with minimal memory, which approach is best?",
+          "options": [
+            "Build an N-element Max-Heap and pop 50 times",
+            "Maintain a Min-Heap capped at size K=50",
+            "QuickSort all 10 million items and slice the last 50",
+            "Keep a sorted linked list of size 50"
+          ],
+          "whyCorrect": "A size-K Min-Heap keeps memory at O(k) and holds the K largest seen so far; its root is the smallest of the top K, allowing O(n log k) streaming updates.",
+          "whyWrong": {
+            "0": "Incorrect: Storing all N elements in a Max-Heap requires O(n) memory and cannot stream with bounded RAM.",
+            "2": "Incorrect: Full sorting takes O(n log n) time and O(n) storage rather than O(n log k) and O(k).",
+            "3": "Incorrect: Inserting into a sorted linked list takes O(k) linear search per item, yielding O(n*k) total time."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-bfs-visited-timing",
+      "topic": "graphs-trees",
+      "difficulty": "medium",
+      "correctIndex": 0,
+      "i18n": {
+        "tr": {
+          "prompt": "Graf veya ızgara üzerinde BFS yazarken düğümler neden kuyruktan çıkarılırken (pop) değil de kuyruğa eklenirken (push) visited olarak işaretlenmelidir?",
+          "options": [
+            "Aynı düğümün birden fazla komşu tarafından kuyruğa defalarca eklenmesini (tekrar patlamasını) önlemek için",
+            "Kuyruktaki elemanların ters sırayla çıkmasını sağlamak için",
+            "BFS'i derinlik öncelikli aramaya (DFS) dönüştürmek için",
+            "Kenar ağırlıklarını otomatik olarak küçükten büyüğe sıralamak için"
+          ],
+          "whyCorrect": "Visited işareti pop anında atılırsa, bir düğüm kuyrukta beklerken başka komşular tarafından tekrar kuyruğa itilebilir ve yoğun graflarda/ızgaralarda bellek limitini (MLE/TLE) aşar.",
+          "whyWrong": {
+            "1": "Yanlış: Kuyruk her zaman FIFO düzeniyle çalışır; visited zamanlaması çıkış sırasını tersine çevirmez.",
+            "2": "Yanlış: Visited işaretlemesi kuyruk davranışını LIFO yığına dönüştürmez.",
+            "3": "Yanlış: BFS ağırlıksız graflarda katman sırasını korur, ağırlık sıralaması yapmaz."
+          }
+        },
+        "en": {
+          "prompt": "When implementing BFS on a graph or grid, why must a node be marked as visited when it is enqueued rather than when it is dequeued?",
+          "options": [
+            "To prevent multiple neighbors from pushing the same node into the queue repeatedly",
+            "To reverse the dequeue order of elements",
+            "To convert BFS traversal into DFS",
+            "To automatically sort edge weights in ascending order"
+          ],
+          "whyCorrect": "If marked only upon dequeue, a pending node can be re-added by several adjacent nodes before it is popped, causing duplicate queue blowup (MLE/TLE).",
+          "whyWrong": {
+            "1": "Incorrect: Marking visited does not alter FIFO queue ordering.",
+            "2": "Incorrect: A FIFO queue always performs BFS regardless of when visited is flipped.",
+            "3": "Incorrect: BFS handles unweighted hop distances and never sorts edge weights."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-binary-search-overflow",
+      "topic": "sorting-searching",
+      "difficulty": "easy",
+      "correctIndex": 2,
+      "i18n": {
+        "tr": {
+          "prompt": "C, C++ ve Java gibi sabit genişlikli tamsayı kullanan dillerde Binary Search orta noktasını `mid = (l + r) / 2` yerine `mid = l + (r - l) / 2` yazmanın temel nedeni nedir?",
+          "options": [
+            "Bölme işleminin kayan noktalı (float) sayı döndürmesini sağlamak için",
+            "Dizide negatif indekslerin de taranabilmesi için",
+            "l ve r büyük olduğunda `l + r` toplamının 32-bit signed int sınırını aşmasını (overflow) önlemek için",
+            "Arama uzayını her adımda 3 parçaya bölmek için"
+          ],
+          "whyCorrect": "`l` ve `r` INT_MAX'e yakın olduğunda `l + r` taşarak negatif sayıya döner ve hatalı indekse erişilir; `l + (r - l) / 2` hiçbir ara değerin `r`'yi aşmamasını sağlar.",
+          "whyWrong": {
+            "0": "Yanlış: İndeks hesaplaması her iki formülde de tamsayı bölmesi olmalıdır; float üretmesi istenmez.",
+            "1": "Yanlış: Dizi indeksleri negatif değildir; fark alma işlemi taşmayı engellemek içindir.",
+            "3": "Yanlış: Her iki ifade de aralığı 2 parçaya böler (mid aynı indeksidir)."
+          }
+        },
+        "en": {
+          "prompt": "In languages with fixed-width integers (C, C++, Java), why is `mid = l + (r - l) / 2` preferred over `mid = (l + r) / 2`?",
+          "options": [
+            "To force floating-point division",
+            "To support negative array indices",
+            "To prevent `l + r` from overflowing 32-bit signed int bounds when both are large",
+            "To split the array into three equal parts"
+          ],
+          "whyCorrect": "When `l + r` exceeds INT_MAX (2^31 - 1), it wraps around to a negative index; `l + (r - l) / 2` never creates an intermediate value larger than `r`.",
+          "whyWrong": {
+            "0": "Incorrect: Integer division is desired for indexing; floating-point numbers are invalid indices.",
+            "1": "Incorrect: Standard C/Java arrays are 0-indexed and non-negative.",
+            "3": "Incorrect: Both formulas compute the same midpoint splitting the range in two."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-greedy-interval-end",
+      "topic": "dp-greedy",
+      "difficulty": "medium",
+      "correctIndex": 3,
+      "i18n": {
+        "tr": {
+          "prompt": "Çakışmayan maksimum sayıda toplantı/aralık seçmek (Interval Scheduling) için açgözlü algoritma aralıkları hangi kritere göre sıralar?",
+          "options": [
+            "Başlangıç zamanına (start) göre artan sırada",
+            "Aralık uzunluğuna (end - start) göre artan sırada",
+            "Başlangıç zamanına göre azalan sırada",
+            "Bitiş zamanına (end) göre artan sırada"
+          ],
+          "whyCorrect": "En erken biten aralığı seçmek, kalan zaman ufkunu olabildiğince geniş tutarak sonraki aralıklar için maksimum yer bırakır.",
+          "whyWrong": {
+            "0": "Yanlış: Çok erken başlayıp tüm günü kaplayan tek bir toplantıyı seçmek diğer tüm kısa toplantıları dışlayabilir.",
+            "1": "Yanlış: En kısa süreli aralık iki komşu toplantının tam ortasına denk gelip her ikisini birden bloke edebilir.",
+            "2": "Yanlış: Bitiş yerine azalan başlangıç sırası sonraki seçenekleri optimize etmez (aynı karşı-örneklerle bozulur)."
+          }
+        },
+        "en": {
+          "prompt": "To select the maximum number of non-overlapping intervals (Interval Scheduling), how should a greedy algorithm sort the intervals?",
+          "options": [
+            "Ascending by start time",
+            "Ascending by interval duration (end - start)",
+            "Descending by start time",
+            "Ascending by earliest end time"
+          ],
+          "whyCorrect": "Choosing the interval that finishes earliest frees the resource as soon as possible, leaving maximal room for all remaining intervals.",
+          "whyWrong": {
+            "0": "Incorrect: An interval starting earliest might span the entire day and block dozens of shorter intervals.",
+            "1": "Incorrect: The shortest interval can straddle the boundary between two consecutive intervals and eliminate both.",
+            "2": "Incorrect: Sorting descending by start time without an earliest-start/latest-start symmetry proof isn't standard and mixing directions fails easily."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-quicksort-worst-case",
+      "topic": "sorting-searching",
+      "difficulty": "easy",
+      "correctIndex": 1,
+      "i18n": {
+        "tr": {
+          "prompt": "Pivot olarak her zaman son elemanı seçen klasik QuickSort algoritması hangi durumda O(n²) en kötü zaman karmaşıklığına düşer?",
+          "options": [
+            "Dizi tamamen rastgele karıştırıldığında",
+            "Dizi zaten sıralı veya ters sıralı olduğunda",
+            "Eleman sayısı 2'nin tam kuvveti olduğunda",
+            "Tüm elemanlar birbirinden tamamen farklı olduğunda"
+          ],
+          "whyCorrect": "Sıralı veya ters sıralı dizide son eleman her seferinde en büyük/en küçük olur; bölümleme diziyi 0 ve (n-1) boyutlu dengesiz parçalara böldüğü için n özyineleme derinliği oluşur.",
+          "whyWrong": {
+            "0": "Yanlış: Rastgele permütasyonlarda bölümlemeler ortalama dengeli olur ve beklenen süre O(n log n) olarak gerçekleşir.",
+            "2": "Yanlış: Eleman sayısının 2'nin kuvveti olması bölme dengesini bozmaz; belirleyici olan pivot seçiminin sıralamaya göre konumu ve tekrarlardır.",
+            "3": "Yanlış: Tüm elemanların farklı olması QuickSort'un ideal durumudur; aksine çok sayıda eşit eleman varsa 3-way partition gerekebilir."
+          }
+        },
+        "en": {
+          "prompt": "When does standard QuickSort that always picks the last element as the pivot degrade to O(n²) worst-case time?",
+          "options": [
+            "When the array is uniformly randomly shuffled",
+            "When the input array is already sorted or reverse-sorted",
+            "When the array length is a power of two",
+            "When all array elements are strictly distinct"
+          ],
+          "whyCorrect": "On sorted or reverse-sorted arrays, the last element is always an extremum, creating maximally skewed (0 and n-1) partitions at all n recursion levels.",
+          "whyWrong": {
+            "0": "Incorrect: Random order produces balanced partitions on average, running in expected O(n log n) time.",
+            "2": "Incorrect: Powers of two do not cause skewed pivots; pivot rank relative to subarray values does.",
+            "3": "Incorrect: Distinct elements actually avoid duplicate-key partition skew; sorted order is what trips endpoint pivots."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-monotonic-stack-amortized",
+      "topic": "complexity",
+      "difficulty": "medium",
+      "correctIndex": 2,
+      "i18n": {
+        "tr": {
+          "prompt": "Monotonik Yığın (Next Greater Element) algoritması bir for döngüsü içinde while döngüsü barındırmasına rağmen neden O(n²) değil de O(n) zamanda çalışır?",
+          "options": [
+            "While döngüsü en fazla log(n) kez çalışır.",
+            "Dizi her iterasyonda yarıya bölünür.",
+            "Dizideki her eleman yığına en fazla 1 kez eklenir (push) ve en fazla 1 kez çıkarılır (pop).",
+            "Derleyici iç içe döngüyü paralel iş parçacıklarına ayırır."
+          ],
+          "whyCorrect": "Amortize analizde toplam pop sayısı toplam push sayısını (N) asla geçemez; dolayısıyla tüm yürütme boyunca toplam push + pop işlemi en fazla 2N = O(n) olur.",
+          "whyWrong": {
+            "0": "Yanlış: Tek bir adımda while döngüsü N-1 elemanı birden pop edebilir; sınır adım başına değil toplam yığın işlemleri üzerindendir.",
+            "1": "Yanlış: Dizi ikiye bölünmez, eleman eleman baştan sona doğrusal taranır.",
+            "3": "Yanlış: Asimptotik zaman karmaşıklığı donanım paralelliğinden veya derleyici optimizasyonundan bağımsızdır."
+          }
+        },
+        "en": {
+          "prompt": "Despite having a `while` loop nested inside a `for` loop, why does a Monotonic Stack algorithm run in O(n) rather than O(n²) time?",
+          "options": [
+            "The inner while loop runs at most log(n) times on every step.",
+            "The array size shrinks by half each iteration.",
+            "Each element is pushed onto and popped from the stack at most once across the entire run.",
+            "Compilers automatically parallelize stack pops."
+          ],
+          "whyCorrect": "By amortized analysis, at most N elements are ever pushed, so across all iterations combined the inner loop can execute at most N pops — totaling <= 2N = O(n) operations.",
+          "whyWrong": {
+            "0": "Incorrect: A single outer step can actually pop up to N-1 elements, yet total pops over the whole loop still cannot exceed N.",
+            "1": "Incorrect: The array is scanned linearly without halving.",
+            "3": "Incorrect: Big-O complexity measures algorithm operation count, not compiler auto-vectorization."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-heapify-linear-time",
+      "topic": "complexity",
+      "difficulty": "hard",
+      "correctIndex": 0,
+      "i18n": {
+        "tr": {
+          "prompt": "N elemanlı rastgele bir diziyi yerinde bottom-up `heapify` (Floyd algoritması: n/2 - 1'den 0'a sift-down) ile Heap'e dönüştürmenin sıkı zaman karmaşıklığı nedir?",
+          "options": [
+            "O(n)",
+            "O(n log n)",
+            "O(log n)",
+            "O(n²)"
+          ],
+          "whyCorrect": "Düğümlerin yarısı yapraktır (0 adım), çeyreği en fazla 1 seviye iner; geometrik seri toplamı `sum(k / 2^(k+1))` yakınsadığı için toplam iş sıkı biçimde O(n)'dir.",
+          "whyWrong": {
+            "1": "Yanlış: O(n log n) sırayla boş heape N kez insert (sift-up) yapılırsa oluşur; bottom-up sift-down ise geometrik seri sayesinde O(n) sürer.",
+            "2": "Yanlış: Tek bir elemanı aşağı itmek O(log n) sürer, ancak N/2 düğüm işlendiği için toplam süre O(log n) olamaz.",
+            "3": "Yanlış: Ağacın yüksekliği log n olduğundan her düğümün işi en fazla log n'dir; bu yüzden toplam O(n²) seviyesine çıkamaz."
+          }
+        },
+        "en": {
+          "prompt": "What is the tight time complexity of building a binary heap in-place from an N-element array using bottom-up `heapify` (sift-down from n/2 - 1 to 0)?",
+          "options": [
+            "O(n)",
+            "O(n log n)",
+            "O(log n)",
+            "O(n²)"
+          ],
+          "whyCorrect": "Half of all nodes are leaves (0 work), a quarter sift down at most 1 level, and the weighted series converges tightly to <= 2N, making build-heap linear O(n).",
+          "whyWrong": {
+            "1": "Incorrect: O(n log n) applies when inserting N items one-by-one via sift-up, whereas bottom-up sift-down beats that bound at O(n).",
+            "2": "Incorrect: O(log n) is the cost of a single heap push/pop, not building a heap over N items.",
+            "3": "Incorrect: Since tree height is log(n), total work cannot reach quadratic O(n²)."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-kahn-cycle-detection",
+      "topic": "graphs-trees",
+      "difficulty": "medium",
+      "correctIndex": 3,
+      "i18n": {
+        "tr": {
+          "prompt": "V düğümlü yönlü bir grafta Kahn'ın Topolojik Sıralama algoritması çalıştırıldığında grafta bir döngü (cycle) olup olmadığı nasıl anlaşılır?",
+          "options": [
+            "Başlangıçta giriş derecesi (in-degree) 0 olan düğüm sayısı 1'den fazlaysa döngü vardır.",
+            "Kuyruk dolup taştığında döngü vardır.",
+            "Herhangi bir düğümün çıkış derecesi 2'den büyükse döngü vardır.",
+            "Algoritma bittiğinde sıraya eklenen (işlenen) toplam düğüm sayısı V'den küçükse döngü vardır."
+          ],
+          "whyCorrect": "Bir döngüdeki hiçbir düğümün giriş derecesi 0'a düşemez; bu nedenle döngüdeki ve ona bağımlı tüm düğümler kuyruğa asla giremez ve işlenen düğüm sayısı < V kalır.",
+          "whyWrong": {
+            "0": "Yanlış: Bir DAG'da (döngüsüz grafta) birbirinden bağımsız birden fazla başlangıç dersi (in-degree = 0) olması tamamen normaldir.",
+            "1": "Yanlış: Her düğüm yalnızca giriş derecesi 0'a düştüğünde 1 kez kuyruğa eklenir; kuyruk boyutu V'yi aşmaz.",
+            "2": "Yanlış: Bir kök düğümden çok sayıda bağımlı düğüme ok çıkması (out-degree > 2) döngü olduğu anlamına gelmez."
+          }
+        },
+        "en": {
+          "prompt": "When running Kahn's Topological Sort on a directed graph with V vertices, how do you detect whether the graph contains a cycle?",
+          "options": [
+            "If more than one vertex starts with in-degree 0.",
+            "If the BFS queue grows larger than V.",
+            "If any vertex has an out-degree greater than 2.",
+            "If the number of processed vertices when the queue empties is strictly less than V."
+          ],
+          "whyCorrect": "Vertices trapped in or blocked by a cycle never reach in-degree 0, so they are never enqueued; if processedCount < V, a cycle must exist.",
+          "whyWrong": {
+            "0": "Incorrect: Valid DAGs routinely have multiple independent source nodes with in-degree 0.",
+            "1": "Incorrect: Each vertex enters the queue at most once when its in-degree hits 0, so queue size never exceeds V.",
+            "2": "Incorrect: High out-degree simply indicates fan-out dependencies, not a directed cycle."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-backtracking-snapshot",
+      "topic": "graphs-trees",
+      "difficulty": "easy",
+      "correctIndex": 1,
+      "i18n": {
+        "tr": {
+          "prompt": "Alt kümeler veya permütasyonlar üreten bir Backtracking fonksiyonunda taban durumuna gelindiğinde `result.add(path)` yerine neden `result.add(new ArrayList<>(path))` (kopya/snapshot) eklenmelidir?",
+          "options": [
+            "Sonuç listesindeki elemanları alfabetik sıraya dizmek için",
+            "`path` aynı bellek referansını paylaştığı için sonraki geri alma (pop) adımlarının kayıtlı çözümü boşaltmasını önlemek için",
+            "Tekrarlı elemanları otomatik olarak silmek için",
+            "Özyineleme derinliğini yarıya indirmek için"
+          ],
+          "whyCorrect": "`path` tek bir değiştirilebilir (mutable) listedir; kopya alınmazsa geri alma sırasında yapılan silme işlemleri sonuç listesinde tutulan referansı da değiştirip tüm çıktıları `[]` yapar.",
+          "whyWrong": {
+            "0": "Yanlış: Liste kopyalamak öğelerin sırasını değiştirmez, yalnızca mevcut anlık görüntüyü izole eder.",
+            "2": "Yanlış: List kopyası kopyaları/tekrarları filtrelemez; aynı sırayla yeni bir liste nesnesi üretir.",
+            "3": "Yanlış: Özyineleme çağrı sayısı ve yığın derinliği kopya almadan bağımsızdır."
+          }
+        },
+        "en": {
+          "prompt": "In a Backtracking solver, why must you append a copy (`new ArrayList<>(path)` / `path[:]`) to `result` at the base case rather than `path` directly?",
+          "options": [
+            "To automatically sort subsets alphabetically",
+            "Because `path` is mutated by subsequent backtracking pops, which would otherwise erase previously saved entries",
+            "To deduplicate identical elements automatically",
+            "To halve the recursion call stack depth"
+          ],
+          "whyCorrect": "Storing `path` by reference means later pop/unchoose operations mutate the exact same object in `result`, typically leaving all saved answers empty `[]`.",
+          "whyWrong": {
+            "0": "Incorrect: Copying preserves the current order and performs no sorting.",
+            "2": "Incorrect: Shallow copying a list does not remove duplicates.",
+            "3": "Incorrect: Snapshot copying does not reduce the recursion tree height."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-floyd-cycle-space",
+      "topic": "datastructures",
+      "difficulty": "easy",
+      "correctIndex": 2,
+      "i18n": {
+        "tr": {
+          "prompt": "Bağlı listede döngü tespiti için Floyd'un Yavaş/Hızlı İşaretçi (Tortoise & Hare) yönteminin HashSet yöntemine göre temel üstünlüğü nedir?",
+          "options": [
+            "Sadece çift uzunluklu döngülerde daha hızlı olması",
+            "Listenin düğümlerini otomatik olarak sıralaması",
+            "Ek bellek karmaşıklığını O(n) yerine O(1) seviyesine düşürmesi",
+            "Döngü olmasa bile listenin uzunluğunu tam olarak vermesi"
+          ],
+          "whyCorrect": "HashSet ziyaret edilen N düğümü bellekte saklayarak O(n) alan harcarken, Floyd algoritması yalnızca iki işaretçi kullanarak O(1) ek bellekle döngüyü tespit eder.",
+          "whyWrong": {
+            "0": "Yanlış: Floyd algoritması döngü uzunluğu tek de olsa çift de olsa O(n) zamanda çalışır.",
+            "1": "Yanlış: Döngü tespiti bağlı listeyi değiştirmez ve sıralamaz.",
+            "3": "Yanlış: İşaretçiler döngü yoksa hızlıca null'a ulaşır ancak tek başına liste uzunluğu sayacı tutmaz."
+          }
+        },
+        "en": {
+          "prompt": "What is the main advantage of Floyd's Tortoise and Hare cycle-detection algorithm over storing visited nodes in a HashSet?",
+          "options": [
+            "It only runs faster on even-length cycles.",
+            "It automatically sorts the linked list nodes.",
+            "It reduces auxiliary space complexity from O(n) to O(1).",
+            "It returns the exact length of any non-cyclic list."
+          ],
+          "whyCorrect": "Using slow and fast pointers achieves O(n) time without allocating a HashSet, saving O(n) memory in O(1) auxiliary space.",
+          "whyWrong": {
+            "0": "Incorrect: Tortoise and Hare detects both odd and even cycle lengths in O(n) time.",
+            "1": "Incorrect: Floyd's algorithm reads pointers without mutating or sorting list structure.",
+            "3": "Incorrect: If no cycle exists, fast simply hits null without computing the exact node count."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-stable-sort-meaning",
+      "topic": "sorting-searching",
+      "difficulty": "easy",
+      "correctIndex": 0,
+      "i18n": {
+        "tr": {
+          "prompt": "Bir sıralama algoritmasının 'kararlı' (stable) olması ne anlama gelir ve popüler dillerin (Python/Java nesne sıralaması) Timsort/MergeSort kullanmasının nedeni nedir?",
+          "options": [
+            "Sıralama anahtarı eşit olan elemanların girdi dizisindeki göreceli orijinal sırasını koruması",
+            "Algoritmanın her girdide aynı bellek miktarını tüketmesi",
+            "Sıralamanın yalnızca pozitif sayılarda çalışması",
+            "Hiçbir zaman özyineleme (recursion) kullanmaması"
+          ],
+          "whyCorrect": "Çoklu kritere göre sıralamada (ör. önce şehre göre, sonra isme göre) önceki sıralama düzeninin bozulmaması için eşit anahtarlı kayıtların orijinal göreli sırası korunmalıdır.",
+          "whyWrong": {
+            "1": "Yanlış: Sabit bellek tüketimi 'yerinde' (in-place) özelliğiyle ilgilidir, kararlılıkla değil.",
+            "2": "Yanlış: Kararlılık sayı işaretleriyle değil eşit anahtarların göreli sırasıyla ilgilidir.",
+            "3": "Yanlış: Merge Sort özyinelemeli yazılabilir ve yine de tamamen kararlıdır."
+          }
+        },
+        "en": {
+          "prompt": "What does it mean for a sorting algorithm to be 'stable', and why do Python/Java default object sorts rely on Timsort/MergeSort?",
+          "options": [
+            "Elements with equal sort keys retain their original relative order from the input.",
+            "The algorithm always allocates the exact same memory size.",
+            "It only operates on positive numeric keys.",
+            "It never uses recursion under any condition."
+          ],
+          "whyCorrect": "Stability guarantees that equal-key items stay in their initial relative order, which is essential for multi-pass/multi-column sorting of objects.",
+          "whyWrong": {
+            "1": "Incorrect: Memory footprint relates to in-place vs auxiliary buffer space, not stability.",
+            "2": "Incorrect: Stability applies to any comparable keys regardless of sign.",
+            "3": "Incorrect: Merge Sort is commonly recursive yet strictly stable."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-rotated-binary-search",
+      "topic": "sorting-searching",
+      "difficulty": "medium",
+      "correctIndex": 3,
+      "i18n": {
+        "tr": {
+          "prompt": "Döndürülmüş sıralı bir dizide (Rotated Sorted Array, ör. [4,5,6,7,0,1,2]) tekrarsız elemanlarla O(log n) Binary Search yapılabilmesini sağlayan temel değişmez (invariant) nedir?",
+          "options": [
+            "Dizinin tam ortasındaki eleman her zaman en büyük elemandır.",
+            "Her iki yarı da ayrı ayrı tam tersine sıralıdır.",
+            "Aranan hedef değer mutlaka sol yarıdadır.",
+            "Dizi ikiye bölündüğünde en azından yarımlardan biri ([l..mid] veya [mid..r]) mutlaka sıralıdır."
+          ],
+          "whyCorrect": "Döndürme kırılma noktası ya sol yarıda ya da sağ yarıdadır; bu sayede diğer yarı kesinlikle sıralı kalır ve hedefin o sıralı aralıkta olup olmadığı O(1)'de test edilir.",
+          "whyWrong": {
+            "0": "Yanlış: Pivot noktası döndürme miktarına göre dizinin herhangi bir yerinde olabilir, ortada olmak zorunda değildir.",
+            "1": "Yanlış: Yarımlar tersine sıralı değil, kırılma noktasının dışında artan sıralıdır.",
+            "2": "Yanlış: Hedef eleman herhangi bir yarıda olabilir; bunu belirlemek için sıralı yarıdaki alt/üst sınır kontrol edilir."
+          }
+        },
+        "en": {
+          "prompt": "What key invariant makes O(log n) Binary Search possible in a Rotated Sorted Array with distinct values (e.g., [4,5,6,7,0,1,2])?",
+          "options": [
+            "The middle element is always the global maximum.",
+            "Both halves are strictly reverse-sorted.",
+            "The target is guaranteed to lie in the left half.",
+            "At least one of the two halves ([l..mid] or [mid..r]) is strictly sorted."
+          ],
+          "whyCorrect": "Since there is at most one rotation pivot, at least one half around `mid` is completely sorted, letting us check in O(1) whether target falls inside it.",
+          "whyWrong": {
+            "0": "Incorrect: The maximum sits right before the rotation pivot, which can be at any index.",
+            "1": "Incorrect: The segments remain sorted in ascending order, not reverse order.",
+            "2": "Incorrect: Target can be in either half; comparing against the sorted half's bounds tells us which side to discard."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-boyer-moore-verification",
+      "topic": "arrays-window",
+      "difficulty": "medium",
+      "correctIndex": 1,
+      "i18n": {
+        "tr": {
+          "prompt": "Boyer-Moore Çoğunluk Oyu (Majority Vote) algoritması O(1) bellekle aday seçtikten sonra, dizide > n/2 frekansında bir eleman olup olmadığı garanti değilse neden ikinci bir geçiş (pass) zorunludur?",
+          "options": [
+            "İlk geçiş yalnızca en büyük sayıyı bulduğu için",
+            "Çoğunluk elemanı yokken bile algoritma son kalan keyfi bir elemanı aday olarak döndüreceği için",
+            "Sayaç (count) değerini sıfırlamak için",
+            "İlk geçiş O(n log n) sürdüğünden doğrulama için"
+          ],
+          "whyCorrect": "Örneğin [1, 2, 3] dizisinde çoğunluk yoktur ama ilk geçiş `3` değerini aday çıkarır; 2. geçiş adayın gerçekten `> n/2` kez geçip geçmediğini doğrular.",
+          "whyWrong": {
+            "0": "Yanlış: Boyer-Moore maksimum değeri değil eşleşmeyenleri birbirine iptal ederek kalan adayı bulur.",
+            "2": "Yanlış: Sayacın sıfırlanması ilk geçiş içinde zaten gerçekleşir; 2. geçiş frekans doğrulaması içindir.",
+            "3": "Yanlış: Her iki geçiş de doğrusal O(n) zamanda çalışır (toplam O(n) zaman, O(1) alan)."
+          }
+        },
+        "en": {
+          "prompt": "When using Boyer-Moore Majority Vote in O(1) space, why is a second verification pass mandatory if a > n/2 majority element is NOT guaranteed to exist?",
+          "options": [
+            "Because the first pass only finds the maximum integer",
+            "Because even when no majority exists, the cancellation pass always outputs some surviving candidate",
+            "To reset the internal counter back to zero",
+            "Because the first pass runs in O(n log n)"
+          ],
+          "whyCorrect": "On an array like [1, 2, 3] with no majority, pass 1 still finishes with `3` as candidate; pass 2 counts its actual occurrences to verify count > n/2.",
+          "whyWrong": {
+            "0": "Incorrect: The algorithm cancels pairs of distinct values rather than comparing magnitudes.",
+            "2": "Incorrect: Resetting count doesn't prove frequency; counting the candidate across the array does.",
+            "3": "Incorrect: Both passes run in linear O(n) time."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-dsu-ackermann",
+      "topic": "complexity",
+      "difficulty": "medium",
+      "correctIndex": 2,
+      "i18n": {
+        "tr": {
+          "prompt": "Union-Find (DSU) veri yapısında `find` ve `union` işlemlerinin amortize O(α(n)) (pratikte sabit zaman) elde etmesi için hangi iki optimizasyon birlikte kullanılır?",
+          "options": [
+            "Binary Search ve Memoization",
+            "BFS ve Priority Queue",
+            "Yol Sıkıştırma (Path Compression) ve Boyuta/Sıraya Göre Birleştirme (Union by Rank/Size)",
+            "Çift yönlü hashing ve Dinamik yeniden boyutlandırma"
+          ],
+          "whyCorrect": "Path Compression find sırasında tüm üst düğümleri doğrudan köke bağlarken, Union by Rank/Size küçük ağacı büyüğün altına koyarak ağaç yüksekliğini minimumda tutar.",
+          "whyWrong": {
+            "0": "Yanlış: DSU ağaç ebeveyn dizisi kullanır, sıralı Binary Search ya da genel DP memoization kullanmaz.",
+            "1": "Yanlış: DSU graf gezintisi (BFS) veya heap sıralaması yapmaz.",
+            "3": "Yanlış: Bunlar HashMap yeniden boyutlandırma teknikleridir, ayrık küme optimizasyonları değildir."
+          }
+        },
+        "en": {
+          "prompt": "Which pair of optimizations gives Union-Find (DSU) its near-constant amortized O(α(n)) time per operation?",
+          "options": [
+            "Binary Search and Memoization",
+            "BFS and a Priority Queue",
+            "Path Compression and Union by Rank/Size",
+            "Double Hashing and Dynamic Resizing"
+          ],
+          "whyCorrect": "Path Compression flattens parent chains directly to the root during `find`, while Union by Rank/Size prevents tall unbalanced trees during `union`.",
+          "whyWrong": {
+            "0": "Incorrect: DSU uses parent-pointer arrays rather than binary search or DP tables.",
+            "1": "Incorrect: DSU handles dynamic equivalence sets without BFS traversals or heaps.",
+            "3": "Incorrect: Double hashing applies to open-addressing hash tables, not disjoint sets."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-skewed-bst-lookup",
+      "topic": "datastructures",
+      "difficulty": "easy",
+      "correctIndex": 0,
+      "i18n": {
+        "tr": {
+          "prompt": "Dengeleme mekanizması olmayan standart bir Binary Search Tree (BST) yapısına sıralı sayılar `[1, 2, 3, ..., n]` art arda eklenirse arama (search) karmaşıklığı ne olur?",
+          "options": [
+            "O(n) — ağaç tek taraflı bağlı listeye dönüşür",
+            "O(log n) — BST her zaman dengelidir",
+            "O(1) — sıralı eklendiği için kök hemen bulunur",
+            "O(n log n) — her aramada ağacı yeniden kurar"
+          ],
+          "whyCorrect": "Her yeni eleman önceki tüm elemanlardan büyük olduğu için yalnızca sağ çocuk (right child) olarak eklenir; yükseklik n-1 olur ve arama O(n) zamana düşer.",
+          "whyWrong": {
+            "1": "Yanlış: Yalnızca AVL veya Red-Black gibi kendi kendini dengeleyen ağaçlar O(log n) yüksekliği garanti eder.",
+            "2": "Yanlış: En büyük elemanı bulmak için sağ zincirin en dibine (n adım) inmek gerekir.",
+            "3": "Yanlış: Standart BST arama sırasında ağacı yeniden kurmaz, sadece kökten aşağı iner."
+          }
+        },
+        "en": {
+          "prompt": "If sorted numbers `[1, 2, 3, ..., n]` are inserted sequentially into a plain unbalanced Binary Search Tree (BST), what is the resulting search complexity?",
+          "options": [
+            "O(n) — the tree degenerates into a right-skewed linked list",
+            "O(log n) — every BST remains height-balanced",
+            "O(1) — sorted insertion enables direct indexing",
+            "O(n log n) — searches rebuild the tree"
+          ],
+          "whyCorrect": "Each key is larger than the previous, attaching strictly as right children; tree height becomes n-1, turning lookups into O(n) linear scans.",
+          "whyWrong": {
+            "1": "Incorrect: Only self-balancing trees (AVL, Red-Black) guarantee O(log n) worst-case height.",
+            "2": "Incorrect: Reaching key `n` requires traversing all `n` right pointers from root 1.",
+            "3": "Incorrect: Lookups simply follow left/right pointers without rebuilding the structure."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-kmp-lps-benefit",
+      "topic": "graphs-trees",
+      "difficulty": "hard",
+      "correctIndex": 2,
+      "i18n": {
+        "tr": {
+          "prompt": "KMP (Knuth-Morris-Pratt) desen arama algoritması, kaba kuvvet yönteminin O(n * m) karmaşıklığını nasıl O(n + m) seviyesine düşürür?",
+          "options": [
+            "Deseni alfabetik olarak sıralayıp ikili arama yaparak",
+            "Her karakter uyuşmazlığında metin işaretçisini başa döndürerek",
+            "LPS (en uzun uygun önek-sonek) tablosunu kullanarak uyuşmazlıkta metin işaretçisini geri sarmadan yalnızca desen indeksini kaydırarak",
+            "Metni sabit boyutlu parçalara hash'leyip çarpışmaları yok sayarak"
+          ],
+          "whyCorrect": "LPS tablosu zaten eşleşmiş önekin tekrar kullanılabilir uzunluğunu sakladığı için metin (text) işaretçisi hiç geriye gitmez; toplam ilerleme ve geri çekilme O(n + m) kalır.",
+          "whyWrong": {
+            "0": "Yanlış: Alt dizge (substring) arama karakter sırasına duyarlıdır, deseni sıralamak deseni bozar.",
+            "1": "Yanlış: Uyuşmazlıkta metin işaretçisini geri sarmak tam da O(n * m) kaba kuvvet yönteminin yaptığı hatadır.",
+            "3": "Yanlış: Çarpışma kontrolü olmayan hashing (yanlış Rabin-Karp) yanlış pozitif (false positive) sonuçlar üretir."
+          }
+        },
+        "en": {
+          "prompt": "How does the Knuth-Morris-Pratt (KMP) string matching algorithm improve worst-case time from O(n * m) to O(n + m)?",
+          "options": [
+            "By sorting characters in the pattern and binary searching",
+            "By rewinding the text pointer on every mismatch",
+            "By using the precomputed LPS prefix table to shift only the pattern index without ever moving the text pointer backward",
+            "By hashing text chunks and ignoring hash collisions"
+          ],
+          "whyCorrect": "The LPS (longest proper prefix-suffix) array tracks how much of the matched prefix remains valid, so the text index strictly moves forward in O(n + m).",
+          "whyWrong": {
+            "0": "Incorrect: Substring matching depends on exact character order and cannot reorder the pattern.",
+            "1": "Incorrect: Rewinding the text pointer is precisely what causes O(n * m) brute-force complexity.",
+            "3": "Incorrect: KMP does not hash (unlike Rabin-Karp) and never ignores mismatches."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-kadane-all-negative",
+      "topic": "dp-greedy",
+      "difficulty": "easy",
+      "correctIndex": 3,
+      "i18n": {
+        "tr": {
+          "prompt": "Boş olmayan bir tamsayı dizisinde en büyük alt dizi toplamını (Kadane's Algorithm) bulurken tüm sayıların negatif olması durumunu (ör. [-5, -2, -8]) doğru çözmek için `currSum` ve `bestSum` nasıl başlatılmalıdır?",
+          "options": [
+            "İkisini de `0` ile başlatıp sonunda 0 döndürmek",
+            "`bestSum = 0` ve `currSum = +Infinity` ile başlatmak",
+            "Dizideki en küçük sayıyı `0` ile değiştirmek",
+            "`currSum = nums[0]` ve `bestSum = nums[0]` ile başlatıp döngüyü 1. indeksten sürdürmek"
+          ],
+          "whyCorrect": "[-5, -2, -8] için doğru cevap -2'dir; değişkenleri `0` ile başlatmak en yüksek değerin yanlışlıkla `0` görünmesine yol açar. `nums[0]` ile başlamak tüm negatif girdileri doğru işler.",
+          "whyWrong": {
+            "0": "Yanlış: Boş alt diziye izin verilmediğinde `0` sonucu dizide bulunmayan sahte bir toplam döndürür.",
+            "1": "Yanlış: `bestSum = 0` tüm toplamlar negatif olduğunda hiçbir zaman güncellenmez ve hatalı 0 sonucunu korur.",
+            "2": "Yanlış: Girdideki sayıları 0 yapmak orijinal problemi değiştirir ve hatalı sonuç üretir."
+          }
+        },
+        "en": {
+          "prompt": "In Kadane's Maximum Subarray algorithm (requiring at least 1 element), how should `currSum` and `bestSum` be initialized so all-negative inputs like `[-5, -2, -8]` work correctly?",
+          "options": [
+            "Initialize both to `0` and return 0",
+            "Initialize `bestSum = 0` and `currSum = +Infinity`",
+            "Replace all negative values with `0` before the loop",
+            "Initialize both `currSum = nums[0]` and `bestSum = nums[0]`, starting the loop at index 1"
+          ],
+          "whyCorrect": "For `[-5, -2, -8]`, the true answer is `-2`; seeding both variables with `nums[0]` prevents `0` from masking valid negative sums.",
+          "whyWrong": {
+            "0": "Incorrect: Returning 0 is only valid for empty subarrays, whereas `-2` is the true non-empty maximum.",
+            "1": "Incorrect: Starting `bestSum` at 0 means no negative sum can ever beat 0.",
+            "2": "Incorrect: Mutating the array changes the problem semantics and produces wrong sums."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-sieve-p-squared",
+      "topic": "complexity",
+      "difficulty": "medium",
+      "correctIndex": 1,
+      "i18n": {
+        "tr": {
+          "prompt": "Eratosthenes Kalburu (Sieve of Eratosthenes) algoritmasında bir asal `p` bulunduğunda, iç döngü neden `2 * p` yerine `p * p` değerinden başlatılır?",
+          "options": [
+            "`2 * p` zaten tek bir sayı olduğu için",
+            "`p * k` (k < p) şeklindeki tüm küçük katlar daha önceki asal çarpanlar tarafından zaten işaretlendiği için",
+            "`p * p` her zaman asal olduğu için",
+            "Algoritmanın bellek tüketimini O(1)'e indirmek için"
+          ],
+          "whyCorrect": "`k < p` olan herhangi bir `k * p` bileşik sayısının mutlaka `p`'den küçük bir asal çarpanı vardır; dolayısıyla o değer önceki aşamalarda elenmiştir.",
+          "whyWrong": {
+            "0": "Yanlış: `2 * p` daima çifttir (tek değildir), ancak tek olması da başlı başına doğru sebep değildir; `3*p, 5*p...` de daha küçük asallarca işaretlenmiştir.",
+            "2": "Yanlış: `p * p` hiçbir zaman asal değildir (en az 3 böleni vardır: 1, p, p²).",
+            "3": "Yanlış: Kalbur N uzunluklu boolean dizi kullandığı için O(n) alan harcar; p*p başlangıcı alan değil gereksiz işaret sayısını azaltır."
+          }
+        },
+        "en": {
+          "prompt": "In the Sieve of Eratosthenes, when prime `p` is discovered, why can the inner marking loop safely start at `p * p` instead of `2 * p`?",
+          "options": [
+            "Because `2 * p` is always odd",
+            "Because all smaller multiples `k * p` (where `k < p`) have a smaller prime factor and were already marked",
+            "Because `p * p` is itself a prime number",
+            "To reduce space complexity down to O(1)"
+          ],
+          "whyCorrect": "Every composite `k * p` with `2 <= k < p` has a prime factor smaller than `p`, so earlier primes already marked it false.",
+          "whyWrong": {
+            "0": "Incorrect: `2 * p` is even, not odd, and the optimization skips `3*p, 5*p, ...` up to `p*p` for the exact prime-factor reason.",
+            "2": "Incorrect: `p * p` is composite by definition (divisible by `p`).",
+            "3": "Incorrect: The sieve still stores an O(n) boolean array; starting at `p * p` saves redundant marking operations."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-bfs-vs-dfs-shortest",
+      "topic": "graphs-trees",
+      "difficulty": "easy",
+      "correctIndex": 0,
+      "i18n": {
+        "tr": {
+          "prompt": "Ağırlıksız (kenar maliyetleri eşit) bir grafta kaynak S düğümünden hedef T düğümüne en az kenar sayısına sahip yolu bulmak için neden DFS yerine BFS seçilir?",
+          "options": [
+            "BFS katman katman ilerlediği için T'ye ilk ulaştığı an kesinlikle en kısa yoldur; DFS ise derin ve uzun bir yoldan T'ye ulaşabilir.",
+            "DFS yalnızca ağaçlarda çalışır, graflarda çalışmaz.",
+            "BFS her zaman DFS'den daha az bellek harcar.",
+            "DFS negatif ağırlıklı kenarları desteklemez."
+          ],
+          "whyCorrect": "BFS k=1, k=2, k=3 uzaklığındaki tüm düğümleri sırayla taradığı için hedefe ilk varış otomatik olarak minimum adım sayısını verir.",
+          "whyWrong": {
+            "1": "Yanlış: Visited kümesi kullanıldığında DFS genel graflarda da sorunsuz gezinir; sorun ilk bulduğu yolun en kısa olma garantisinin olmamasıdır.",
+            "2": "Yanlış: Geniş graflarda BFS kuyruğu O(V) eleman tutabilirken, derinliği az olan bir ağaçta DFS yığını sadece yükseklik O(h) kadar yer kaplayabilir.",
+            "3": "Yanlış: Soru ağırlıksız grafla ilgilidir; bu bağlamda ikisi de kenar ağırlığı kullanmaz."
+          }
+        },
+        "en": {
+          "prompt": "In an unweighted graph, why is BFS preferred over DFS to find the shortest path (fewest edges) from S to T?",
+          "options": [
+            "BFS explores nodes layer-by-layer by hop distance, guaranteeing the first visit to T is shortest, whereas DFS may find a longer path first.",
+            "DFS only works on trees and cannot traverse graphs.",
+            "BFS always uses strictly less memory than DFS.",
+            "DFS does not support negative edge weights."
+          ],
+          "whyCorrect": "Because BFS checks all distance-1, then distance-2, then distance-3 vertices in order, the very first time T is reached must correspond to the minimum edge count.",
+          "whyWrong": {
+            "1": "Incorrect: With a visited set, DFS traverses general graphs easily; it simply lacks shortest-path optimality on first discovery.",
+            "2": "Incorrect: Wide shallow graphs can make BFS hold many nodes in the queue while DFS uses less stack space, and vice versa.",
+            "3": "Incorrect: Edge weights are absent in an unweighted graph."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-queue-pop0-trap",
+      "topic": "complexity",
+      "difficulty": "medium",
+      "correctIndex": 2,
+      "i18n": {
+        "tr": {
+          "prompt": "Python'da `list.pop(0)` veya JavaScript'te `Array.shift()` kullanarak BFS kuyruğu kurmak teknik mülakatlarda neden önemli bir kırmızı bayrak (red flag) sayılır?",
+          "options": [
+            "Bu metotlar yığın taşmasına (stack overflow) neden olur.",
+            "Kuyruktaki son elemanı sildikleri için LIFO davranışı üretirler.",
+            "0. indeks silindikten sonra kalan tüm elemanlar sola kaydırıldığı için her çıkarma işlemi O(n) sürer ve BFS'i O(V²) yapabilir.",
+            "Yalnızca tamsayı tipindeki verilerde çalışırlar."
+          ],
+          "whyCorrect": "Dinamik dizinin başından eleman çıkarmak tüm elemanları bir sola kaydırmayı (O(n)) gerektirir; Python'da `collections.deque.popleft()`, JS'de ise başlangıç indeksi işaretçisi (`head++`) ile O(1) kuyruk kullanılmalıdır.",
+          "whyWrong": {
+            "0": "Yanlış: Dizi kaydırması çağrı yığınını büyütmez; stack overflow değil O(V²) zaman aşımı (TLE) yaratır.",
+            "1": "Yanlış: İkisi de baştaki elemanı çıkararak doğru FIFO sırasını verir ama çok yavaş bir maliyetle.",
+            "3": "Yanlış: Hem Python list hem JS Array her veri tipini tutabilir; problem tip kısıtı değil performans karmaşıklığıdır."
+          }
+        },
+        "en": {
+          "prompt": "Why is implementing a BFS queue using `list.pop(0)` in Python or `Array.shift()` in JavaScript considered a red flag in technical interviews?",
+          "options": [
+            "Those methods trigger call-stack overflow errors.",
+            "They remove from the tail and produce LIFO stack order.",
+            "Removing index 0 shifts every remaining item left in O(n) time, degrading BFS toward O(V²).",
+            "They only accept integer elements."
+          ],
+          "whyCorrect": "Popping the front of a contiguous array costs O(n) per dequeue due to element shifting; use `collections.deque.popleft()` in Python or a head-pointer queue (`head++`) in JS for O(1).",
+          "whyWrong": {
+            "0": "Incorrect: Shifting array memory causes slow O(n) CPU copies (TLE), not recursion stack overflow.",
+            "1": "Incorrect: Both `pop(0)` and `shift()` preserve FIFO order logically, just at O(n) cost per pop.",
+            "3": "Incorrect: Both lists and JS arrays store arbitrary types; the issue is asymptotic time complexity."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-sliding-window-longest-unique",
+      "topic": "arrays-window",
+      "difficulty": "medium",
+      "correctIndex": 0,
+      "i18n": {
+        "tr": {
+          "prompt": "Tekrarsız En Uzun Alt Dizge (Longest Substring Without Repeating Characters) probleminde karakterin son indeksini tutan bir HashMap ile sol işaretçiyi güncellerken neden `left = Math.max(left, lastSeen[ch] + 1)` kullanılır?",
+          "options": [
+            "Mevcut pencerenin dışında (left'in solunda) kalmış eski bir eşleşme yüzünden `left` işaretçisinin geriye gitmesini önlemek için",
+            "Dizgenin sonuna ulaşıldığında döngüyü kırmak için",
+            "Boşluk karakterlerini yok saymak için",
+            "Sadece büyük harfleri saymak için"
+          ],
+          "whyCorrect": "HashMap'ten eski karakterler silinmediyse `lastSeen[ch] + 1` mevcut `left` değerinden küçük olabilir; `max` kullanmazsanız `left` geriye sıçrar ve aradaki başka tekrarları pencereye geri alır.",
+          "whyWrong": {
+            "1": "Yanlış: Döngü sonlanması sağ işaretçi `right < s.length` koşuluyla kontrol edilir.",
+            "2": "Yanlış: Bu ifade karakter türü filtrelemesi yapmaz; boşluklar da dahil tüm karakterler için geçerlidir.",
+            "3": "Yanlış: Büyük/küçük harf ayrımı indeks güncelleme formülüyle değil karakter karşılaştırmasıyla ilgilidir."
+          }
+        },
+        "en": {
+          "prompt": "In Longest Substring Without Repeating Characters with a last-seen index map, why must the left pointer update as `left = Math.max(left, lastSeen[ch] + 1)`?",
+          "options": [
+            "To prevent `left` from jumping backward to a stale occurrence that already lies outside the current window",
+            "To exit the loop early when reaching the end of the string",
+            "To skip whitespace characters automatically",
+            "To restrict the window to uppercase ASCII letters"
+          ],
+          "whyCorrect": "If you do not delete evicted keys from the map, `lastSeen[ch] + 1` may point to an index smaller than `left`; `Math.max` keeps the window monotonically advancing.",
+          "whyWrong": {
+            "1": "Incorrect: Loop termination depends on `right`, not `left`.",
+            "2": "Incorrect: Whitespace is treated as a regular character unless explicitly excluded.",
+            "3": "Incorrect: Case handling has nothing to do with `Math.max(left, ...)`."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-merge-sort-linked-list",
+      "topic": "sorting-searching",
+      "difficulty": "medium",
+      "correctIndex": 2,
+      "i18n": {
+        "tr": {
+          "prompt": "Tek yönlü bir Bağlı Listeyi (Singly Linked List) O(n log n) zamanda sıralamak için QuickSort yerine neden neredeyse her zaman Merge Sort tercih edilir?",
+          "options": [
+            "Merge Sort bağlı listede karşılaştırma yapmadan çalışır.",
+            "QuickSort bağlı listede bellek sızıntısına yol açar.",
+            "Bağlı listeler O(1) rastgele erişim (random access) desteklemez ve Merge Sort yalnızca ardışık next işaretçileriyle çalışıp ayrıca O(1) ek alanda birleştirme yapabilir.",
+            "Bağlı listeler en fazla 100 düğüm tutabilir."
+          ],
+          "whyCorrect": "Merge Sort ardışık erişimle mükemmel çalışır, slow/fast ile ortayı O(n)'de böler ve sadece `next` bağlarını değiştirerek ekstra dizi ayırmadan düğümleri birleştirir.",
+          "whyWrong": {
+            "0": "Yanlış: Merge Sort da karşılaştırma tabanlıdır ve eleman değerlerini kıyaslar.",
+            "1": "Yanlış: Bellek sızıntısı algoritmaya özgü değildir; QuickSort'un zayıflığı önbellek/rastgele erişim eksikliği ve kötü pivot riskidir.",
+            "3": "Yanlış: Bağlı listelerin böyle bir boyut sınırı yoktur."
+          }
+        },
+        "en": {
+          "prompt": "Why is Merge Sort generally preferred over QuickSort for sorting a Singly Linked List in O(n log n) time?",
+          "options": [
+            "Merge Sort sorts linked lists without comparing node values.",
+            "QuickSort always causes memory leaks on linked lists.",
+            "Linked lists lack O(1) random access, whereas Merge Sort accesses nodes sequentially and merges by rewiring pointers in O(1) extra heap space.",
+            "Linked lists cannot exceed 100 nodes."
+          ],
+          "whyCorrect": "Merge Sort splits using slow/fast pointers sequentially and merges sorted halves by relinking `next` pointers — avoiding array random-access penalties and worst-case pivots.",
+          "whyWrong": {
+            "0": "Incorrect: Merge Sort still compares values during the merge phase.",
+            "1": "Incorrect: QuickSort doesn't inherently leak memory; its issue is poor locality on linked nodes and O(n²) worst-case pivots.",
+            "3": "Incorrect: Linked lists have no fixed size cap."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-coin-change-dp-vs-greedy",
+      "topic": "dp-greedy",
+      "difficulty": "easy",
+      "correctIndex": 1,
+      "i18n": {
+        "tr": {
+          "prompt": "Minimum Madeni Para Bozma (Coin Change) probleminde neden her zaman en büyük parayı seçen açgözlü (greedy) yaklaşım tüm para sistemlerinde çalışmaz?",
+          "options": [
+            "Açgözlü algoritma O(2^n) sürdüğü için çok yavaştır.",
+            "Örneğin [1, 3, 4] paralarıyla 6 oluştururken greedy 4+1+1 (3 para) seçerken gerçek optimum 3+3 (2 para) olduğu için",
+            "DP negatif tutarlar oluşturabildiği için",
+            "Madeni para dizisi sıralanamayacağı için"
+          ],
+          "whyCorrect": "Keyfi madeni para değerlerinde yerel olarak en büyük parayı almak gelecekteki kombinasyonları bozabilir ([1, 3, 4] ile hedef 6 klasik karşı-örnektir); alt problemleri DP ile denemek gerekir.",
+          "whyWrong": {
+            "0": "Yanlış: Açgözlü seçim O(k log k) / O(amount) civarında çok hızlıdır, ancak genel para sistemlerinde yanlış sonuç verir.",
+            "2": "Yanlış: Hedef tutar ve paralar pozitiftir; mesele kombinasyonel optimizasyon başarısızlığıdır.",
+            "3": "Yanlış: Madeni para değerleri küçük bir dizi olarak kolayca sıralanabilir; sıralamak greedy hatasını çözmez."
+          }
+        },
+        "en": {
+          "prompt": "Why does a greedy strategy ('always take the largest coin <= remaining amount') fail on the general Coin Change problem?",
+          "options": [
+            "Because greedy runs in O(2^n) exponential time.",
+            "For coins [1, 3, 4] and target 6, greedy picks 4+1+1 (3 coins), whereas optimal DP picks 3+3 (2 coins).",
+            "Because DP handles negative target amounts.",
+            "Because coin denominations cannot be sorted."
+          ],
+          "whyCorrect": "For non-canonical denominations like [1, 3, 4], picking the largest coin greedily misses shorter combinations like 3+3; DP explores overlapping subproblems globally.",
+          "whyWrong": {
+            "0": "Incorrect: Greedy is very fast, not exponential — its flaw is suboptimal answers on non-canonical coins.",
+            "2": "Incorrect: Target amounts are non-negative integers in Coin Change.",
+            "3": "Incorrect: Sorting `[1, 3, 4]` is trivial and still yields the greedy trap 4+1+1."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-merge-intervals-end-max",
+      "topic": "dp-greedy",
+      "difficulty": "easy",
+      "correctIndex": 0,
+      "i18n": {
+        "tr": {
+          "prompt": "Aralık Birleştirme (Merge Intervals) algoritmasında başlangıca göre sıralanmış bir sonraki aralık `[s, e]` önceki `[prevS, prevE]` ile çakıştığında yeni bitiş değeri neden `prevE = Math.max(prevE, e)` şeklinde güncellenir?",
+          "options": [
+            "Yeni aralık önceki aralığın tamamen içinde kalabilir (ör. [1, 10] ardından [2, 5]); `e` doğrudan atanırsa aralık yanlışlıkla daraltılmış olur.",
+            "Çünkü yeni aralık her zaman daha küçüktür.",
+            "Başlangıç değerlerini büyükten küçüğe çevirmek için.",
+            "Aralıkları birleştirmeden ayrı tutmak için."
+          ],
+          "whyCorrect": "`[1, 10]` ve `[2, 5]` birleştiğinde kapsam `[1, 10]` olarak kalmalıdır; `Math.max(prevE, e)` iç içe geçmiş aralıkların sınır kaybını engeller.",
+          "whyWrong": {
+            "1": "Yanlış: Yeni aralığın bitişi bazen daha büyük (`[1, 4]` + `[2, 8]` -> 8), bazen daha küçük olabilir; bu yüzden `max` gerekir.",
+            "2": "Yanlış: Başlangıç değerleri zaten artan sırada sıralanmıştır ve `prevE` yalnızca bitiş sınırını günceller.",
+            "3": "Yanlış: Bu adım çakışan aralıkları ayrı tutmak için değil tek aralıkta birleştirmek içindir."
+          }
+        },
+        "en": {
+          "prompt": "In Merge Intervals (sorted by start time), when interval `[s, e]` overlaps the previous `[prevS, prevE]`, why must we set `prevE = Math.max(prevE, e)` instead of `prevE = e`?",
+          "options": [
+            "Because `[s, e]` may be completely nested inside `[prevS, prevE]` (e.g., `[1, 10]` followed by `[2, 5]`), so overwriting would shrink the merged interval.",
+            "Because the next interval always has a smaller end time.",
+            "To reverse the sort order to descending starts.",
+            "To keep overlapping intervals separated."
+          ],
+          "whyCorrect": "When `[2, 5]` lies inside `[1, 10]`, the combined span must stay `[1, 10]`, which `Math.max(prevE, e)` guarantees.",
+          "whyWrong": {
+            "1": "Incorrect: Sometimes `e` is larger (`[1, 4]` and `[2, 9]`), and sometimes smaller; taking `max` handles both cases.",
+            "2": "Incorrect: Intervals remain sorted ascending by start; `prevE` only adjusts the right endpoint.",
+            "3": "Incorrect: The update merges overlapping intervals into one rather than separating them."
+          }
+        }
+      }
+    },
+    {
+      "id": "q-heap-vs-bst-top-k",
+      "topic": "datastructures",
+      "difficulty": "hard",
+      "correctIndex": 3,
+      "i18n": {
+        "tr": {
+          "prompt": "Sadece en küçük elemanı (getMin) O(1) sürede okumak, eleman eklemek (O(log n)) ve en küçüğü silmek (O(log n)) gereken öncelik kuyruğu görevlerinde Dengeli BST yerine neden genellikle dizi tabanlı Binary Heap tercih edilir?",
+          "options": [
+            "Binary Heap tüm elemanları her zaman tam sıralı tuttuğu için",
+            "Dengeli BST ekleme işlemi O(n) sürdüğü için",
+            "Binary Heap arbitrary arama (contains) işlemini O(1) sürede yaptığı için",
+            "Dizi tabanlı olduğu için işaretçi maliyeti yoktur, çok daha düşük bellek kullanır ve CPU önbelleğiyle (cache locality) mükemmel çalışır"
+          ],
+          "whyCorrect": "Binary Heap tek bir bitişik dizi içinde yaşar, her düğüm için sol/sağ/ebeveyn işaretçisi tutmaz ve getMin() O(1) hızındadır (dengeli BST'de genelde O(log n) ya da ekstra min işaretçisi gerekir).",
+          "whyWrong": {
+            "0": "Yanlış: Binary Heap yalnızca ebeveyn <= çocuk kısmi düzenini korur; dizi tamamen sıralı değildir.",
+            "1": "Yanlış: Dengeli BST'lerde (AVL/Red-Black) ekleme O(log n) sürer, ancak dönme işlemleri ve düğüm işaretçileri pratikte daha ağırdır.",
+            "2": "Yanlış: Binary Heap'te rastgele bir elemanı aramak O(n) doğrusal tarama gerektirir."
+          }
+        },
+        "en": {
+          "prompt": "For Priority Queue workloads (O(1) peek-min, O(log n) insert/pop-min), why is an array-backed Binary Heap preferred in practice over a Balanced BST?",
+          "options": [
+            "Because a Binary Heap keeps the entire underlying array completely sorted.",
+            "Because Balanced BST insertion takes O(n) worst-case time.",
+            "Because a Binary Heap supports O(1) arbitrary key lookups.",
+            "Because its contiguous array layout eliminates pointer overhead, saves memory, and achieves strong CPU cache locality."
+          ],
+          "whyCorrect": "An array-backed Binary Heap avoids per-node left/right/parent heap allocations, gives O(1) peek at index 0, and stays compact in CPU cache.",
+          "whyWrong": {
+            "0": "Incorrect: A Binary Heap only maintains the partial heap property (parent <= children), not full sorted order.",
+            "1": "Incorrect: Balanced BST insertion is O(log n), just with higher constant-factor allocations and rotations.",
+            "2": "Incorrect: Arbitrary search inside a Binary Heap takes O(n) linear scan."
+          }
+        }
+      }
+    }
+  ]
+}

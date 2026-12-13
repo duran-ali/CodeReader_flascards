@@ -21,7 +21,10 @@ Tamamen statik çalışan (**GitHub Pages** uyumlu, sıfır backend, sıfır har
    - Noktalı virgül (`;`) ve satır başı girintileri sabit tutularak kritik tek satırlık ifadeler dinamik genişleyen (`ch` birimli) `<input>` kutularıyla doldurulur.
    - Her boşluğun yanındaki `💡` düğmesine **1. tıklayışta** o boşluğa özel yazılı ipucu açılır, **2. tıklayışta** doğru ifade otomatik doldurulur.
    - Doğrulayıcı düz `replace(/\s+/g, '')` kullanmaz; `return x`, `not in`, `is not`, `int mid`, `else if` kelime sınırlarını koruyan **token tabanlı** kanonik eşleştirme yapar.
-5. **Güvenli DOM Render (Sıfır `innerHTML`) & Parçalı Veri (`Lazy-Load`):**
+5. **Mülakat Hazırlık Sayfası (Karışık Test & Algoritma Rehberi):**
+   - Uluslararası teknik mülakatlarda en sık sorulan 18 temel algoritma/desen, tanıma sinyalleri, zaman/bellek özellikleri ve sık yapılan mülakat tuzaklarıyla listelenir; ilgili kart doğrudan Flashcard görünümünde açılabilir.
+   - Rastgele karıştırılmış konu sırasıyla gelen çoktan seçmeli testte her **yanlış** şık tıklandığında hem o seçeneğin neden yanlış olduğu hem de doğru cevabın neden doğru olduğu anında açıklanır.
+6. **Güvenli DOM Render (Sıfır `innerHTML`) & Parçalı Veri (`Lazy-Load`):**
    - `#include <stdio.h>`, `List<Integer>`, `&&`, `<=` ifadelerinin bozulmaması ve XSS oluşmaması için tüm kod satırları ve segmentler güvenli DOM metin düğümleriyle oluşturulur.
    - Konsept veri dosyaları (`data/*.json`) yalnızca ihtiyaç duyulduğunda yüklenir (**8 konsept / 44 algoritma / 220 C-C++-Java-Python-JS uyarlaması**; ilk yükleme boyutu ~33 KB gzip, `< 200 KB` hedefinin çok altında).
 
@@ -75,7 +78,8 @@ npm test
 │   ├── graphs-strings.json     # Dijkstra, Kahn Topological Sort, KMP LPS, Euclid GCD & Fast Pow, Brian Kernighan Popcount
 │   ├── trees-backtracking.json # Tree Max Depth, Invert Tree, Level-Order BFS, Backtracking Subsets, Sieve, Two Sum HashMap
 │   ├── strings-matrix.json     # Anagram, Palindrome, Rotate Matrix 90°, Spiral Order, Longest Unique Substring
-│   └── advanced-patterns.json  # Monotonic Stack, Prefix Sum, Merge Intervals, Boyer-Moore Majority, Rotated Binary Search
+│   ├── advanced-patterns.json  # Monotonic Stack, Prefix Sum, Merge Intervals, Boyer-Moore Majority, Rotated Binary Search
+│   └── interview-prep.json     # Uluslararası mülakat rehberi (18 algoritma) ve karışık çoktan seçmeli test (29 soru)
 ├── scripts/
 │   ├── validate-content.mjs    # Şema, çeviri, paket boyutu ve gcc/javac/python-ast doğrulayıcı
 │   └── dev-server.mjs          # Sıfır bağımlılıklı yerel HTTP sunucusu

@@ -145,6 +145,7 @@ for (const file of srcFiles) {
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'codereader-validate-'));
 const javaBatches = { anonymized: [], named: [], 'skeleton+canonical': [] };
 const seenAlgoIds = new Set();
+const seenConceptAlgoPairs = new Set();
 const seenJavaClasses = {
   anonymized: new Set(),
   named: new Set(),
@@ -191,6 +192,7 @@ try {
         fail(`${prefix} Duplicate algo.id '${algo.id}' across datasets`);
       }
       seenAlgoIds.add(algo.id);
+      seenConceptAlgoPairs.add(`${conceptMeta.id}::${algo.id}`);
 
       // Complexity fields
       for (const compKey of ['best', 'average', 'worst', 'space']) {
@@ -434,6 +436,116 @@ if (gzipInitialBytes >= MAX_GZIP_BYTES) {
   fail(`Initial load gzip bundle (${gzipInitialBytes} B) exceeds 200 KB limit!`);
 }
 
+// 5. Validate Interview Prep Dataset (`data/interview-prep.json`)
+const interviewPath = path.join(ROOT_DIR, 'data', 'interview-prep.json');
+let interviewGuideCount = 0;
+let interviewQuestionCount = 0;
+if (!fs.existsSync(interviewPath)) {
+  fail('Missing data/interview-prep.json');
+} else {
+  const interviewData = JSON.parse(fs.readFileSync(interviewPath, 'utf8'));
+  const topicIds = new Set();
+  if (!Array.isArray(interviewData.topics) || interviewData.topics.length === 0) {
+    fail('interview-prep.json must define a non-empty topics array.');
+  } else {
+    for (const topic of interviewData.topics) {
+      if (!topic.id || topicIds.has(topic.id)) {
+        fail(`Duplicate or empty interview topic id '${topic.id}'`);
+      }
+      topicIds.add(topic.id);
+      for (const uiLang of ['tr', 'en']) {
+        if (typeof topic.i18n?.[uiLang] !== 'string' || !topic.i18n[uiLang].trim()) {
+          fail(`Interview topic '${topic.id}' missing i18n.${uiLang}`);
+        }
+      }
+    }
+  }
+
+  const seenGuideIds = new Set();
+  const guideTopicsCovered = new Set();
+  if (!Array.isArray(interviewData.guide) || interviewData.guide.length < 12) {
+    fail('interview-prep.json guide must have at least 12 items.');
+  } else {
+    interviewGuideCount = interviewData.guide.length;
+    for (const item of interviewData.guide) {
+      if (!item.id || seenGuideIds.has(item.id)) {
+        fail(`Duplicate or missing guide id '${item.id}'`);
+      }
+      seenGuideIds.add(item.id);
+      if (!topicIds.has(item.topic)) {
+        fail(`Guide '${item.id}' has unknown topic '${item.topic}'`);
+      }
+      guideTopicsCovered.add(item.topic);
+      if (!['very-high', 'high'].includes(item.frequency)) {
+        fail(`Guide '${item.id}' has invalid frequency '${item.frequency}'`);
+      }
+      if (!item.time || !item.space) {
+        fail(`Guide '${item.id}' missing time or space complexity`);
+      }
+      if (item.algoRef !== null && item.algoRef !== undefined) {
+        const pairKey = `${item.algoRef.conceptId}::${item.algoRef.algoId}`;
+        if (!seenConceptAlgoPairs.has(pairKey)) {
+          fail(`Guide '${item.id}' algoRef points to unknown pair '${pairKey}'`);
+        }
+      }
+      for (const uiLang of ['tr', 'en']) {
+        const loc = item.i18n?.[uiLang];
+        for (const f of ['name', 'signals', 'properties', 'pitfall']) {
+          if (typeof loc?.[f] !== 'string' || !loc[f].trim()) {
+            fail(`Guide '${item.id}' missing i18n.${uiLang}.${f}`);
+          }
+        }
+      }
+    }
+    for (const tid of topicIds) {
+      if (!guideTopicsCovered.has(tid)) {
+        fail(`Interview guide has 0 items for topic '${tid}'`);
+      }
+    }
+  }
+
+  const seenQuestionIds = new Set();
+  if (!Array.isArray(interviewData.questions) || interviewData.questions.length < 20) {
+    fail('interview-prep.json questions must have at least 20 items.');
+  } else {
+    interviewQuestionCount = interviewData.questions.length;
+    for (const q of interviewData.questions) {
+      if (!q.id || seenQuestionIds.has(q.id)) {
+        fail(`Duplicate or missing question id '${q.id}'`);
+      }
+      seenQuestionIds.add(q.id);
+      if (!topicIds.has(q.topic)) {
+        fail(`Question '${q.id}' has unknown topic '${q.topic}'`);
+      }
+      if (!['easy', 'medium', 'hard'].includes(q.difficulty)) {
+        fail(`Question '${q.id}' has invalid difficulty '${q.difficulty}'`);
+      }
+      if (!Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex > 3) {
+        fail(`Question '${q.id}' must have integer correctIndex in 0..3`);
+      }
+      for (const uiLang of ['tr', 'en']) {
+        const loc = q.i18n?.[uiLang];
+        if (typeof loc?.prompt !== 'string' || !loc.prompt.trim()) {
+          fail(`Question '${q.id}' missing i18n.${uiLang}.prompt`);
+        }
+        if (!Array.isArray(loc?.options) || loc.options.length !== 4 || loc.options.some((o) => !String(o).trim())) {
+          fail(`Question '${q.id}' i18n.${uiLang}.options must contain 4 non-empty options`);
+        }
+        if (typeof loc?.whyCorrect !== 'string' || !loc.whyCorrect.trim()) {
+          fail(`Question '${q.id}' missing i18n.${uiLang}.whyCorrect`);
+        }
+        for (let optIdx = 0; optIdx < 4; optIdx += 1) {
+          if (optIdx === q.correctIndex) continue;
+          const wrongReason = loc?.whyWrong?.[String(optIdx)];
+          if (typeof wrongReason !== 'string' || !wrongReason.trim()) {
+            fail(`Question '${q.id}' i18n.${uiLang}.whyWrong['${optIdx}'] must be non-empty`);
+          }
+        }
+      }
+    }
+  }
+}
+
 // Report summary
 const gzipKB = (gzipInitialBytes / 1024).toFixed(2);
 const rawKB = (rawInitialBytes / 1024).toFixed(2);
@@ -444,6 +556,7 @@ console.log('──────────────────────�
 console.log(`• Concepts validated       : ${stats.concepts}`);
 console.log(`• Algorithms validated     : ${stats.algorithms} (x${ALL_PROG_LANGS.length} languages = ${stats.algorithms * ALL_PROG_LANGS.length} implementations)`);
 console.log(`• Blanks validated         : ${stats.blanksChecked}`);
+console.log(`• Interview Prep validated : ${interviewGuideCount} guide algorithms, ${interviewQuestionCount} mixed quiz questions`);
 console.log(`• Compiler/AST checks run  : ${stats.snippetsSyntaxChecked} (gcc=${HAS_GCC}, g++=${HAS_GPP}, javac=${HAS_JAVAC}, python=${HAS_PYTHON}, js-v8=true)`);
 console.log(`• Initial bundle size      : ${rawKB} KB raw / ${gzipKB} KB gzip (Budget: < 200 KB gzip)`);
 console.log('────────────────────────────────────────────────────────');

@@ -168,6 +168,7 @@ export const CONCEPTS_CATALOG = [
 ];
 
 const conceptCache = new Map();
+let interviewPrepCache = null;
 
 /**
  * Dynamically fetches and caches a concept dataset JSON file on demand.
@@ -190,5 +191,23 @@ export async function loadConceptData(conceptId) {
   }
   const data = await response.json();
   conceptCache.set(conceptId, data);
+  return data;
+}
+
+/**
+ * Dynamically fetches and caches the Interview Prep dataset on demand.
+ * @returns {Promise<object>}
+ */
+export async function loadInterviewPrepData() {
+  if (interviewPrepCache) {
+    return interviewPrepCache;
+  }
+
+  const response = await fetch('./data/interview-prep.json');
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status} loading ./data/interview-prep.json`);
+  }
+  const data = await response.json();
+  interviewPrepCache = data;
   return data;
 }
