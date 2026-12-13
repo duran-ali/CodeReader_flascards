@@ -19,7 +19,7 @@ export const UI_STRINGS = {
     step1ProgLang: '1. Asıl Programlama Dilini Seç',
     step2Mode: '2. Çalışma Modunu Seç',
     step3Concept: '3. Konsept Seç ve Başla',
-    modeFlashcardTitle: 'Flashcard (Kod Okuma)',
+    modeFlashcardTitle: 'Flashcard',
     modeFlashcardDesc:
       'Fonksiyon ve değişken adları gizlenmiş kodu incele, algoritmayı tahmin et ve bilgi kartını aç.',
     modeCodingTitle: 'Yardımlı Kod Yazma',
@@ -80,7 +80,7 @@ export const UI_STRINGS = {
     loadError: 'Veri yüklenirken bir hata oluştu.',
     navInterviewPrep: 'Mülakat Hazırlık',
     menuInterviewBadge: 'Karışık Test & Rehber',
-    menuInterviewTitle: 'Uluslararası Teknik Mülakat Hazırlık',
+    menuInterviewTitle: 'Mülakat Hazırlık',
     menuInterviewDesc:
       'En çok sorulan algoritmaların temel özellikleri ve her yanlış şık için özel açıklamalı karışık mülakat testi.',
     menuInterviewCta: 'Mülakat Hazırlığa Git →',
@@ -117,8 +117,8 @@ export const UI_STRINGS = {
     loadingInterview: 'Mülakat hazırlık içeriği yükleniyor...',
     navAdvanced: 'Dil & İleri Konular',
     menuLangGuideLink: '{lang} Özellik Rehberi →',
-    menuAdvancedBadge: 'Dile Özel & İleri Sistemler',
-    menuAdvancedTitle: 'Dil Özellikleri ve İleri Düzey Programlama',
+    menuAdvancedBadge: 'İleri Düzey Programming',
+    menuAdvancedTitle: 'İleri Düzey Programlama',
     menuAdvancedDesc:
       'C, C++, Java, Python ve JS mimari farkları; Multithreading, Atomik Değişkenler, CAS, Event Loop ve Bellek Modelleri.',
     menuAdvancedCta: 'İleri Konuları Aç →',
@@ -169,7 +169,7 @@ export const UI_STRINGS = {
     step1ProgLang: '1. Choose Primary Programming Language',
     step2Mode: '2. Choose Study Mode',
     step3Concept: '3. Select a Concept Deck to Start',
-    modeFlashcardTitle: 'Flashcard (Code Reading)',
+    modeFlashcardTitle: 'Flashcard',
     modeFlashcardDesc:
       'Inspect anonymized code where function and variable names give nothing away, guess the algorithm, then reveal the info card.',
     modeCodingTitle: 'Assisted Coding',
@@ -230,7 +230,7 @@ export const UI_STRINGS = {
     loadError: 'Failed to load concept dataset.',
     navInterviewPrep: 'Interview Prep',
     menuInterviewBadge: 'Mixed Quiz & Guide',
-    menuInterviewTitle: 'Global Technical Interview Prep',
+    menuInterviewTitle: 'Interview Prep',
     menuInterviewDesc:
       'Most-asked interview algorithms, key properties, and a randomized mixed-topic quiz with tailored explanations for every wrong option.',
     menuInterviewCta: 'Open Interview Prep →',
@@ -267,8 +267,8 @@ export const UI_STRINGS = {
     loadingInterview: 'Loading interview prep content...',
     navAdvanced: 'Lang & Advanced',
     menuLangGuideLink: '{lang} Language Guide →',
-    menuAdvancedBadge: 'Language Deep-Dive & Systems',
-    menuAdvancedTitle: 'Language Features & Advanced Programming',
+    menuAdvancedBadge: 'Advanced Programming',
+    menuAdvancedTitle: 'Advanced Programming',
     menuAdvancedDesc:
       'Architecture deep-dives for C, C++, Java, Python & JS; Multithreading, Atomics, CAS, Event Loop, and Memory Models.',
     menuAdvancedCta: 'Explore Advanced Topics →',
