@@ -28,6 +28,17 @@ let loadingToken = 0;
  * without unmounting `<input>` elements!
  */
 let liveStudyRefs = null;
+let liveMenuRefs = null;
+
+/**
+ * Progressive disclosure state for Main Menu tiles so they start compact & uncluttered
+ * and smoothly expand into detailed rectangles when clicked.
+ */
+const menuDisclosure = {
+  langExpanded: false,
+  modeExpanded: false,
+  expandedConceptId: null
+};
 
 const PROG_LANG_DESCRIPTIONS = {
   tr: {
@@ -171,7 +182,9 @@ function syncTopbar() {
 }
 
 /**
- * Renders the Main Menu view (`view === 'menu'`).
+ * Renders the Main Menu view (`view === 'menu'`) with progressive square-to-rectangle disclosure.
+ * Keeps DOM references in `liveMenuRefs` so clicking tiles smoothly animates width & details
+ * without tearing down the DOM.
  * @param {HTMLElement} container
  */
 function renderMenuView(container) {
@@ -179,110 +192,210 @@ function renderMenuView(container) {
   container.replaceChildren();
 
   const state = store.getState();
-  const { uiLang, primaryProgLang, mode } = state;
+  const { uiLang } = state;
 
-  // Hero card
+  // Compact Editorial Hero Header (minimalist, no paragraph clutter)
   const hero = el('section', { className: 'hero-card' });
-  hero.append(
-    el('span', { className: 'hero-badge', text: t(uiLang, 'menuHeroBadge') }),
-    el('h1', { className: 'hero-title', text: t(uiLang, 'menuHeroTitle') }),
-    el('p', { className: 'hero-desc', text: t(uiLang, 'menuHeroDesc') })
-  );
+  const heroBadge = el('span', { className: 'hero-badge' });
+  const heroTitle = el('h1', { className: 'hero-title' });
+  hero.append(heroBadge, heroTitle);
   container.appendChild(hero);
 
-  // Step 1: Primary Programming Language Selection
+  // Step 1: Primary Programming Language Selection (Square -> Expanded Rectangle)
   const secLang = el('section', { className: 'menu-section' });
-  secLang.appendChild(el('h2', { className: 'section-heading', text: t(uiLang, 'step1ProgLang') }));
-  const langGrid = el('div', { className: 'prog-lang-grid' });
+  const langHeading = el('h2', { className: 'section-heading' });
+  const langRow = el('div', { className: 'expand-tile-row' });
+  const langTiles = {};
 
   for (const pl of SUPPORTED_PROG_LANGS) {
-    const card = el('button', {
-      className: `choice-card ${primaryProgLang === pl ? 'selected' : ''}`,
+    const tile = el('button', {
+      className: 'choice-tile tile-square',
       attrs: { type: 'button', 'data-prog-lang': pl }
     });
-    card.append(
-      el('span', { className: 'choice-tag', text: UI_STRINGS[uiLang].langNames[pl] }),
-      el('span', { className: 'choice-desc', text: PROG_LANG_DESCRIPTIONS[uiLang][pl] })
-    );
-    card.addEventListener('click', () => store.setPrimaryProgLang(pl));
-    langGrid.appendChild(card);
+    const tag = el('span', { className: 'choice-tag' });
+    const descWrap = el('div', { className: 'tile-details' });
+    const desc = el('span', { className: 'choice-desc' });
+    descWrap.appendChild(desc);
+    tile.append(tag, descWrap);
+
+    tile.addEventListener('click', () => {
+      menuDisclosure.langExpanded = true;
+      store.setPrimaryProgLang(pl);
+      syncMenuInPlace();
+    });
+
+    langRow.appendChild(tile);
+    langTiles[pl] = { tile, tag, desc };
   }
-  secLang.appendChild(langGrid);
+  secLang.append(langHeading, langRow);
   container.appendChild(secLang);
 
-  // Step 2: Study Mode Selection
+  // Step 2: Study Mode Selection (Compact Tile -> Expanded Rectangle)
   const secMode = el('section', { className: 'menu-section' });
-  secMode.appendChild(el('h2', { className: 'section-heading', text: t(uiLang, 'step2Mode') }));
-  const modeGrid = el('div', { className: 'mode-grid' });
+  const modeHeading = el('h2', { className: 'section-heading' });
+  const modeRow = el('div', { className: 'expand-tile-row' });
+  const modeTiles = {};
 
-  const modesMeta = [
-    {
-      id: 'flashcard',
-      icon: '🃏',
-      title: t(uiLang, 'modeFlashcardTitle'),
-      desc: t(uiLang, 'modeFlashcardDesc')
-    },
-    {
-      id: 'coding',
-      icon: '⌨️',
-      title: t(uiLang, 'modeCodingTitle'),
-      desc: t(uiLang, 'modeCodingDesc')
-    }
+  const modeIds = [
+    { id: 'flashcard', icon: '🃏' },
+    { id: 'coding', icon: '⌨️' }
   ];
 
-  for (const m of modesMeta) {
-    const btn = el('button', {
-      className: `choice-card ${mode === m.id ? 'selected' : ''}`,
+  for (const m of modeIds) {
+    const tile = el('button', {
+      className: 'choice-tile tile-mode-compact',
       attrs: { type: 'button', 'data-mode-choice': m.id }
     });
-    const titleRow = el('span', { className: 'mode-title', text: `${m.icon} ${m.title}` });
-    const descRow = el('span', { className: 'choice-desc', text: m.desc });
-    btn.append(titleRow, descRow);
-    btn.addEventListener('click', () => store.setMode(m.id));
-    modeGrid.appendChild(btn);
+    const head = el('span', { className: 'mode-title' });
+    const descWrap = el('div', { className: 'tile-details' });
+    const desc = el('span', { className: 'choice-desc' });
+    descWrap.appendChild(desc);
+    tile.append(head, descWrap);
+
+    tile.addEventListener('click', () => {
+      menuDisclosure.modeExpanded = true;
+      store.setMode(m.id);
+      syncMenuInPlace();
+    });
+
+    modeRow.appendChild(tile);
+    modeTiles[m.id] = { tile, icon: m.icon, head, desc };
   }
-  secMode.appendChild(modeGrid);
+  secMode.append(modeHeading, modeRow);
   container.appendChild(secMode);
 
-  // Step 3: Concept Selection
+  // Step 3: Concept Selection (Minimalist Tiles -> Click to Expand Details & Start)
   const secConcepts = el('section', { className: 'menu-section' });
-  secConcepts.appendChild(el('h2', { className: 'section-heading', text: t(uiLang, 'step3Concept') }));
+  const conceptsHeading = el('h2', { className: 'section-heading' });
   const conceptsGrid = el('div', { className: 'concepts-grid' });
+  const conceptCards = {};
 
   for (const concept of CONCEPTS_CATALOG) {
-    const cLoc = concept.i18n[uiLang];
-    const card = el('article', { className: 'concept-card' });
+    const card = el('article', {
+      className: 'concept-card',
+      attrs: { 'data-concept-card': concept.id, tabindex: '0', role: 'button' }
+    });
 
     const top = el('div', { className: 'concept-top' });
     const metaRow = el('div', { className: 'concept-meta-row' });
-    metaRow.append(
-      el('span', { className: 'concept-icon', text: concept.icon }),
-      el('span', {
-        className: 'concept-count-badge',
-        text: t(uiLang, 'cardsCount', { count: concept.algorithmCount })
-      })
-    );
-    top.append(
-      metaRow,
-      el('h3', { className: 'concept-title', text: cLoc.title }),
-      el('p', { className: 'concept-subtitle', text: cLoc.subtitle }),
-      el('p', { className: 'concept-desc', text: cLoc.description })
-    );
+    const iconNode = el('span', { className: 'concept-icon', text: concept.icon });
+    const countNode = el('span', { className: 'concept-count-badge' });
+    metaRow.append(iconNode, countNode);
 
+    const titleNode = el('h3', { className: 'concept-title' });
+    top.append(metaRow, titleNode);
+
+    const detailsWrap = el('div', { className: 'concept-details' });
+    const subtitleNode = el('p', { className: 'concept-subtitle' });
+    const descNode = el('p', { className: 'concept-desc' });
     const startBtn = el('button', {
-      className: 'primary-btn',
-      text: t(uiLang, 'startDeckBtn'),
+      className: 'primary-btn concept-start-btn',
       attrs: { type: 'button', 'data-start-concept': concept.id }
     });
-    startBtn.addEventListener('click', () => {
+    startBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       store.openView('study', { conceptId: concept.id, cardIndex: 0 });
     });
 
-    card.append(top, startBtn);
+    detailsWrap.append(subtitleNode, descNode, startBtn);
+    card.append(top, detailsWrap);
+
+    const toggleConcept = () => {
+      menuDisclosure.expandedConceptId =
+        menuDisclosure.expandedConceptId === concept.id ? null : concept.id;
+      syncMenuInPlace();
+    };
+    card.addEventListener('click', toggleConcept);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleConcept();
+      }
+    });
+
     conceptsGrid.appendChild(card);
+    conceptCards[concept.id] = {
+      concept,
+      card,
+      countNode,
+      titleNode,
+      subtitleNode,
+      descNode,
+      startBtn
+    };
   }
-  secConcepts.appendChild(conceptsGrid);
+  secConcepts.append(conceptsHeading, conceptsGrid);
   container.appendChild(secConcepts);
+
+  liveMenuRefs = {
+    heroBadge,
+    heroTitle,
+    langHeading,
+    langTiles,
+    modeHeading,
+    modeTiles,
+    conceptsHeading,
+    conceptCards
+  };
+
+  syncMenuInPlace();
+}
+
+/**
+ * Updates Main Menu texts and expanded/collapsed states IN-PLACE so CSS transitions animate smoothly.
+ */
+function syncMenuInPlace() {
+  if (!liveMenuRefs) return;
+  const { uiLang, primaryProgLang, mode } = store.getState();
+
+  liveMenuRefs.heroBadge.textContent = t(uiLang, 'menuHeroBadge');
+  liveMenuRefs.heroTitle.textContent = t(uiLang, 'menuHeroTitle');
+  liveMenuRefs.langHeading.textContent = t(uiLang, 'step1ProgLang');
+  liveMenuRefs.modeHeading.textContent = t(uiLang, 'step2Mode');
+  liveMenuRefs.conceptsHeading.textContent = t(uiLang, 'step3Concept');
+
+  for (const pl of SUPPORTED_PROG_LANGS) {
+    const item = liveMenuRefs.langTiles[pl];
+    const isSelected = primaryProgLang === pl;
+    const isExpanded = isSelected && menuDisclosure.langExpanded;
+    item.tag.textContent = UI_STRINGS[uiLang].langNames[pl];
+    item.desc.textContent = PROG_LANG_DESCRIPTIONS[uiLang][pl];
+    item.tile.classList.toggle('selected', isSelected);
+    item.tile.classList.toggle('is-expanded', isExpanded);
+    item.tile.setAttribute('aria-pressed', String(isSelected));
+  }
+
+  const modeLabels = {
+    flashcard: {
+      title: t(uiLang, 'modeFlashcardTitle'),
+      desc: t(uiLang, 'modeFlashcardDesc')
+    },
+    coding: {
+      title: t(uiLang, 'modeCodingTitle'),
+      desc: t(uiLang, 'modeCodingDesc')
+    }
+  };
+  for (const [mId, item] of Object.entries(liveMenuRefs.modeTiles)) {
+    const isSelected = mode === mId;
+    const isExpanded = isSelected && menuDisclosure.modeExpanded;
+    item.head.textContent = `${item.icon} ${modeLabels[mId].title}`;
+    item.desc.textContent = modeLabels[mId].desc;
+    item.tile.classList.toggle('selected', isSelected);
+    item.tile.classList.toggle('is-expanded', isExpanded);
+    item.tile.setAttribute('aria-pressed', String(isSelected));
+  }
+
+  for (const [cId, item] of Object.entries(liveMenuRefs.conceptCards)) {
+    const cLoc = item.concept.i18n[uiLang];
+    const isExpanded = menuDisclosure.expandedConceptId === cId;
+    item.countNode.textContent = t(uiLang, 'cardsCount', { count: item.concept.algorithmCount });
+    item.titleNode.textContent = cLoc.title;
+    item.subtitleNode.textContent = cLoc.subtitle;
+    item.descNode.textContent = cLoc.description;
+    item.startBtn.textContent = t(uiLang, 'startDeckBtn');
+    item.card.classList.toggle('is-expanded', isExpanded);
+    item.card.setAttribute('aria-expanded', String(isExpanded));
+  }
 }
 
 /**
@@ -1069,9 +1182,15 @@ function bootstrap() {
     syncTopbar();
 
     if (state.view === 'menu') {
-      renderMenuView(mainContainer);
+      if (liveMenuRefs) {
+        syncMenuInPlace();
+      } else {
+        renderMenuView(mainContainer);
+      }
       return;
     }
+
+    liveMenuRefs = null;
 
     // In Study view: handle surgical updates without unmounting `<input>` components!
     if (reason === 'uiLang' && liveStudyRefs) {
