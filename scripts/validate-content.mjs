@@ -22,6 +22,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import vm from 'node:vm';
 import zlib from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +30,8 @@ import { fileURLToPath } from 'node:url';
 import { UI_STRINGS } from '../src/core/i18n.js';
 import { CONCEPTS_CATALOG } from '../src/core/loader.js';
 import { assembleCompletedCode } from '../src/core/highlighter.js';
+
+const ALL_PROG_LANGS = ['c', 'cpp', 'java', 'python', 'javascript'];
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -52,6 +55,7 @@ function hasCommand(cmd, args = ['--version']) {
 
 const HAS_PYTHON = hasCommand('python', ['--version']);
 const HAS_GCC = hasCommand('gcc', ['--version']);
+const HAS_GPP = hasCommand('g++', ['--version']);
 const HAS_JAVAC = hasCommand('javac', ['-version']);
 
 /**
@@ -213,7 +217,7 @@ try {
         if (!Array.isArray(loc.steps) || loc.steps.length < 2) {
           fail(`${prefix} i18n.${uiLang}.steps must contain at least 2 steps`);
         }
-        for (const pl of ['c', 'java', 'python']) {
+        for (const pl of ALL_PROG_LANGS) {
           if (typeof loc.langNotes?.[pl] !== 'string' || loc.langNotes[pl].trim().length === 0) {
             fail(`${prefix} Missing i18n.${uiLang}.langNotes.${pl}`);
           }
@@ -221,7 +225,7 @@ try {
       }
 
       // Code & Blanks checks per programming language
-      for (const pl of ['c', 'java', 'python']) {
+      for (const pl of ALL_PROG_LANGS) {
         const block = algo.code?.[pl];
         const blockLabel = `${prefix}[${pl}]`;
         if (!block) {
@@ -356,6 +360,24 @@ try {
             } else {
               stats.snippetsSyntaxChecked += 1;
             }
+          } else if (pl === 'cpp' && HAS_GPP) {
+            const cppFile = path.join(tmpDir, 'snippet.cpp');
+            fs.writeFileSync(cppFile, v.src, 'utf8');
+            const res = spawnSync('g++', ['-fsyntax-only', '-std=c++17', cppFile], {
+              encoding: 'utf8'
+            });
+            if (res.status !== 0) {
+              fail(`${vLabel} G++ C++17 syntax error:\n${res.stderr}`);
+            } else {
+              stats.snippetsSyntaxChecked += 1;
+            }
+          } else if (pl === 'javascript') {
+            try {
+              new vm.Script(v.src, { filename: `${vLabel}.js` });
+              stats.snippetsSyntaxChecked += 1;
+            } catch (err) {
+              fail(`${vLabel} JavaScript syntax error:\n${err.message}`);
+            }
           } else if (pl === 'java' && HAS_JAVAC) {
             const classMatch = v.src.match(/public\s+class\s+([A-Za-z0-9_]+)/);
             const className = classMatch ? classMatch[1] : 'Snippet';
@@ -420,9 +442,9 @@ console.log('──────────────────────�
 console.log('CodeReader Content & Architecture Validation Summary');
 console.log('────────────────────────────────────────────────────────');
 console.log(`• Concepts validated       : ${stats.concepts}`);
-console.log(`• Algorithms validated     : ${stats.algorithms} (x3 languages = ${stats.algorithms * 3} implementations)`);
+console.log(`• Algorithms validated     : ${stats.algorithms} (x${ALL_PROG_LANGS.length} languages = ${stats.algorithms * ALL_PROG_LANGS.length} implementations)`);
 console.log(`• Blanks validated         : ${stats.blanksChecked}`);
-console.log(`• Compiler/AST checks run  : ${stats.snippetsSyntaxChecked} (gcc=${HAS_GCC}, javac=${HAS_JAVAC}, python=${HAS_PYTHON})`);
+console.log(`• Compiler/AST checks run  : ${stats.snippetsSyntaxChecked} (gcc=${HAS_GCC}, g++=${HAS_GPP}, javac=${HAS_JAVAC}, python=${HAS_PYTHON}, js-v8=true)`);
 console.log(`• Initial bundle size      : ${rawKB} KB raw / ${gzipKB} KB gzip (Budget: < 200 KB gzip)`);
 console.log('────────────────────────────────────────────────────────');
 

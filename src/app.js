@@ -43,14 +43,26 @@ const menuDisclosure = {
 const PROG_LANG_DESCRIPTIONS = {
   tr: {
     c: 'İşaretçiler, bellek sınırları ve düşük seviye dizi kontrolü',
+    cpp: 'STL (vector, priority_queue, unordered_map) ve yüksek performans',
     java: 'Tip güvenli koleksiyonlar (ArrayDeque, List<Integer>) ve OOP yapısı',
-    python: 'Dilimleme (slicing), deque ve yalın ifade gücü'
+    python: 'Dilimleme (slicing), deque ve yalın ifade gücü',
+    javascript: 'Modern ES6+ (Map, Set, destructuring) ve web çalışma ortamı'
   },
   en: {
     c: 'Pointers, manual bounds discipline, and low-level array control',
+    cpp: 'STL containers (vector, priority_queue, unordered_map) and speed',
     java: 'Type-safe collections (ArrayDeque, List<Integer>) and OOP structure',
-    python: 'Expressive slicing, deque idioms, and concise syntax'
+    python: 'Expressive slicing, deque idioms, and concise syntax',
+    javascript: 'Modern ES6+ (Map, Set, destructuring) for the web runtime'
   }
+};
+
+const LANG_SHORT_LABEL = {
+  c: 'C',
+  cpp: 'C++',
+  java: 'Java',
+  python: 'Python',
+  javascript: 'JS'
 };
 
 /**
@@ -94,7 +106,7 @@ function buildReadOnlyCodeWindow(codeText, progLang, headerLabel) {
   const win = el('div', { className: 'code-window' });
   const bar = el('div', { className: 'code-window-bar' });
   const labelSpan = el('span', { text: headerLabel });
-  const langSpan = el('span', { text: progLang.toUpperCase() });
+  const langSpan = el('span', { text: LANG_SHORT_LABEL[progLang] || progLang.toUpperCase() });
   bar.append(labelSpan, langSpan);
 
   const scroll = el('div', { className: 'code-scroll' });
@@ -788,7 +800,10 @@ function mountFlashcardBody(container, algo, progLang) {
     const item = el('div', {
       className: `lang-note-item ${pl === progLang ? 'active-lang' : ''}`
     });
-    const tag = el('span', { className: 'lang-note-tag', text: `${pl.toUpperCase()}:` });
+    const tag = el('span', {
+      className: 'lang-note-tag',
+      text: `${LANG_SHORT_LABEL[pl] || pl.toUpperCase()}:`
+    });
     const bodySpan = el('span');
     noteTextNodes[pl] = bodySpan;
     item.append(tag, bodySpan);

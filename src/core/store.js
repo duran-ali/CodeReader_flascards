@@ -15,7 +15,7 @@ const THEME_STORAGE_KEY = 'codereader_theme_v1';
 
 export const SUPPORTED_UI_LANGS = ['tr', 'en'];
 export const SUPPORTED_THEMES = ['light', 'dark'];
-export const SUPPORTED_PROG_LANGS = ['c', 'java', 'python'];
+export const SUPPORTED_PROG_LANGS = ['c', 'cpp', 'java', 'python', 'javascript'];
 export const SUPPORTED_MODES = ['flashcard', 'coding'];
 
 /**

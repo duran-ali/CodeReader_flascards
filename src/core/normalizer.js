@@ -68,11 +68,16 @@ export function tokenizeExpression(input, lang = 'c') {
           break;
         }
       }
-      // In Python, 'abc' and "abc" are identical string literals.
-      // Normalize simple unescaped single-quoted strings in Python to double quotes
+      // In Python and JavaScript, 'abc' and "abc" are identical string literals.
+      // Normalize simple unescaped single-quoted strings to double quotes
       // so canonical matching accepts both `'key'` and `"key"`.
       let normalizedLiteral = raw;
-      if (lang === 'python' && raw.length >= 2 && raw.startsWith("'") && raw.endsWith("'")) {
+      if (
+        (lang === 'python' || lang === 'javascript') &&
+        raw.length >= 2 &&
+        raw.startsWith("'") &&
+        raw.endsWith("'")
+      ) {
         const inner = raw.slice(1, -1);
         if (!inner.includes('"')) {
           normalizedLiteral = `"${inner}"`;

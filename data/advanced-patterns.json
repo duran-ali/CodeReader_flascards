@@ -1,0 +1,2943 @@
+{
+  "conceptId": "advanced-patterns",
+  "algorithms": [
+    {
+      "id": "monotonic-stack-next-greater",
+      "complexity": {
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(n)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Monotonik Yığın ile Sonraki Büyük Eleman (Next Greater Element)",
+          "category": "İleri Düzey Desenler ve Mülakat Algoritmaları",
+          "summary": "Azalan sıralı bir indeks yığını tutarak her elemanın sağındaki ilk daha büyük elemanı toplam O(n) zamanda bulur.",
+          "steps": [
+            "Sonuç dizisini varsayılan `-1` ile doldur ve boş bir indeks yığını oluştur.",
+            "Diziyi soldan sağa `i = 0 .. n - 1` indeksleriyle tara.",
+            "Yığın boş değilken ve `nums[i]` yığının tepesindeki indeksteki değerden büyükken, tepedeki indeksi çıkarıp cevabını `nums[i]` yap.",
+            "Azalan monotonik özelliği korumak için mevcut `i` indeksini yığına ekle."
+          ],
+          "langNotes": {
+            "c": "Yığın için `malloc` ile ayrılan tam sayı dizisi ve `top` işaretçisi kullanılır; her eleman en fazla bir kez itilip bir kez çıkarıldığı için toplam maliyet `O(n)` olur.",
+            "cpp": "`std::stack<int>` varsayılan olarak `std::deque` üzerinde çalışır; `st.top()` yalnızca tepe indeksi okur, `st.pop()` ise değer döndürmeden çıkarır.",
+            "java": "Modern Java'da eski `Stack` sınıfı yerine `Deque<Integer> stack = new ArrayDeque<>()` kullanmak senkronizasyon yükünü ortadan kaldırır.",
+            "python": "Python listesi `append` ve `pop` ile amortize `O(1)` yığın görevi görür; `stack[-1]` tepe indeksi verir.",
+            "javascript": "JavaScript dizisinde `push` ve `pop` uçtan `O(1)` çalışır; `stack[stack.length - 1]` ile tepe indeks okunur."
+          }
+        },
+        "en": {
+          "name": "Next Greater Element (Monotonic Decreasing Stack)",
+          "category": "Advanced Patterns & Interview Algorithms",
+          "summary": "Maintains a monotonically decreasing stack of indices to find the first greater element to the right of every position in O(n) total time.",
+          "steps": [
+            "Initialize the result array with `-1` and create an empty index stack.",
+            "Iterate through the array from left to right with index `i`.",
+            "While the stack is non-empty and `nums[i]` exceeds the value at the top index, pop that index and record `nums[i]` as its answer.",
+            "Push the current index `i` onto the stack to preserve the decreasing invariant."
+          ],
+          "langNotes": {
+            "c": "Uses a heap-allocated index array with a `top` cursor; each index is pushed and popped at most once, guaranteeing linear `O(n)` work.",
+            "cpp": "`std::stack<int>` defaults to `std::deque`; `st.top()` peeks without removing, so `st.pop()` must be called separately.",
+            "java": "Prefer `Deque<Integer> stack = new ArrayDeque<>()` over legacy synchronized `java.util.Stack` for lower overhead.",
+            "python": "A Python `list` acts as an `O(1)` amortized stack with `append()`, `pop()`, and `stack[-1]` for peeking.",
+            "javascript": "A JS array provides `O(1)` `push`/`pop` at the tail; peek the top index with `stack[stack.length - 1]`."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdlib.h>\n\nvoid horizon_next(const int *arr, int n, int *out) {\n    int *st = (int *)malloc(sizeof(int) * (size_t)n);\n    int top = -1;\n    for (int i = 0; i < n; i++) out[i] = -1;\n    for (int i = 0; i < n; i++) {\n        while (top >= 0 && arr[i] > arr[st[top]]) {\n            out[st[top--]] = arr[i];\n        }\n        st[++top] = i;\n    }\n    free(st);\n}",
+          "named": "#include <stdlib.h>\n\nvoid next_greater(const int *nums, int n, int *res) {\n    int *st = (int *)malloc(sizeof(int) * (size_t)n);\n    int top = -1;\n    for (int i = 0; i < n; i++) res[i] = -1;\n    for (int i = 0; i < n; i++) {\n        while (top >= 0 && nums[i] > nums[st[top]]) {\n            res[st[top--]] = nums[i];\n        }\n        st[++top] = i;\n    }\n    free(st);\n}",
+          "skeleton": "#include <stdlib.h>\n\nvoid next_greater(const int *nums, int n, int *res) {\n    int *st = (int *)malloc(sizeof(int) * (size_t)n);\n    int top = -1;\n    for (int i = 0; i < n; i++) {{b1}};\n    for (int i = 0; i < n; i++) {\n        while ({{b2}}) {\n            {{b3}};\n        }\n        {{b4}};\n    }\n    free(st);\n}",
+          "stepLines": [
+            [
+              4,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              11,
+              11
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "res[i] = -1"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Sağında daha büyük eleman olmayan indeksler için varsayılan değer `-1` atanır: `res[i] = -1`.",
+                "en": "Default each result slot to `-1` when no greater element exists to its right: `res[i] = -1`."
+              },
+              "tests": {
+                "positive": [
+                  "res[i] = -1",
+                  "res[i]=-1"
+                ],
+                "negative": [
+                  "res[i] = 0",
+                  "st[i] = -1"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "top >= 0 && nums[i] > nums[st[top]]",
+                "top >= 0 && nums[st[top]] < nums[i]",
+                "top > -1 && nums[i] > nums[st[top]]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yığın boş değilken (`top >= 0`) ve yeni eleman tepedeki değerden büyükken (`nums[i] > nums[st[top]]`) döngüyü sürdür.",
+                "en": "Continue popping while the stack is non-empty (`top >= 0`) and `nums[i] > nums[st[top]]`."
+              },
+              "tests": {
+                "positive": [
+                  "top >= 0 && nums[i] > nums[st[top]]",
+                  "(top >= 0 && nums[st[top]] < nums[i])"
+                ],
+                "negative": [
+                  "top >= 0 && nums[i] < nums[st[top]]",
+                  "top > 0 && nums[i] > nums[st[top]]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "res[st[top--]] = nums[i]"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Tepedeki indeksi çıkarıp sonucunu `nums[i]` yap: `res[st[top--]] = nums[i]`.",
+                "en": "Pop the top index and assign its next greater value: `res[st[top--]] = nums[i]`."
+              },
+              "tests": {
+                "positive": [
+                  "res[st[top--]] = nums[i]",
+                  "res[st[top--]]=nums[i]"
+                ],
+                "negative": [
+                  "res[st[--top]] = nums[i]",
+                  "res[i] = nums[st[top--]]"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "st[++top] = i"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Mevcut `i` indeksini yığına it: `st[++top] = i`.",
+                "en": "Push the current index `i` onto the stack: `st[++top] = i`."
+              },
+              "tests": {
+                "positive": [
+                  "st[++top] = i",
+                  "st[++top]=i"
+                ],
+                "negative": [
+                  "st[top++] = i",
+                  "st[++top] = nums[i]"
+                ]
+              }
+            }
+          }
+        },
+        "cpp": {
+          "anonymized": "#include <vector>\n#include <stack>\n\nstd::vector<int> horizonNext(const std::vector<int>& arr) {\n    int n = static_cast<int>(arr.size());\n    std::vector<int> out(n, -1);\n    std::stack<int> st;\n    for (int i = 0; i < n; i++) {\n        while (!st.empty() && arr[i] > arr[st.top()]) {\n            out[st.top()] = arr[i];\n            st.pop();\n        }\n        st.push(i);\n    }\n    return out;\n}",
+          "named": "#include <vector>\n#include <stack>\n\nstd::vector<int> nextGreater(const std::vector<int>& nums) {\n    int n = static_cast<int>(nums.size());\n    std::vector<int> res(n, -1);\n    std::stack<int> st;\n    for (int i = 0; i < n; i++) {\n        while (!st.empty() && nums[i] > nums[st.top()]) {\n            res[st.top()] = nums[i];\n            st.pop();\n        }\n        st.push(i);\n    }\n    return res;\n}",
+          "skeleton": "#include <vector>\n#include <stack>\n\nstd::vector<int> nextGreater(const std::vector<int>& nums) {\n    int n = static_cast<int>(nums.size());\n    {{b1}};\n    std::stack<int> st;\n    for (int i = 0; i < n; i++) {\n        while ({{b2}}) {\n            {{b3}};\n            st.pop();\n        }\n        {{b4}};\n    }\n    return res;\n}",
+          "stepLines": [
+            [
+              5,
+              7
+            ],
+            [
+              8,
+              8
+            ],
+            [
+              9,
+              12
+            ],
+            [
+              13,
+              13
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "std::vector<int> res(n, -1)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`n` boyutlu ve `-1` ile başlatılmış sonuç vektörü oluştur: `std::vector<int> res(n, -1)`.",
+                "en": "Initialize the result vector of size `n` with `-1`: `std::vector<int> res(n, -1)`."
+              },
+              "tests": {
+                "positive": [
+                  "std::vector<int> res(n, -1)",
+                  "std::vector<int> res( n , -1 )"
+                ],
+                "negative": [
+                  "std::vector<int> res(n, 0)",
+                  "std::vector<int> res(n)"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "!st.empty() && nums[i] > nums[st.top()]",
+                "!st.empty() && nums[st.top()] < nums[i]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yığın boş değilken ve `nums[i]` tepedeki değerden büyükken döngüye gir: `!st.empty() && nums[i] > nums[st.top()]`.",
+                "en": "Loop while stack is non-empty and `nums[i] > nums[st.top()]`."
+              },
+              "tests": {
+                "positive": [
+                  "!st.empty() && nums[i] > nums[st.top()]",
+                  "(!st.empty() && nums[st.top()] < nums[i])"
+                ],
+                "negative": [
+                  "!st.empty() && nums[i] < nums[st.top()]",
+                  "st.empty() && nums[i] > nums[st.top()]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "res[st.top()] = nums[i]"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Tepedeki indeksin cevabını `nums[i]` olarak yaz: `res[st.top()] = nums[i]`.",
+                "en": "Assign `nums[i]` to the index at the top of the stack: `res[st.top()] = nums[i]`."
+              },
+              "tests": {
+                "positive": [
+                  "res[st.top()] = nums[i]",
+                  "res[st.top()]=nums[i]"
+                ],
+                "negative": [
+                  "res[i] = nums[st.top()]",
+                  "res[st.top()] = i"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "st.push(i)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Mevcut indeksi yığına ekle: `st.push(i)`.",
+                "en": "Push the current index `i`: `st.push(i)`."
+              },
+              "tests": {
+                "positive": [
+                  "st.push(i)",
+                  "st.push( i )"
+                ],
+                "negative": [
+                  "st.push(nums[i])",
+                  "st.pop()"
+                ]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "import java.util.*;\n\npublic class MysteryHorizonStack {\n    public static int[] horizonNext(int[] arr) {\n        int[] out = new int[arr.length];\n        Arrays.fill(out, -1);\n        Deque<Integer> st = new ArrayDeque<>();\n        for (int i = 0; i < arr.length; i++) {\n            while (!st.isEmpty() && arr[i] > arr[st.peek()]) {\n                out[st.pop()] = arr[i];\n            }\n            st.push(i);\n        }\n        return out;\n    }\n}",
+          "named": "import java.util.*;\n\npublic class MonotonicNextGreater {\n    public static int[] nextGreater(int[] nums) {\n        int[] res = new int[nums.length];\n        Arrays.fill(res, -1);\n        Deque<Integer> stack = new ArrayDeque<>();\n        for (int i = 0; i < nums.length; i++) {\n            while (!stack.isEmpty() && nums[i] > nums[stack.peek()]) {\n                res[stack.pop()] = nums[i];\n            }\n            stack.push(i);\n        }\n        return res;\n    }\n}",
+          "skeleton": "import java.util.*;\n\npublic class MonotonicNextGreater {\n    public static int[] nextGreater(int[] nums) {\n        int[] res = new int[nums.length];\n        {{b1}};\n        Deque<Integer> stack = new ArrayDeque<>();\n        for (int i = 0; i < nums.length; i++) {\n            while ({{b2}}) {\n                {{b3}};\n            }\n            {{b4}};\n        }\n        return res;\n    }\n}",
+          "stepLines": [
+            [
+              5,
+              7
+            ],
+            [
+              8,
+              8
+            ],
+            [
+              9,
+              11
+            ],
+            [
+              12,
+              12
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "Arrays.fill(res, -1)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Sonuç dizisini `-1` ile doldur: `Arrays.fill(res, -1)`.",
+                "en": "Fill the result array with `-1`: `Arrays.fill(res, -1)`."
+              },
+              "tests": {
+                "positive": [
+                  "Arrays.fill(res, -1)",
+                  "Arrays.fill(res,-1)"
+                ],
+                "negative": [
+                  "Arrays.fill(res, 0)",
+                  "Arrays.sort(res)"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "!stack.isEmpty() && nums[i] > nums[stack.peek()]",
+                "!stack.isEmpty() && nums[stack.peek()] < nums[i]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yığın boş değilken ve `nums[i]` tepedeki indeksteki değerden büyükken: `!stack.isEmpty() && nums[i] > nums[stack.peek()]`.",
+                "en": "Check non-empty stack and `nums[i] > nums[stack.peek()]`."
+              },
+              "tests": {
+                "positive": [
+                  "!stack.isEmpty() && nums[i] > nums[stack.peek()]",
+                  "(!stack.isEmpty() && nums[stack.peek()] < nums[i])"
+                ],
+                "negative": [
+                  "!stack.isEmpty() && nums[i] < nums[stack.peek()]",
+                  "stack.isEmpty() && nums[i] > nums[stack.peek()]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "res[stack.pop()] = nums[i]"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Tepedeki indeksi çıkarıp cevabı kaydet: `res[stack.pop()] = nums[i]`.",
+                "en": "Pop the index and store `nums[i]`: `res[stack.pop()] = nums[i]`."
+              },
+              "tests": {
+                "positive": [
+                  "res[stack.pop()] = nums[i]",
+                  "res[stack.pop()]=nums[i]"
+                ],
+                "negative": [
+                  "res[stack.peek()] = nums[i]",
+                  "res[i] = nums[stack.pop()]"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "stack.push(i)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Mevcut indeksi yığına ekle: `stack.push(i)`.",
+                "en": "Push the current index `i`: `stack.push(i)`."
+              },
+              "tests": {
+                "positive": [
+                  "stack.push(i)",
+                  "stack.push( i )"
+                ],
+                "negative": [
+                  "stack.push(nums[i])",
+                  "stack.pop()"
+                ]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def horizon_next(arr: list[int]) -> list[int]:\n    out = [-1] * len(arr)\n    st: list[int] = []\n    for i, val in enumerate(arr):\n        while st and val > arr[st[-1]]:\n            out[st.pop()] = val\n        st.append(i)\n    return out",
+          "named": "def next_greater(nums: list[int]) -> list[int]:\n    res = [-1] * len(nums)\n    stack: list[int] = []\n    for i, val in enumerate(nums):\n        while stack and val > nums[stack[-1]]:\n            res[stack.pop()] = val\n        stack.append(i)\n    return res",
+          "skeleton": "def next_greater(nums: list[int]) -> list[int]:\n    res = {{b1}}\n    stack: list[int] = []\n    for i, val in enumerate(nums):\n        while {{b2}}:\n            {{b3}}\n        {{b4}}\n    return res",
+          "stepLines": [
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              7,
+              7
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "[-1] * len(nums)",
+                "[-1 for _ in nums]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Tüm elemanlar için `-1` içeren başlangıç listesi oluştur: `[-1] * len(nums)`.",
+                "en": "Initialize the result list with `-1`: `[-1] * len(nums)`."
+              },
+              "tests": {
+                "positive": [
+                  "[-1] * len(nums)",
+                  "[-1]*len(nums)"
+                ],
+                "negative": [
+                  "[0] * len(nums)",
+                  "[]"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "stack and val > nums[stack[-1]]",
+                "stack and nums[stack[-1]] < val",
+                "stack and nums[i] > nums[stack[-1]]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yığın doluyken ve `val > nums[stack[-1]]` iken döngüye devam et.",
+                "en": "Pop while `stack` is non-empty and `val > nums[stack[-1]]`."
+              },
+              "tests": {
+                "positive": [
+                  "stack and val > nums[stack[-1]]",
+                  "(stack and nums[stack[-1]] < val)"
+                ],
+                "negative": [
+                  "stack and val < nums[stack[-1]]",
+                  "val > nums[stack[-1]]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "res[stack.pop()] = val",
+                "res[stack.pop()] = nums[i]"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Tepedeki indeksi çıkarıp cevabını `val` yap: `res[stack.pop()] = val`.",
+                "en": "Pop the top index and assign `val`: `res[stack.pop()] = val`."
+              },
+              "tests": {
+                "positive": [
+                  "res[stack.pop()] = val",
+                  "res[stack.pop()] = nums[i]"
+                ],
+                "negative": [
+                  "res[stack[-1]] = val",
+                  "res[i] = stack.pop()"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "stack.append(i)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Mevcut indeksi yığına ekle: `stack.append(i)`.",
+                "en": "Push the current index `i`: `stack.append(i)`."
+              },
+              "tests": {
+                "positive": [
+                  "stack.append(i)",
+                  "stack.append( i )"
+                ],
+                "negative": [
+                  "stack.append(val)",
+                  "stack.pop()"
+                ]
+              }
+            }
+          }
+        },
+        "javascript": {
+          "anonymized": "function horizonNext(arr) {\n    const out = new Array(arr.length).fill(-1);\n    const st = [];\n    for (let i = 0; i < arr.length; i++) {\n        while (st.length > 0 && arr[i] > arr[st[st.length - 1]]) {\n            out[st.pop()] = arr[i];\n        }\n        st.push(i);\n    }\n    return out;\n}",
+          "named": "function nextGreater(nums) {\n    const res = new Array(nums.length).fill(-1);\n    const stack = [];\n    for (let i = 0; i < nums.length; i++) {\n        while (stack.length > 0 && nums[i] > nums[stack[stack.length - 1]]) {\n            res[stack.pop()] = nums[i];\n        }\n        stack.push(i);\n    }\n    return res;\n}",
+          "skeleton": "function nextGreater(nums) {\n    const res = {{b1}};\n    const stack = [];\n    for (let i = 0; i < nums.length; i++) {\n        while ({{b2}}) {\n            {{b3}};\n        }\n        {{b4}};\n    }\n    return res;\n}",
+          "stepLines": [
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              7
+            ],
+            [
+              8,
+              8
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "new Array(nums.length).fill(-1)",
+                "Array(nums.length).fill(-1)"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`nums.length` boyutunda `-1` dolu dizi oluştur: `new Array(nums.length).fill(-1)`.",
+                "en": "Create an array of length `nums.length` filled with `-1`: `new Array(nums.length).fill(-1)`."
+              },
+              "tests": {
+                "positive": [
+                  "new Array(nums.length).fill(-1)",
+                  "Array(nums.length).fill(-1)"
+                ],
+                "negative": [
+                  "new Array(nums.length).fill(0)",
+                  "[]"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "stack.length > 0 && nums[i] > nums[stack[stack.length - 1]]",
+                "stack.length && nums[i] > nums[stack[stack.length - 1]]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yığın doluyken ve `nums[i]` tepedeki değerden büyükken: `stack.length > 0 && nums[i] > nums[stack[stack.length - 1]]`.",
+                "en": "Check non-empty stack and `nums[i] > nums[stack[stack.length - 1]]`."
+              },
+              "tests": {
+                "positive": [
+                  "stack.length > 0 && nums[i] > nums[stack[stack.length - 1]]",
+                  "stack.length && nums[i] > nums[stack[stack.length - 1]]"
+                ],
+                "negative": [
+                  "stack.length > 0 && nums[i] < nums[stack[stack.length - 1]]",
+                  "stack.length === 0 && nums[i] > nums[stack[stack.length - 1]]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "res[stack.pop()] = nums[i]"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Tepedeki indeksi çıkarıp cevabı kaydet: `res[stack.pop()] = nums[i]`.",
+                "en": "Pop the top index and record `nums[i]`: `res[stack.pop()] = nums[i]`."
+              },
+              "tests": {
+                "positive": [
+                  "res[stack.pop()] = nums[i]",
+                  "res[stack.pop()]=nums[i]"
+                ],
+                "negative": [
+                  "res[i] = nums[stack.pop()]",
+                  "res[stack.length] = nums[i]"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "stack.push(i)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Mevcut indeksi yığına ekle: `stack.push(i)`.",
+                "en": "Push index `i` onto the stack: `stack.push(i)`."
+              },
+              "tests": {
+                "positive": [
+                  "stack.push(i)",
+                  "stack.push( i )"
+                ],
+                "negative": [
+                  "stack.push(nums[i])",
+                  "stack.pop()"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "prefix-sum-subarray-k",
+      "complexity": {
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(n)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Önek Toplamı ile Hedef Alt Dizi Sayısı (Prefix Sum + HashMap)",
+          "category": "İleri Düzey Desenler ve Mülakat Algoritmaları",
+          "summary": "Kümülatif toplamların frekans tablosunu tutarak toplamı k olan bitişik alt dizilerin sayısını negatif sayılar varken bile O(n) zamanda bulur.",
+          "steps": [
+            "Frekans haritasını `{0: 1}` ile başlat (başlangıçtan itibaren toplamı `k` olan alt dizileri yakalamak için).",
+            "Her elemanı akan toplam `running` değişkenine ekle.",
+            "Haritada `running - k` anahtarının kaç kez görüldüğünü bulup `count` sayacına ekle.",
+            "Mevcut `running` toplamının haritadaki frekansını `1` artır."
+          ],
+          "langNotes": {
+            "c": "C standart kütüphanesinde yerleşik hash haritası olmadığından küçük bir doğrusal yoklamalı (linear probing) tablo kullanılır; bit maskesiyle indeksleme hızlıdır.",
+            "cpp": "`std::unordered_map<int, int>` ile `freq.find(running - k)` kullanmak, aranan anahtar yokken gereksiz yeni kayıt eklenmesini önler.",
+            "java": "`HashMap.getOrDefault(key, 0)` eksik anahtarlarda `NullPointerException` riskini ortadan kaldırır.",
+            "python": "`dict.get(running - k, 0)` veya `collections.Counter` ile temiz ve tek geçişli `O(n)` çözüm yazılır.",
+            "javascript": "`Map` nesnesi tamsayı anahtarları doğrudan saklar ve düz nesnelere (`{}`) göre anahtar çakışması ile string dönüşümü olmadan daha öngörülebilirdir."
+          }
+        },
+        "en": {
+          "name": "Subarray Sum Equals K (Prefix Sum + HashMap)",
+          "category": "Advanced Patterns & Interview Algorithms",
+          "summary": "Counts contiguous subarrays summing to k in O(n) time—even with negative numbers—by tracking running prefix-sum frequencies in a hash map.",
+          "steps": [
+            "Seed the frequency map with `{0: 1}` so subarrays starting at index 0 are counted.",
+            "Add the current element to the cumulative sum `running`.",
+            "Look up `running - k` in the frequency map and add its frequency to `count`.",
+            "Increment the stored frequency of `running` for subsequent positions."
+          ],
+          "langNotes": {
+            "c": "Since C lacks a built-in hash map, a compact open-addressing table with linear probing handles integer prefix counts cleanly.",
+            "cpp": "Using `freq.find(running - k)` on `std::unordered_map` avoids inserting zero entries for missing keys during lookup.",
+            "java": "`HashMap.getOrDefault(key, 0)` prevents unboxing `null` into `int` when a target sum has not been seen yet.",
+            "python": "`dict.get(running - k, 0)` keeps the single-pass lookup concise without mutating the dictionary on misses.",
+            "javascript": "`Map` handles integer keys natively without string coercion or prototype key collisions."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stddef.h>\n#define TABLE_CAP 2048\n\ntypedef struct {\n    int keys[TABLE_CAP];\n    int vals[TABLE_CAP];\n    unsigned char used[TABLE_CAP];\n} CountMap;\n\nstatic unsigned int slot_of(int key) {\n    return ((unsigned int)key * 2654435761u) & (TABLE_CAP - 1);\n}\n\nstatic int map_get(const CountMap *m, int key) {\n    unsigned int idx = slot_of(key);\n    while (m->used[idx]) {\n        if (m->keys[idx] == key) return m->vals[idx];\n        idx = (idx + 1) & (TABLE_CAP - 1);\n    }\n    return 0;\n}\n\nstatic void map_inc(CountMap *m, int key) {\n    unsigned int idx = slot_of(key);\n    while (m->used[idx] && m->keys[idx] != key) {\n        idx = (idx + 1) & (TABLE_CAP - 1);\n    }\n    m->used[idx] = 1;\n    m->keys[idx] = key;\n    m->vals[idx] += 1;\n}\n\nint count_target_windows(const int *arr, int n, int target) {\n    CountMap freq = {{0}, {0}, {0}};\n    map_inc(&freq, 0);\n    int acc = 0, hits = 0;\n    for (int i = 0; i < n; i++) {\n        acc += arr[i];\n        hits += map_get(&freq, acc - target);\n        map_inc(&freq, acc);\n    }\n    return hits;\n}",
+          "named": "#include <stddef.h>\n#define TABLE_CAP 2048\n\ntypedef struct {\n    int keys[TABLE_CAP];\n    int vals[TABLE_CAP];\n    unsigned char used[TABLE_CAP];\n} CountMap;\n\nstatic unsigned int slot_of(int key) {\n    return ((unsigned int)key * 2654435761u) & (TABLE_CAP - 1);\n}\n\nstatic int map_get(const CountMap *m, int key) {\n    unsigned int idx = slot_of(key);\n    while (m->used[idx]) {\n        if (m->keys[idx] == key) return m->vals[idx];\n        idx = (idx + 1) & (TABLE_CAP - 1);\n    }\n    return 0;\n}\n\nstatic void map_inc(CountMap *m, int key) {\n    unsigned int idx = slot_of(key);\n    while (m->used[idx] && m->keys[idx] != key) {\n        idx = (idx + 1) & (TABLE_CAP - 1);\n    }\n    m->used[idx] = 1;\n    m->keys[idx] = key;\n    m->vals[idx] += 1;\n}\n\nint count_subarrays_sum_k(const int *nums, int n, int k) {\n    CountMap freq = {{0}, {0}, {0}};\n    map_inc(&freq, 0);\n    int running = 0, count = 0;\n    for (int i = 0; i < n; i++) {\n        running += nums[i];\n        count += map_get(&freq, running - k);\n        map_inc(&freq, running);\n    }\n    return count;\n}",
+          "skeleton": "#include <stddef.h>\n#define TABLE_CAP 2048\n\ntypedef struct {\n    int keys[TABLE_CAP];\n    int vals[TABLE_CAP];\n    unsigned char used[TABLE_CAP];\n} CountMap;\n\nstatic unsigned int slot_of(int key) {\n    return ((unsigned int)key * 2654435761u) & (TABLE_CAP - 1);\n}\n\nstatic int map_get(const CountMap *m, int key) {\n    unsigned int idx = slot_of(key);\n    while (m->used[idx]) {\n        if (m->keys[idx] == key) return m->vals[idx];\n        idx = (idx + 1) & (TABLE_CAP - 1);\n    }\n    return 0;\n}\n\nstatic void map_inc(CountMap *m, int key) {\n    unsigned int idx = slot_of(key);\n    while (m->used[idx] && m->keys[idx] != key) {\n        idx = (idx + 1) & (TABLE_CAP - 1);\n    }\n    m->used[idx] = 1;\n    m->keys[idx] = key;\n    m->vals[idx] += 1;\n}\n\nint count_subarrays_sum_k(const int *nums, int n, int k) {\n    CountMap freq = {{0}, {0}, {0}};\n    {{b1}};\n    int running = 0, count = 0;\n    for (int i = 0; i < n; i++) {\n        {{b2}};\n        count += map_get(&freq, {{b3}});\n        {{b4}};\n    }\n    return count;\n}",
+          "stepLines": [
+            [
+              34,
+              36
+            ],
+            [
+              38,
+              38
+            ],
+            [
+              39,
+              39
+            ],
+            [
+              40,
+              40
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "map_inc(&freq, 0)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Boş önek toplamı `0` için frekansı `1` yap: `map_inc(&freq, 0)`.",
+                "en": "Seed the frequency of empty prefix sum `0`: `map_inc(&freq, 0)`."
+              },
+              "tests": {
+                "positive": [
+                  "map_inc(&freq, 0)",
+                  "map_inc(&freq,0)"
+                ],
+                "negative": [
+                  "map_inc(&freq, 1)",
+                  "map_inc(&freq, k)"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "running += nums[i]",
+                "running = running + nums[i]"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Mevcut elemanı önek toplamına ekle: `running += nums[i]`.",
+                "en": "Accumulate the current element into `running`: `running += nums[i]`."
+              },
+              "tests": {
+                "positive": [
+                  "running += nums[i]",
+                  "running = running + nums[i]"
+                ],
+                "negative": [
+                  "running -= nums[i]",
+                  "running = nums[i]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "running - k"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`running - prev == k` olması için aranan önceki önek toplamı `running - k` olur.",
+                "en": "Look up the complementary prefix sum `running - k`."
+              },
+              "tests": {
+                "positive": [
+                  "running - k",
+                  "(running - k)"
+                ],
+                "negative": [
+                  "running + k",
+                  "k - running"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "map_inc(&freq, running)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Mevcut `running` toplamını haritaya kaydet: `map_inc(&freq, running)`.",
+                "en": "Record the current `running` sum in the map: `map_inc(&freq, running)`."
+              },
+              "tests": {
+                "positive": [
+                  "map_inc(&freq, running)",
+                  "map_inc(&freq,running)"
+                ],
+                "negative": [
+                  "map_inc(&freq, running - k)",
+                  "map_inc(&freq, nums[i])"
+                ]
+              }
+            }
+          }
+        },
+        "cpp": {
+          "anonymized": "#include <vector>\n#include <unordered_map>\n\nint countTargetWindows(const std::vector<int>& arr, int target) {\n    std::unordered_map<int, int> freq;\n    freq[0] = 1;\n    int acc = 0, hits = 0;\n    for (int x : arr) {\n        acc += x;\n        auto it = freq.find(acc - target);\n        if (it != freq.end()) hits += it->second;\n        freq[acc]++;\n    }\n    return hits;\n}",
+          "named": "#include <vector>\n#include <unordered_map>\n\nint subarraySum(const std::vector<int>& nums, int k) {\n    std::unordered_map<int, int> freq;\n    freq[0] = 1;\n    int running = 0, count = 0;\n    for (int x : nums) {\n        running += x;\n        auto it = freq.find(running - k);\n        if (it != freq.end()) count += it->second;\n        freq[running]++;\n    }\n    return count;\n}",
+          "skeleton": "#include <vector>\n#include <unordered_map>\n\nint subarraySum(const std::vector<int>& nums, int k) {\n    std::unordered_map<int, int> freq;\n    {{b1}};\n    int running = 0, count = 0;\n    for (int x : nums) {\n        {{b2}};\n        auto it = freq.find({{b3}});\n        if (it != freq.end()) count += it->second;\n        {{b4}};\n    }\n    return count;\n}",
+          "stepLines": [
+            [
+              5,
+              7
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              10,
+              11
+            ],
+            [
+              12,
+              12
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "freq[0] = 1"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Boş önek toplamını `1` kez görülmüş olarak başlat: `freq[0] = 1`.",
+                "en": "Seed the map with sum `0` seen once: `freq[0] = 1`."
+              },
+              "tests": {
+                "positive": [
+                  "freq[0] = 1",
+                  "freq[0]=1"
+                ],
+                "negative": [
+                  "freq[0] = 0",
+                  "freq[k] = 1"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "running += x",
+                "running = running + x"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Elemanı akan toplama ekle: `running += x`.",
+                "en": "Add `x` to `running`: `running += x`."
+              },
+              "tests": {
+                "positive": [
+                  "running += x",
+                  "running = running + x"
+                ],
+                "negative": [
+                  "running -= x",
+                  "running = x"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "running - k"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hedef fark `running - k` anahtarını ara.",
+                "en": "Search for the target complement `running - k`."
+              },
+              "tests": {
+                "positive": [
+                  "running - k",
+                  "(running - k)"
+                ],
+                "negative": [
+                  "running + k",
+                  "k - running"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "freq[running]++",
+                "++freq[running]",
+                "freq[running] += 1"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Mevcut `running` toplamının sayacını artır: `freq[running]++`.",
+                "en": "Increment the count of `running`: `freq[running]++`."
+              },
+              "tests": {
+                "positive": [
+                  "freq[running]++",
+                  "++freq[running]"
+                ],
+                "negative": [
+                  "freq[running]--",
+                  "freq[x]++"
+                ]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "import java.util.*;\n\npublic class MysteryRunningDelta {\n    public static int countTargetWindows(int[] arr, int target) {\n        Map<Integer, Integer> freq = new HashMap<>();\n        freq.put(0, 1);\n        int acc = 0, hits = 0;\n        for (int x : arr) {\n            acc += x;\n            hits += freq.getOrDefault(acc - target, 0);\n            freq.put(acc, freq.getOrDefault(acc, 0) + 1);\n        }\n        return hits;\n    }\n}",
+          "named": "import java.util.*;\n\npublic class PrefixSumSubarrayK {\n    public static int subarraySum(int[] nums, int k) {\n        Map<Integer, Integer> freq = new HashMap<>();\n        freq.put(0, 1);\n        int running = 0, count = 0;\n        for (int x : nums) {\n            running += x;\n            count += freq.getOrDefault(running - k, 0);\n            freq.put(running, freq.getOrDefault(running, 0) + 1);\n        }\n        return count;\n    }\n}",
+          "skeleton": "import java.util.*;\n\npublic class PrefixSumSubarrayK {\n    public static int subarraySum(int[] nums, int k) {\n        Map<Integer, Integer> freq = new HashMap<>();\n        {{b1}};\n        int running = 0, count = 0;\n        for (int x : nums) {\n            {{b2}};\n            count += {{b3}};\n            {{b4}};\n        }\n        return count;\n    }\n}",
+          "stepLines": [
+            [
+              5,
+              7
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              10,
+              10
+            ],
+            [
+              11,
+              11
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "freq.put(0, 1)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Boş önek toplamı için `{0: 1}` ekle: `freq.put(0, 1)`.",
+                "en": "Seed `{0: 1}` in the map: `freq.put(0, 1)`."
+              },
+              "tests": {
+                "positive": [
+                  "freq.put(0, 1)",
+                  "freq.put(0,1)"
+                ],
+                "negative": [
+                  "freq.put(0, 0)",
+                  "freq.put(1, 0)"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "running += x",
+                "running = running + x"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Mevcut elemanı toplama ekle: `running += x`.",
+                "en": "Update the running sum: `running += x`."
+              },
+              "tests": {
+                "positive": [
+                  "running += x",
+                  "running = running + x"
+                ],
+                "negative": [
+                  "running -= x",
+                  "running = x"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "freq.getOrDefault(running - k, 0)"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`running - k` toplamının frekansını güvenli şekilde oku: `freq.getOrDefault(running - k, 0)`.",
+                "en": "Safely fetch the count of `running - k`: `freq.getOrDefault(running - k, 0)`."
+              },
+              "tests": {
+                "positive": [
+                  "freq.getOrDefault(running - k, 0)",
+                  "(freq.getOrDefault(running - k, 0))"
+                ],
+                "negative": [
+                  "freq.getOrDefault(running + k, 0)",
+                  "freq.getOrDefault(k - running, 0)"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "freq.put(running, freq.getOrDefault(running, 0) + 1)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`running` toplamının sayacını `1` artır: `freq.put(running, freq.getOrDefault(running, 0) + 1)`.",
+                "en": "Increment `running` in the map: `freq.put(running, freq.getOrDefault(running, 0) + 1)`."
+              },
+              "tests": {
+                "positive": [
+                  "freq.put(running, freq.getOrDefault(running, 0) + 1)",
+                  "freq.put(running,freq.getOrDefault(running,0)+1)"
+                ],
+                "negative": [
+                  "freq.put(running, 1)",
+                  "freq.put(x, freq.getOrDefault(x, 0) + 1)"
+                ]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def count_target_windows(arr: list[int], target: int) -> int:\n    freq = {0: 1}\n    acc = 0\n    hits = 0\n    for x in arr:\n        acc += x\n        hits += freq.get(acc - target, 0)\n        freq[acc] = freq.get(acc, 0) + 1\n    return hits",
+          "named": "def subarray_sum(nums: list[int], k: int) -> int:\n    freq = {0: 1}\n    running = 0\n    count = 0\n    for x in nums:\n        running += x\n        count += freq.get(running - k, 0)\n        freq[running] = freq.get(running, 0) + 1\n    return count",
+          "skeleton": "def subarray_sum(nums: list[int], k: int) -> int:\n    freq = {{b1}}\n    running = 0\n    count = 0\n    for x in nums:\n        {{b2}}\n        count += {{b3}}\n        {{b4}}\n    return count",
+          "stepLines": [
+            [
+              2,
+              4
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              8
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "{0: 1}"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Başlangıç frekans sözlüğünü `{0: 1}` olarak tanımla.",
+                "en": "Initialize the frequency dictionary as `{0: 1}`."
+              },
+              "tests": {
+                "positive": [
+                  "{0: 1}",
+                  "{0:1}"
+                ],
+                "negative": [
+                  "{}",
+                  "{0: 0}"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "running += x",
+                "running = running + x"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Elemanı kümülatif toplama ekle: `running += x`.",
+                "en": "Accumulate `x` into `running`: `running += x`."
+              },
+              "tests": {
+                "positive": [
+                  "running += x",
+                  "running = running + x"
+                ],
+                "negative": [
+                  "running -= x",
+                  "running = x"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "freq.get(running - k, 0)"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sözlükten `running - k` sayısını varsayılan `0` ile oku: `freq.get(running - k, 0)`.",
+                "en": "Fetch the count of `running - k` defaulting to `0`: `freq.get(running - k, 0)`."
+              },
+              "tests": {
+                "positive": [
+                  "freq.get(running - k, 0)",
+                  "(freq.get(running - k, 0))"
+                ],
+                "negative": [
+                  "freq.get(running + k, 0)",
+                  "freq.get(k - running, 0)"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "freq[running] = freq.get(running, 0) + 1"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`running` toplamının sayacını `1` artır: `freq[running] = freq.get(running, 0) + 1`.",
+                "en": "Increment `running` in `freq`: `freq[running] = freq.get(running, 0) + 1`."
+              },
+              "tests": {
+                "positive": [
+                  "freq[running] = freq.get(running, 0) + 1",
+                  "freq[running]=freq.get(running,0)+1"
+                ],
+                "negative": [
+                  "freq[running] = 1",
+                  "freq[x] = freq.get(x, 0) + 1"
+                ]
+              }
+            }
+          }
+        },
+        "javascript": {
+          "anonymized": "function countTargetWindows(arr, target) {\n    const freq = new Map([[0, 1]]);\n    let acc = 0;\n    let hits = 0;\n    for (const x of arr) {\n        acc += x;\n        hits += freq.get(acc - target) || 0;\n        freq.set(acc, (freq.get(acc) || 0) + 1);\n    }\n    return hits;\n}",
+          "named": "function subarraySum(nums, k) {\n    const freq = new Map([[0, 1]]);\n    let running = 0;\n    let count = 0;\n    for (const x of nums) {\n        running += x;\n        count += freq.get(running - k) || 0;\n        freq.set(running, (freq.get(running) || 0) + 1);\n    }\n    return count;\n}",
+          "skeleton": "function subarraySum(nums, k) {\n    const freq = {{b1}};\n    let running = 0;\n    let count = 0;\n    for (const x of nums) {\n        {{b2}};\n        count += {{b3}};\n        {{b4}};\n    }\n    return count;\n}",
+          "stepLines": [
+            [
+              2,
+              4
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              8
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "new Map([[0, 1]])"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Boş önek için `{0 => 1}` içeren `Map` oluştur: `new Map([[0, 1]])`.",
+                "en": "Seed a `Map` with `[0, 1]`: `new Map([[0, 1]])`."
+              },
+              "tests": {
+                "positive": [
+                  "new Map([[0, 1]])",
+                  "new Map([[0,1]])"
+                ],
+                "negative": [
+                  "new Map()",
+                  "new Map([[0, 0]])"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "running += x",
+                "running = running + x"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Mevcut elemanı toplama ekle: `running += x`.",
+                "en": "Add `x` to `running`: `running += x`."
+              },
+              "tests": {
+                "positive": [
+                  "running += x",
+                  "running = running + x"
+                ],
+                "negative": [
+                  "running -= x",
+                  "running = x"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "freq.get(running - k) || 0",
+                "freq.get(running - k) ?? 0"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`running - k` sayısını yoksa `0` dönecek şekilde oku: `freq.get(running - k) || 0`.",
+                "en": "Read the frequency of `running - k` with fallback `0`: `freq.get(running - k) || 0`."
+              },
+              "tests": {
+                "positive": [
+                  "freq.get(running - k) || 0",
+                  "freq.get(running - k) ?? 0"
+                ],
+                "negative": [
+                  "freq.get(running + k) || 0",
+                  "freq.get(k - running) || 0"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "freq.set(running, (freq.get(running) || 0) + 1)",
+                "freq.set(running, (freq.get(running) ?? 0) + 1)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`running` toplamının sayacını `1` artır: `freq.set(running, (freq.get(running) || 0) + 1)`.",
+                "en": "Increment `running` in `freq`: `freq.set(running, (freq.get(running) || 0) + 1)`."
+              },
+              "tests": {
+                "positive": [
+                  "freq.set(running, (freq.get(running) || 0) + 1)",
+                  "freq.set(running, (freq.get(running) ?? 0) + 1)"
+                ],
+                "negative": [
+                  "freq.set(running, 1)",
+                  "freq.set(x, (freq.get(x) || 0) + 1)"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "merge-intervals",
+      "complexity": {
+        "best": "O(n log n)",
+        "average": "O(n log n)",
+        "worst": "O(n log n)",
+        "space": "O(n)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Çakışan Aralıkları Birleştirme (Merge Overlapping Intervals)",
+          "category": "İleri Düzey Desenler ve Mülakat Algoritmaları",
+          "summary": "Aralıkları başlangıç noktasına göre sıralayıp tek bir doğrusal taramada çakışan aralıkları birleştirerek minimum ayrık aralık kümesini üretir.",
+          "steps": [
+            "Tüm aralıkları başlangıç koordinatına göre artan sırada sırala.",
+            "İlk aralığı birleştirilmiş sonuç listesinin başlangıcı olarak yerleştir.",
+            "Sıradaki aralığın başlangıcı son birleştirilen aralığın bitişinden `<=` ise bitişi `max(lastEnd, curEnd)` olarak genişlet.",
+            "Çakışma yoksa aralığı yeni ve bağımsız bir girdi olarak sonuç listesine ekle."
+          ],
+          "langNotes": {
+            "c": "`qsort` karşılaştırıcısında `(a->start > b->start) - (a->start < b->start)` yazımı, `a->start - b->start` taşma (integer overflow) riskini önler.",
+            "cpp": "`std::vector<int>` sözlüksel (lexicographical) sıralandığı için `std::sort` doğrudan başlangıç noktasına, eşitlikte bitiş noktasına göre sıralar.",
+            "java": "`Integer.compare(a[0], b[0])` taşma güvenlidir; sonuç boyutu dinamik olduğu için önce `List<int[]>` doldurulup `toArray` ile diziye çevrilir.",
+            "python": "`intervals.sort(key=lambda x: x[0])` Timsort kullanır; `merged[-1][1]` son aralığın bitişini yerinde günceller.",
+            "javascript": "`Array.prototype.sort` karşılaştırıcı verilmezse string sıralaması yapar; mutlaka `(a, b) => a[0] - b[0]` verilmelidir."
+          }
+        },
+        "en": {
+          "name": "Merge Overlapping Intervals",
+          "category": "Advanced Patterns & Interview Algorithms",
+          "summary": "Sorts intervals by start coordinate and sweeps once to fuse all overlapping ranges into a minimal disjoint set in O(n log n) time.",
+          "steps": [
+            "Sort all intervals in ascending order of their start coordinate.",
+            "Seed the output list with the first sorted interval.",
+            "If the next interval's start is `<=` the last output interval's end, extend its end to `max(lastEnd, curEnd)`.",
+            "Otherwise, append the non-overlapping interval as a new output entry."
+          ],
+          "langNotes": {
+            "c": "Using `(a->start > b->start) - (a->start < b->start)` in the `qsort` comparator avoids signed integer overflow.",
+            "cpp": "`std::sort` on `std::vector<std::vector<int>>` compares lexicographically—by start first, then end—without a custom lambda.",
+            "java": "`Integer.compare(a[0], b[0])` is overflow-safe; collect results in `List<int[]>` and convert with `toArray(new int[0][])`.",
+            "python": "`intervals.sort(key=lambda x: x[0])` runs Timsort in `O(n log n)` and lets us update `merged[-1][1]` in place.",
+            "javascript": "Always pass a numeric comparator `(a, b) => a[0] - b[0]` because default `Array.prototype.sort` sorts lexicographically as strings."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdlib.h>\n\ntypedef struct {\n    int lo;\n    int hi;\n} Span;\n\nstatic int cmp_span(const void *p1, const void *p2) {\n    const Span *a = (const Span *)p1;\n    const Span *b = (const Span *)p2;\n    return (a->lo > b->lo) - (a->lo < b->lo);\n}\n\nint fuse_spans(Span *arr, int n, Span *out) {\n    if (n <= 0) return 0;\n    qsort(arr, (size_t)n, sizeof(Span), cmp_span);\n    out[0] = arr[0];\n    int k = 0;\n    for (int i = 1; i < n; i++) {\n        if (arr[i].lo <= out[k].hi) {\n            if (arr[i].hi > out[k].hi) out[k].hi = arr[i].hi;\n        } else {\n            out[++k] = arr[i];\n        }\n    }\n    return k + 1;\n}",
+          "named": "#include <stdlib.h>\n\ntypedef struct {\n    int start;\n    int end;\n} Interval;\n\nstatic int cmp_interval(const void *p1, const void *p2) {\n    const Interval *a = (const Interval *)p1;\n    const Interval *b = (const Interval *)p2;\n    return (a->start > b->start) - (a->start < b->start);\n}\n\nint merge_intervals(Interval *arr, int n, Interval *out) {\n    if (n <= 0) return 0;\n    qsort(arr, (size_t)n, sizeof(Interval), cmp_interval);\n    out[0] = arr[0];\n    int k = 0;\n    for (int i = 1; i < n; i++) {\n        if (arr[i].start <= out[k].end) {\n            if (arr[i].end > out[k].end) out[k].end = arr[i].end;\n        } else {\n            out[++k] = arr[i];\n        }\n    }\n    return k + 1;\n}",
+          "skeleton": "#include <stdlib.h>\n\ntypedef struct {\n    int start;\n    int end;\n} Interval;\n\nstatic int cmp_interval(const void *p1, const void *p2) {\n    const Interval *a = (const Interval *)p1;\n    const Interval *b = (const Interval *)p2;\n    return (a->start > b->start) - (a->start < b->start);\n}\n\nint merge_intervals(Interval *arr, int n, Interval *out) {\n    if (n <= 0) return 0;\n    qsort(arr, (size_t)n, sizeof(Interval), cmp_interval);\n    {{b1}};\n    int k = 0;\n    for (int i = 1; i < n; i++) {\n        if ({{b2}}) {\n            if ({{b3}}) out[k].end = arr[i].end;\n        } else {\n            {{b4}};\n        }\n    }\n    return k + 1;\n}",
+          "stepLines": [
+            [
+              16,
+              16
+            ],
+            [
+              17,
+              18
+            ],
+            [
+              20,
+              21
+            ],
+            [
+              22,
+              24
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "out[0] = arr[0]"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "İlk sıralı aralığı çıkış dizisine yerleştir: `out[0] = arr[0]`.",
+                "en": "Seed the output array with the first interval: `out[0] = arr[0]`."
+              },
+              "tests": {
+                "positive": [
+                  "out[0] = arr[0]",
+                  "out[0]=arr[0]"
+                ],
+                "negative": [
+                  "out[1] = arr[0]",
+                  "arr[0] = out[0]"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "arr[i].start <= out[k].end",
+                "out[k].end >= arr[i].start"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Çakışma koşulu: yeni aralığın başlangıcı son aralığın bitişinden `<=` olmalı (`arr[i].start <= out[k].end`).",
+                "en": "Overlap check: `arr[i].start <= out[k].end`."
+              },
+              "tests": {
+                "positive": [
+                  "arr[i].start <= out[k].end",
+                  "(out[k].end >= arr[i].start)"
+                ],
+                "negative": [
+                  "arr[i].start < out[k].end",
+                  "arr[i].start >= out[k].end"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "arr[i].end > out[k].end",
+                "out[k].end < arr[i].end"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Bitiş noktasını yalnızca daha büyükse genişlet: `arr[i].end > out[k].end`.",
+                "en": "Extend the end only if the current interval reaches farther: `arr[i].end > out[k].end`."
+              },
+              "tests": {
+                "positive": [
+                  "arr[i].end > out[k].end",
+                  "(out[k].end < arr[i].end)"
+                ],
+                "negative": [
+                  "arr[i].end < out[k].end",
+                  "arr[i].start > out[k].end"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "out[++k] = arr[i]"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Çakışmayan yeni aralığı bir sonraki slota ekle: `out[++k] = arr[i]`.",
+                "en": "Append the non-overlapping interval: `out[++k] = arr[i]`."
+              },
+              "tests": {
+                "positive": [
+                  "out[++k] = arr[i]",
+                  "out[++k]=arr[i]"
+                ],
+                "negative": [
+                  "out[k++] = arr[i]",
+                  "out[k] = arr[i]"
+                ]
+              }
+            }
+          }
+        },
+        "cpp": {
+          "anonymized": "#include <vector>\n#include <algorithm>\n\nstd::vector<std::vector<int>> fuseSpans(std::vector<std::vector<int>> spans) {\n    if (spans.empty()) return {};\n    std::sort(spans.begin(), spans.end());\n    std::vector<std::vector<int>> out = {spans[0]};\n    for (size_t i = 1; i < spans.size(); i++) {\n        if (spans[i][0] <= out.back()[1]) {\n            out.back()[1] = std::max(out.back()[1], spans[i][1]);\n        } else {\n            out.push_back(spans[i]);\n        }\n    }\n    return out;\n}",
+          "named": "#include <vector>\n#include <algorithm>\n\nstd::vector<std::vector<int>> mergeIntervals(std::vector<std::vector<int>> intervals) {\n    if (intervals.empty()) return {};\n    std::sort(intervals.begin(), intervals.end());\n    std::vector<std::vector<int>> merged = {intervals[0]};\n    for (size_t i = 1; i < intervals.size(); i++) {\n        if (intervals[i][0] <= merged.back()[1]) {\n            merged.back()[1] = std::max(merged.back()[1], intervals[i][1]);\n        } else {\n            merged.push_back(intervals[i]);\n        }\n    }\n    return merged;\n}",
+          "skeleton": "#include <vector>\n#include <algorithm>\n\nstd::vector<std::vector<int>> mergeIntervals(std::vector<std::vector<int>> intervals) {\n    if (intervals.empty()) return {};\n    {{b1}};\n    std::vector<std::vector<int>> merged = {intervals[0]};\n    for (size_t i = 1; i < intervals.size(); i++) {\n        if ({{b2}}) {\n            merged.back()[1] = {{b3}};\n        } else {\n            {{b4}};\n        }\n    }\n    return merged;\n}",
+          "stepLines": [
+            [
+              6,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              9,
+              10
+            ],
+            [
+              11,
+              13
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "std::sort(intervals.begin(), intervals.end())"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Aralıkları başlangıç değerine göre sırala: `std::sort(intervals.begin(), intervals.end())`.",
+                "en": "Sort the intervals: `std::sort(intervals.begin(), intervals.end())`."
+              },
+              "tests": {
+                "positive": [
+                  "std::sort(intervals.begin(), intervals.end())",
+                  "std::sort(intervals.begin(),intervals.end())"
+                ],
+                "negative": [
+                  "std::reverse(intervals.begin(), intervals.end())",
+                  "intervals.sort()"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "intervals[i][0] <= merged.back()[1]",
+                "merged.back()[1] >= intervals[i][0]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yeni aralığın başlangıcı son birleştirilenin bitişinden `<=` ise çakışma vardır: `intervals[i][0] <= merged.back()[1]`.",
+                "en": "Check overlap: `intervals[i][0] <= merged.back()[1]`."
+              },
+              "tests": {
+                "positive": [
+                  "intervals[i][0] <= merged.back()[1]",
+                  "(merged.back()[1] >= intervals[i][0])"
+                ],
+                "negative": [
+                  "intervals[i][0] < merged.back()[1]",
+                  "intervals[i][1] <= merged.back()[0]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "std::max(merged.back()[1], intervals[i][1])",
+                "std::max(intervals[i][1], merged.back()[1])"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "İki bitiş noktasının büyüğünü al: `std::max(merged.back()[1], intervals[i][1])`.",
+                "en": "Take the larger end coordinate: `std::max(merged.back()[1], intervals[i][1])`."
+              },
+              "tests": {
+                "positive": [
+                  "std::max(merged.back()[1], intervals[i][1])",
+                  "std::max(intervals[i][1], merged.back()[1])"
+                ],
+                "negative": [
+                  "std::min(merged.back()[1], intervals[i][1])",
+                  "intervals[i][1]"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "merged.push_back(intervals[i])"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Çakışmayan aralığı sona ekle: `merged.push_back(intervals[i])`.",
+                "en": "Append the disjoint interval: `merged.push_back(intervals[i])`."
+              },
+              "tests": {
+                "positive": [
+                  "merged.push_back(intervals[i])",
+                  "merged.push_back( intervals[i] )"
+                ],
+                "negative": [
+                  "merged.pop_back()",
+                  "intervals.push_back(merged.back())"
+                ]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "import java.util.*;\n\npublic class MysterySpanFuser {\n    public static int[][] fuseSpans(int[][] spans) {\n        if (spans.length == 0) return new int[0][];\n        Arrays.sort(spans, (a, b) -> Integer.compare(a[0], b[0]));\n        List<int[]> out = new ArrayList<>();\n        out.add(spans[0]);\n        for (int i = 1; i < spans.length; i++) {\n            int[] last = out.get(out.size() - 1);\n            if (spans[i][0] <= last[1]) {\n                last[1] = Math.max(last[1], spans[i][1]);\n            } else {\n                out.add(spans[i]);\n            }\n        }\n        return out.toArray(new int[0][]);\n    }\n}",
+          "named": "import java.util.*;\n\npublic class MergeIntervals {\n    public static int[][] mergeIntervals(int[][] intervals) {\n        if (intervals.length == 0) return new int[0][];\n        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));\n        List<int[]> merged = new ArrayList<>();\n        merged.add(intervals[0]);\n        for (int i = 1; i < intervals.length; i++) {\n            int[] last = merged.get(merged.size() - 1);\n            if (intervals[i][0] <= last[1]) {\n                last[1] = Math.max(last[1], intervals[i][1]);\n            } else {\n                merged.add(intervals[i]);\n            }\n        }\n        return merged.toArray(new int[0][]);\n    }\n}",
+          "skeleton": "import java.util.*;\n\npublic class MergeIntervals {\n    public static int[][] mergeIntervals(int[][] intervals) {\n        if (intervals.length == 0) return new int[0][];\n        {{b1}};\n        List<int[]> merged = new ArrayList<>();\n        merged.add(intervals[0]);\n        for (int i = 1; i < intervals.length; i++) {\n            int[] last = merged.get(merged.size() - 1);\n            if ({{b2}}) {\n                last[1] = {{b3}};\n            } else {\n                {{b4}};\n            }\n        }\n        return merged.toArray(new int[0][]);\n    }\n}",
+          "stepLines": [
+            [
+              6,
+              6
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              11,
+              12
+            ],
+            [
+              13,
+              15
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]))",
+                "Arrays.sort(intervals, Comparator.comparingInt(a -> a[0]))"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Aralıkları başlangıç değerine göre sırala: `Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]))`.",
+                "en": "Sort intervals by start coordinate: `Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]))`."
+              },
+              "tests": {
+                "positive": [
+                  "Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]))",
+                  "Arrays.sort(intervals, Comparator.comparingInt(a -> a[0]))"
+                ],
+                "negative": [
+                  "Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]))",
+                  "Arrays.sort(intervals)"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "intervals[i][0] <= last[1]",
+                "last[1] >= intervals[i][0]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Çakışma kontrolü: `intervals[i][0] <= last[1]`.",
+                "en": "Overlap condition: `intervals[i][0] <= last[1]`."
+              },
+              "tests": {
+                "positive": [
+                  "intervals[i][0] <= last[1]",
+                  "(last[1] >= intervals[i][0])"
+                ],
+                "negative": [
+                  "intervals[i][0] < last[1]",
+                  "intervals[i][0] > last[1]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "Math.max(last[1], intervals[i][1])",
+                "Math.max(intervals[i][1], last[1])"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Son aralığın bitişini genişlet: `Math.max(last[1], intervals[i][1])`.",
+                "en": "Extend the end coordinate: `Math.max(last[1], intervals[i][1])`."
+              },
+              "tests": {
+                "positive": [
+                  "Math.max(last[1], intervals[i][1])",
+                  "Math.max(intervals[i][1], last[1])"
+                ],
+                "negative": [
+                  "Math.min(last[1], intervals[i][1])",
+                  "intervals[i][1]"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "merged.add(intervals[i])"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Çakışmayan aralığı listeye ekle: `merged.add(intervals[i])`.",
+                "en": "Append the disjoint interval: `merged.add(intervals[i])`."
+              },
+              "tests": {
+                "positive": [
+                  "merged.add(intervals[i])",
+                  "merged.add( intervals[i] )"
+                ],
+                "negative": [
+                  "merged.remove(intervals[i])",
+                  "merged.add(last)"
+                ]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def fuse_spans(spans: list[list[int]]) -> list[list[int]]:\n    if not spans:\n        return []\n    spans.sort(key=lambda x: x[0])\n    out = [spans[0][:]]\n    for lo, hi in spans[1:]:\n        if lo <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], hi)\n        else:\n            out.append([lo, hi])\n    return out",
+          "named": "def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    if not intervals:\n        return []\n    intervals.sort(key=lambda x: x[0])\n    merged = [intervals[0][:]]\n    for start, end in intervals[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged",
+          "skeleton": "def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    if not intervals:\n        return []\n    {{b1}}\n    merged = [intervals[0][:]]\n    for start, end in intervals[1:]:\n        if {{b2}}:\n            merged[-1][1] = {{b3}}\n        else:\n            {{b4}}\n    return merged",
+          "stepLines": [
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "intervals.sort(key=lambda x: x[0])",
+                "intervals.sort()"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Aralıkları başlangıç koordinatına göre sırala: `intervals.sort(key=lambda x: x[0])`.",
+                "en": "Sort intervals by start coordinate: `intervals.sort(key=lambda x: x[0])`."
+              },
+              "tests": {
+                "positive": [
+                  "intervals.sort(key=lambda x: x[0])",
+                  "intervals.sort()"
+                ],
+                "negative": [
+                  "intervals.sort(key=lambda x: x[1])",
+                  "intervals.reverse()"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "start <= merged[-1][1]",
+                "merged[-1][1] >= start"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Çakışma koşulu: `start <= merged[-1][1]`.",
+                "en": "Check overlap: `start <= merged[-1][1]`."
+              },
+              "tests": {
+                "positive": [
+                  "start <= merged[-1][1]",
+                  "(merged[-1][1] >= start)"
+                ],
+                "negative": [
+                  "start < merged[-1][1]",
+                  "end <= merged[-1][0]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "max(merged[-1][1], end)",
+                "max(end, merged[-1][1])"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Bitişi iki değerin maksimumuna güncelle: `max(merged[-1][1], end)`.",
+                "en": "Extend the end coordinate: `max(merged[-1][1], end)`."
+              },
+              "tests": {
+                "positive": [
+                  "max(merged[-1][1], end)",
+                  "max(end, merged[-1][1])"
+                ],
+                "negative": [
+                  "min(merged[-1][1], end)",
+                  "end"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "merged.append([start, end])"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Çakışmayan aralığı sonuç listesine ekle: `merged.append([start, end])`.",
+                "en": "Append the non-overlapping interval: `merged.append([start, end])`."
+              },
+              "tests": {
+                "positive": [
+                  "merged.append([start, end])",
+                  "merged.append([start,end])"
+                ],
+                "negative": [
+                  "merged.append([end, start])",
+                  "merged.pop()"
+                ]
+              }
+            }
+          }
+        },
+        "javascript": {
+          "anonymized": "function fuseSpans(spans) {\n    if (spans.length === 0) return [];\n    spans.sort((a, b) => a[0] - b[0]);\n    const out = [[spans[0][0], spans[0][1]]];\n    for (let i = 1; i < spans.length; i++) {\n        const last = out[out.length - 1];\n        if (spans[i][0] <= last[1]) {\n            last[1] = Math.max(last[1], spans[i][1]);\n        } else {\n            out.push([spans[i][0], spans[i][1]]);\n        }\n    }\n    return out;\n}",
+          "named": "function mergeIntervals(intervals) {\n    if (intervals.length === 0) return [];\n    intervals.sort((a, b) => a[0] - b[0]);\n    const merged = [[intervals[0][0], intervals[0][1]]];\n    for (let i = 1; i < intervals.length; i++) {\n        const last = merged[merged.length - 1];\n        if (intervals[i][0] <= last[1]) {\n            last[1] = Math.max(last[1], intervals[i][1]);\n        } else {\n            merged.push([intervals[i][0], intervals[i][1]]);\n        }\n    }\n    return merged;\n}",
+          "skeleton": "function mergeIntervals(intervals) {\n    if (intervals.length === 0) return [];\n    {{b1}};\n    const merged = [[intervals[0][0], intervals[0][1]]];\n    for (let i = 1; i < intervals.length; i++) {\n        const last = merged[merged.length - 1];\n        if ({{b2}}) {\n            last[1] = {{b3}};\n        } else {\n            {{b4}};\n        }\n    }\n    return merged;\n}",
+          "stepLines": [
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              9,
+              11
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "intervals.sort((a, b) => a[0] - b[0])"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Aralıkları başlangıç değerine göre sayısal sırala: `intervals.sort((a, b) => a[0] - b[0])`.",
+                "en": "Numerically sort intervals by start coordinate: `intervals.sort((a, b) => a[0] - b[0])`."
+              },
+              "tests": {
+                "positive": [
+                  "intervals.sort((a, b) => a[0] - b[0])",
+                  "intervals.sort((a,b)=>a[0]-b[0])"
+                ],
+                "negative": [
+                  "intervals.sort((a, b) => a[1] - b[1])",
+                  "intervals.sort()"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "intervals[i][0] <= last[1]",
+                "last[1] >= intervals[i][0]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Çakışma koşulu: `intervals[i][0] <= last[1]`.",
+                "en": "Overlap check: `intervals[i][0] <= last[1]`."
+              },
+              "tests": {
+                "positive": [
+                  "intervals[i][0] <= last[1]",
+                  "(last[1] >= intervals[i][0])"
+                ],
+                "negative": [
+                  "intervals[i][0] < last[1]",
+                  "intervals[i][0] > last[1]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "Math.max(last[1], intervals[i][1])",
+                "Math.max(intervals[i][1], last[1])"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Bitiş değerini genişlet: `Math.max(last[1], intervals[i][1])`.",
+                "en": "Take the larger end coordinate: `Math.max(last[1], intervals[i][1])`."
+              },
+              "tests": {
+                "positive": [
+                  "Math.max(last[1], intervals[i][1])",
+                  "Math.max(intervals[i][1], last[1])"
+                ],
+                "negative": [
+                  "Math.min(last[1], intervals[i][1])",
+                  "intervals[i][1]"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "merged.push([intervals[i][0], intervals[i][1]])",
+                "merged.push(intervals[i])"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Çakışmayan aralığı diziye ekle: `merged.push([intervals[i][0], intervals[i][1]])`.",
+                "en": "Append the disjoint interval: `merged.push([intervals[i][0], intervals[i][1]])`."
+              },
+              "tests": {
+                "positive": [
+                  "merged.push([intervals[i][0], intervals[i][1]])",
+                  "merged.push(intervals[i])"
+                ],
+                "negative": [
+                  "merged.pop()",
+                  "merged.push(last)"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "boyer-moore-majority",
+      "complexity": {
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Boyer-Moore Çoğunluk Elemanı (O(1) Majority Vote)",
+          "category": "İleri Düzey Desenler ve Mülakat Algoritmaları",
+          "summary": "Farklı eleman çiftlerini birbirine götürerek dizide n/2'den fazla geçen çoğunluk elemanını tek geçişte ve O(1) ek bellekle bulur.",
+          "steps": [
+            "`candidate = 0` ve `count = 0` başlangıç değerlerini ata.",
+            "Sayaç `0` olduğunda mevcut elemanı yeni `candidate` adayı olarak seç.",
+            "Mevcut eleman `candidate` ile eşitse `count` değerini `1` artır, değilse çift iptali için `1` azalt.",
+            "Tek doğrusal taramanın sonunda hayatta kalan `candidate` değerini döndür."
+          ],
+          "langNotes": {
+            "c": "Yalnızca iki `int` değişkeni kullanır (`O(1)` bellek); çoğunluk elemanı garanti değilse ikinci bir doğrulama geçişi eklenmelidir.",
+            "cpp": "Aralık tabanlı `for (int x : nums)` döngüsüyle kopyalama olmadan sade ve önbellek dostu tarama yapılır.",
+            "java": "Üçlü operatör `count += (x == candidate) ? 1 : -1` oy artırma ve iptal adımını tek satırda ifade eder.",
+            "python": "Python'da `count += 1 if x == candidate else -1` ifadesi okunabilirliği artırır; `O(n)` bellekli `Counter` yerine `O(1)` alan sağlar.",
+            "javascript": "Katı eşitlik (`===`) ile aday karşılaştırması yapılır ve yalnızca iki skaler değişkenle `O(1)` bellek kullanılır."
+          }
+        },
+        "en": {
+          "name": "Boyer-Moore Majority Vote Algorithm",
+          "category": "Advanced Patterns & Interview Algorithms",
+          "summary": "Cancels out pairs of distinct elements to identify an element appearing more than n/2 times in a single O(n) pass and O(1) auxiliary space.",
+          "steps": [
+            "Initialize `candidate = 0` and `count = 0`.",
+            "Whenever `count == 0`, adopt the current element as the new `candidate`.",
+            "Increment `count` if the current element matches `candidate`; otherwise decrement `count` to cancel a distinct pair.",
+            "Return the surviving `candidate` after the single linear scan."
+          ],
+          "langNotes": {
+            "c": "Uses only two scalar `int` variables (`O(1)` space); add a second verification pass if a majority element is not guaranteed to exist.",
+            "cpp": "A range-based `for (int x : nums)` loop scans sequentially with zero extra allocations.",
+            "java": "The ternary `count += (x == candidate) ? 1 : -1` concisely expresses voting and pairwise cancellation.",
+            "python": "`count += 1 if x == candidate else -1` avoids building an `O(n)` frequency map such as `collections.Counter`.",
+            "javascript": "Uses strict equality (`===`) and two local scalars for a clean `O(1)`-space single pass."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "int dominant_item(const int *arr, int n) {\n    int leader = 0, tally = 0;\n    for (int i = 0; i < n; i++) {\n        if (tally == 0) {\n            leader = arr[i];\n        }\n        tally += (arr[i] == leader) ? 1 : -1;\n    }\n    return leader;\n}",
+          "named": "int majority_element(const int *nums, int n) {\n    int candidate = 0, count = 0;\n    for (int i = 0; i < n; i++) {\n        if (count == 0) {\n            candidate = nums[i];\n        }\n        count += (nums[i] == candidate) ? 1 : -1;\n    }\n    return candidate;\n}",
+          "skeleton": "int majority_element(const int *nums, int n) {\n    int candidate = 0, count = 0;\n    for (int i = 0; i < n; i++) {\n        if ({{b1}}) {\n            {{b2}};\n        }\n        count += ({{b3}}) ? 1 : -1;\n    }\n    {{b4}};\n}",
+          "stepLines": [
+            [
+              2,
+              2
+            ],
+            [
+              4,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              9,
+              9
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "count == 0",
+                "0 == count",
+                "!count"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sayaç sıfırlandığında (`count == 0`) yeni aday seçilir.",
+                "en": "Pick a new candidate whenever `count == 0`."
+              },
+              "tests": {
+                "positive": [
+                  "count == 0",
+                  "!count"
+                ],
+                "negative": [
+                  "count != 0",
+                  "count < 0"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "candidate = nums[i]"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Mevcut elemanı aday yap: `candidate = nums[i]`.",
+                "en": "Assign the current element as `candidate`: `candidate = nums[i]`."
+              },
+              "tests": {
+                "positive": [
+                  "candidate = nums[i]",
+                  "candidate=nums[i]"
+                ],
+                "negative": [
+                  "candidate = i",
+                  "nums[i] = candidate"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "nums[i] == candidate",
+                "candidate == nums[i]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Eleman adayla eşleşiyorsa (`nums[i] == candidate`) `+1`, aksi halde `-1` ekle.",
+                "en": "Check if `nums[i] == candidate` to vote `+1` vs `-1`."
+              },
+              "tests": {
+                "positive": [
+                  "nums[i] == candidate",
+                  "candidate == nums[i]"
+                ],
+                "negative": [
+                  "nums[i] != candidate",
+                  "i == candidate"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "return candidate"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Hayatta kalan adayı döndür: `return candidate`.",
+                "en": "Return the surviving candidate: `return candidate`."
+              },
+              "tests": {
+                "positive": [
+                  "return candidate",
+                  "return  candidate"
+                ],
+                "negative": [
+                  "return count",
+                  "return 0"
+                ]
+              }
+            }
+          }
+        },
+        "cpp": {
+          "anonymized": "#include <vector>\n\nint dominantItem(const std::vector<int>& arr) {\n    int leader = 0, tally = 0;\n    for (int x : arr) {\n        if (tally == 0) {\n            leader = x;\n        }\n        tally += (x == leader) ? 1 : -1;\n    }\n    return leader;\n}",
+          "named": "#include <vector>\n\nint majorityElement(const std::vector<int>& nums) {\n    int candidate = 0, count = 0;\n    for (int x : nums) {\n        if (count == 0) {\n            candidate = x;\n        }\n        count += (x == candidate) ? 1 : -1;\n    }\n    return candidate;\n}",
+          "skeleton": "#include <vector>\n\nint majorityElement(const std::vector<int>& nums) {\n    int candidate = 0, count = 0;\n    for (int x : nums) {\n        if ({{b1}}) {\n            {{b2}};\n        }\n        count += ({{b3}}) ? 1 : -1;\n    }\n    {{b4}};\n}",
+          "stepLines": [
+            [
+              4,
+              4
+            ],
+            [
+              6,
+              8
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              11,
+              11
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "count == 0",
+                "0 == count",
+                "!count"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sayaç `0` olduğunda yeni aday seç: `count == 0`.",
+                "en": "Adopt a new candidate when `count == 0`."
+              },
+              "tests": {
+                "positive": [
+                  "count == 0",
+                  "!count"
+                ],
+                "negative": [
+                  "count != 0",
+                  "count > 0"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "candidate = x"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Mevcut elemanı aday olarak ata: `candidate = x`.",
+                "en": "Set `candidate = x`."
+              },
+              "tests": {
+                "positive": [
+                  "candidate = x",
+                  "candidate=x"
+                ],
+                "negative": [
+                  "candidate = count",
+                  "x = candidate"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "x == candidate",
+                "candidate == x"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Eleman adayla eşitse (`x == candidate`) oyu artır.",
+                "en": "Check `x == candidate` for the vote sign."
+              },
+              "tests": {
+                "positive": [
+                  "x == candidate",
+                  "candidate == x"
+                ],
+                "negative": [
+                  "x != candidate",
+                  "x == count"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "return candidate"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Son adayı döndür: `return candidate`.",
+                "en": "Return `candidate`: `return candidate`."
+              },
+              "tests": {
+                "positive": [
+                  "return candidate",
+                  "return  candidate"
+                ],
+                "negative": [
+                  "return count",
+                  "return -1"
+                ]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryVoteLeader {\n    public static int dominantItem(int[] arr) {\n        int leader = 0, tally = 0;\n        for (int x : arr) {\n            if (tally == 0) {\n                leader = x;\n            }\n            tally += (x == leader) ? 1 : -1;\n        }\n        return leader;\n    }\n}",
+          "named": "public class BoyerMooreMajority {\n    public static int majorityElement(int[] nums) {\n        int candidate = 0, count = 0;\n        for (int x : nums) {\n            if (count == 0) {\n                candidate = x;\n            }\n            count += (x == candidate) ? 1 : -1;\n        }\n        return candidate;\n    }\n}",
+          "skeleton": "public class BoyerMooreMajority {\n    public static int majorityElement(int[] nums) {\n        int candidate = 0, count = 0;\n        for (int x : nums) {\n            if ({{b1}}) {\n                {{b2}};\n            }\n            count += ({{b3}}) ? 1 : -1;\n        }\n        {{b4}};\n    }\n}",
+          "stepLines": [
+            [
+              3,
+              3
+            ],
+            [
+              5,
+              7
+            ],
+            [
+              8,
+              8
+            ],
+            [
+              10,
+              10
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "count == 0",
+                "0 == count"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sayaç `0` olduğunda yeni aday belirle: `count == 0`.",
+                "en": "Select a new candidate when `count == 0`."
+              },
+              "tests": {
+                "positive": [
+                  "count == 0",
+                  "(0 == count)"
+                ],
+                "negative": [
+                  "count != 0",
+                  "count < 0"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "candidate = x"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Mevcut elemanı aday yap: `candidate = x`.",
+                "en": "Adopt `x` as the candidate: `candidate = x`."
+              },
+              "tests": {
+                "positive": [
+                  "candidate = x",
+                  "candidate=x"
+                ],
+                "negative": [
+                  "candidate = count",
+                  "count = x"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "x == candidate",
+                "candidate == x"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`x == candidate` ise `+1`, değilse `-1` eklenir.",
+                "en": "Compare `x == candidate` to increment or decrement `count`."
+              },
+              "tests": {
+                "positive": [
+                  "x == candidate",
+                  "candidate == x"
+                ],
+                "negative": [
+                  "x != candidate",
+                  "x == count"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "return candidate"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Çoğunluk adayını döndür: `return candidate`.",
+                "en": "Return `candidate`: `return candidate`."
+              },
+              "tests": {
+                "positive": [
+                  "return candidate",
+                  "return  candidate"
+                ],
+                "negative": [
+                  "return count",
+                  "return 0"
+                ]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def dominant_item(arr: list[int]) -> int:\n    leader = 0\n    tally = 0\n    for x in arr:\n        if tally == 0:\n            leader = x\n        tally += 1 if x == leader else -1\n    return leader",
+          "named": "def majority_element(nums: list[int]) -> int:\n    candidate = 0\n    count = 0\n    for x in nums:\n        if count == 0:\n            candidate = x\n        count += 1 if x == candidate else -1\n    return candidate",
+          "skeleton": "def majority_element(nums: list[int]) -> int:\n    candidate = 0\n    count = 0\n    for x in nums:\n        if {{b1}}:\n            {{b2}}\n        count += 1 if {{b3}} else -1\n    {{b4}}",
+          "stepLines": [
+            [
+              2,
+              3
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              8
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "count == 0",
+                "0 == count"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sayaç sıfırsa yeni aday seç: `count == 0`.",
+                "en": "Reset the candidate when `count == 0`."
+              },
+              "tests": {
+                "positive": [
+                  "count == 0",
+                  "(0 == count)"
+                ],
+                "negative": [
+                  "count != 0",
+                  "count > 0"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "candidate = x"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Mevcut elemanı aday ata: `candidate = x`.",
+                "en": "Assign `candidate = x`."
+              },
+              "tests": {
+                "positive": [
+                  "candidate = x",
+                  "candidate=x"
+                ],
+                "negative": [
+                  "candidate = count",
+                  "x = candidate"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "x == candidate",
+                "candidate == x"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Mevcut eleman adayla aynıysa (`x == candidate`) `+1`, değilse `-1` ekle.",
+                "en": "Check `x == candidate` to vote `+1` or `-1`."
+              },
+              "tests": {
+                "positive": [
+                  "x == candidate",
+                  "candidate == x"
+                ],
+                "negative": [
+                  "x != candidate",
+                  "x == count"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "return candidate"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Hayatta kalan adayı döndür: `return candidate`.",
+                "en": "Return `candidate`: `return candidate`."
+              },
+              "tests": {
+                "positive": [
+                  "return candidate",
+                  "return  candidate"
+                ],
+                "negative": [
+                  "return count",
+                  "return 0"
+                ]
+              }
+            }
+          }
+        },
+        "javascript": {
+          "anonymized": "function dominantItem(arr) {\n    let leader = 0;\n    let tally = 0;\n    for (const x of arr) {\n        if (tally === 0) {\n            leader = x;\n        }\n        tally += x === leader ? 1 : -1;\n    }\n    return leader;\n}",
+          "named": "function majorityElement(nums) {\n    let candidate = 0;\n    let count = 0;\n    for (const x of nums) {\n        if (count === 0) {\n            candidate = x;\n        }\n        count += x === candidate ? 1 : -1;\n    }\n    return candidate;\n}",
+          "skeleton": "function majorityElement(nums) {\n    let candidate = 0;\n    let count = 0;\n    for (const x of nums) {\n        if ({{b1}}) {\n            {{b2}};\n        }\n        count += {{b3}} ? 1 : -1;\n    }\n    {{b4}};\n}",
+          "stepLines": [
+            [
+              2,
+              3
+            ],
+            [
+              5,
+              7
+            ],
+            [
+              8,
+              8
+            ],
+            [
+              10,
+              10
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "count === 0",
+                "0 === count",
+                "count == 0"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sayaç `0` olduğunda yeni aday seç: `count === 0`.",
+                "en": "Switch candidate when `count === 0`."
+              },
+              "tests": {
+                "positive": [
+                  "count === 0",
+                  "0 === count"
+                ],
+                "negative": [
+                  "count !== 0",
+                  "count > 0"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "candidate = x"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Mevcut elemanı aday yap: `candidate = x`.",
+                "en": "Assign `candidate = x`."
+              },
+              "tests": {
+                "positive": [
+                  "candidate = x",
+                  "candidate=x"
+                ],
+                "negative": [
+                  "candidate = count",
+                  "x = candidate"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "x === candidate",
+                "candidate === x",
+                "x == candidate"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`x === candidate` ise `+1`, aksi halde `-1` ekle.",
+                "en": "Check `x === candidate` to add `1` or `-1`."
+              },
+              "tests": {
+                "positive": [
+                  "x === candidate",
+                  "(candidate === x)"
+                ],
+                "negative": [
+                  "x !== candidate",
+                  "x === count"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "return candidate"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Adayı döndür: `return candidate`.",
+                "en": "Return `candidate`: `return candidate`."
+              },
+              "tests": {
+                "positive": [
+                  "return candidate",
+                  "return  candidate"
+                ],
+                "negative": [
+                  "return count",
+                  "return 0"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "binary-search-rotated",
+      "complexity": {
+        "best": "O(1)",
+        "average": "O(log n)",
+        "worst": "O(log n)",
+        "space": "O(1)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Döndürülmüş Sıralı Dizide İkili Arama (Search in Rotated Sorted Array)",
+          "category": "İleri Düzey Desenler ve Mülakat Algoritmaları",
+          "summary": "Bir pivot etrafında döndürülmüş benzersiz sıralı dizide her adımda hangi yarının sıralı olduğunu belirleyerek hedefi O(log n) zamanda bulur.",
+          "steps": [
+            "Orta indeksi `mid` hesapla; `nums[mid] == target` ise hemen `mid` döndür.",
+            "Sol yarının sıralı olup olmadığını `nums[left] <= nums[mid]` koşuluyla kontrol et.",
+            "Sol yarı sıralıysa ve hedef `[nums[left], nums[mid])` aralığındaysa `right = mid - 1`, değilse `left = mid + 1` yap.",
+            "Aksi halde sağ yarı sıralıdır: hedef `(nums[mid], nums[right]]` aralığındaysa `left = mid + 1`, değilse `right = mid - 1` yap."
+          ],
+          "langNotes": {
+            "c": "`left + (right - left) / 2` formülü büyük dizilerde `left + right` tamsayı taşmasını önler; `nums[left] <= nums[mid]` eşitliği 2 elemanlı alt dizide kritik önem taşır.",
+            "cpp": "`int` sınırlarıyla çalışırken `<=` kontrolü `left == mid` durumunu doğru şekilde sol yarıya atar.",
+            "java": "Java'da `left + (right - left) / 2` (veya `(left + right) >>> 1`) taşma güvenli orta nokta hesabıdır.",
+            "python": "Python'da zincirleme karşılaştırma (`nums[left] <= target < nums[mid]`) aralık testini çok okunaklı kılar.",
+            "javascript": "JavaScript'te bölme kayan noktalı sonuç ürettiğinden orta indeks için `Math.floor` (veya `>> 1`) zorunludur."
+          }
+        },
+        "en": {
+          "name": "Search in Rotated Sorted Array",
+          "category": "Advanced Patterns & Interview Algorithms",
+          "summary": "Locates a target in a pivot-rotated sorted array of distinct values in O(log n) time by identifying which half is strictly sorted at each step.",
+          "steps": [
+            "Compute midpoint `mid`; if `nums[mid] == target`, return `mid` immediately.",
+            "Test whether the left half is sorted using `nums[left] <= nums[mid]`.",
+            "When the left half is sorted, move `right = mid - 1` if `target` lies in `[nums[left], nums[mid])`, else `left = mid + 1`.",
+            "Otherwise the right half is sorted: move `left = mid + 1` if `target` lies in `(nums[mid], nums[right]]`, else `right = mid - 1`."
+          ],
+          "langNotes": {
+            "c": "`left + (right - left) / 2` avoids signed overflow, and `<=` in `nums[left] <= nums[mid]` handles the 2-element `left == mid` edge case.",
+            "cpp": "Ensuring `<=` on the left-half sorted check keeps single-element left halves handled consistently.",
+            "java": "Use `left + (right - left) / 2` (or `(left + right) >>> 1`) to prevent 32-bit `int` overflow.",
+            "python": "Chained comparisons (`nums[left] <= target < nums[mid]`) express half-open range membership cleanly.",
+            "javascript": "Division returns floats in JavaScript, so use `Math.floor` when computing `mid`."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "int seek_shifted(const int *arr, int n, int target) {\n    int lo = 0, hi = n - 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (arr[mid] == target) return mid;\n        if (arr[lo] <= arr[mid]) {\n            if (arr[lo] <= target && target < arr[mid]) {\n                hi = mid - 1;\n            } else {\n                lo = mid + 1;\n            }\n        } else {\n            if (arr[mid] < target && target <= arr[hi]) {\n                lo = mid + 1;\n            } else {\n                hi = mid - 1;\n            }\n        }\n    }\n    return -1;\n}",
+          "named": "int search_rotated(const int *nums, int n, int target) {\n    int left = 0, right = n - 1;\n    while (left <= right) {\n        int mid = left + (right - left) / 2;\n        if (nums[mid] == target) return mid;\n        if (nums[left] <= nums[mid]) {\n            if (nums[left] <= target && target < nums[mid]) {\n                right = mid - 1;\n            } else {\n                left = mid + 1;\n            }\n        } else {\n            if (nums[mid] < target && target <= nums[right]) {\n                left = mid + 1;\n            } else {\n                right = mid - 1;\n            }\n        }\n    }\n    return -1;\n}",
+          "skeleton": "int search_rotated(const int *nums, int n, int target) {\n    int left = 0, right = n - 1;\n    while (left <= right) {\n        int mid = {{b1}};\n        if (nums[mid] == target) return mid;\n        if ({{b2}}) {\n            if ({{b3}}) {\n                right = mid - 1;\n            } else {\n                left = mid + 1;\n            }\n        } else {\n            if ({{b4}}) {\n                left = mid + 1;\n            } else {\n                right = mid - 1;\n            }\n        }\n    }\n    return -1;\n}",
+          "stepLines": [
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              12,
+              17
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "left + (right - left) / 2",
+                "(left + right) / 2"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Taşma güvenli orta indeks: `left + (right - left) / 2`.",
+                "en": "Overflow-safe midpoint: `left + (right - left) / 2`."
+              },
+              "tests": {
+                "positive": [
+                  "left + (right - left) / 2",
+                  "(left + right) / 2"
+                ],
+                "negative": [
+                  "(right - left) / 2",
+                  "left + right / 2"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "nums[left] <= nums[mid]",
+                "nums[mid] >= nums[left]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol yarının sıralı olduğunu `nums[left] <= nums[mid]` ile doğrula.",
+                "en": "Verify the left half is sorted: `nums[left] <= nums[mid]`."
+              },
+              "tests": {
+                "positive": [
+                  "nums[left] <= nums[mid]",
+                  "(nums[mid] >= nums[left])"
+                ],
+                "negative": [
+                  "nums[left] < nums[mid]",
+                  "nums[left] >= nums[mid]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "nums[left] <= target && target < nums[mid]",
+                "target >= nums[left] && target < nums[mid]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hedef sıralı sol yarıda mı: `nums[left] <= target && target < nums[mid]`.",
+                "en": "Check if `target` is inside the sorted left half: `nums[left] <= target && target < nums[mid]`."
+              },
+              "tests": {
+                "positive": [
+                  "nums[left] <= target && target < nums[mid]",
+                  "target >= nums[left] && target < nums[mid]"
+                ],
+                "negative": [
+                  "nums[left] < target && target < nums[mid]",
+                  "nums[left] <= target || target < nums[mid]"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "nums[mid] < target && target <= nums[right]",
+                "target > nums[mid] && target <= nums[right]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hedef sıralı sağ yarıda mı: `nums[mid] < target && target <= nums[right]`.",
+                "en": "Check if `target` is inside the sorted right half: `nums[mid] < target && target <= nums[right]`."
+              },
+              "tests": {
+                "positive": [
+                  "nums[mid] < target && target <= nums[right]",
+                  "target > nums[mid] && target <= nums[right]"
+                ],
+                "negative": [
+                  "nums[mid] < target && target < nums[right]",
+                  "nums[mid] < target || target <= nums[right]"
+                ]
+              }
+            }
+          }
+        },
+        "cpp": {
+          "anonymized": "#include <vector>\n\nint seekShifted(const std::vector<int>& arr, int target) {\n    int lo = 0, hi = static_cast<int>(arr.size()) - 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (arr[mid] == target) return mid;\n        if (arr[lo] <= arr[mid]) {\n            if (arr[lo] <= target && target < arr[mid]) {\n                hi = mid - 1;\n            } else {\n                lo = mid + 1;\n            }\n        } else {\n            if (arr[mid] < target && target <= arr[hi]) {\n                lo = mid + 1;\n            } else {\n                hi = mid - 1;\n            }\n        }\n    }\n    return -1;\n}",
+          "named": "#include <vector>\n\nint searchRotated(const std::vector<int>& nums, int target) {\n    int left = 0, right = static_cast<int>(nums.size()) - 1;\n    while (left <= right) {\n        int mid = left + (right - left) / 2;\n        if (nums[mid] == target) return mid;\n        if (nums[left] <= nums[mid]) {\n            if (nums[left] <= target && target < nums[mid]) {\n                right = mid - 1;\n            } else {\n                left = mid + 1;\n            }\n        } else {\n            if (nums[mid] < target && target <= nums[right]) {\n                left = mid + 1;\n            } else {\n                right = mid - 1;\n            }\n        }\n    }\n    return -1;\n}",
+          "skeleton": "#include <vector>\n\nint searchRotated(const std::vector<int>& nums, int target) {\n    int left = 0, right = static_cast<int>(nums.size()) - 1;\n    while (left <= right) {\n        int mid = {{b1}};\n        if (nums[mid] == target) return mid;\n        if ({{b2}}) {\n            if ({{b3}}) {\n                right = mid - 1;\n            } else {\n                left = mid + 1;\n            }\n        } else {\n            if ({{b4}}) {\n                left = mid + 1;\n            } else {\n                right = mid - 1;\n            }\n        }\n    }\n    return -1;\n}",
+          "stepLines": [
+            [
+              6,
+              7
+            ],
+            [
+              8,
+              8
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              14,
+              19
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "left + (right - left) / 2",
+                "(left + right) / 2"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Orta noktayı taşma olmadan hesapla: `left + (right - left) / 2`.",
+                "en": "Compute midpoint safely: `left + (right - left) / 2`."
+              },
+              "tests": {
+                "positive": [
+                  "left + (right - left) / 2",
+                  "(left + right) / 2"
+                ],
+                "negative": [
+                  "(right - left) / 2",
+                  "left + right / 2"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "nums[left] <= nums[mid]",
+                "nums[mid] >= nums[left]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol yarı sıralı mı: `nums[left] <= nums[mid]`.",
+                "en": "Check if the left half is sorted: `nums[left] <= nums[mid]`."
+              },
+              "tests": {
+                "positive": [
+                  "nums[left] <= nums[mid]",
+                  "(nums[mid] >= nums[left])"
+                ],
+                "negative": [
+                  "nums[left] < nums[mid]",
+                  "nums[left] >= nums[mid]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "nums[left] <= target && target < nums[mid]",
+                "target >= nums[left] && target < nums[mid]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hedef sol yarıda mı: `nums[left] <= target && target < nums[mid]`.",
+                "en": "Check left-half membership: `nums[left] <= target && target < nums[mid]`."
+              },
+              "tests": {
+                "positive": [
+                  "nums[left] <= target && target < nums[mid]",
+                  "target >= nums[left] && target < nums[mid]"
+                ],
+                "negative": [
+                  "nums[left] < target && target < nums[mid]",
+                  "nums[left] <= target || target < nums[mid]"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "nums[mid] < target && target <= nums[right]",
+                "target > nums[mid] && target <= nums[right]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hedef sağ yarıda mı: `nums[mid] < target && target <= nums[right]`.",
+                "en": "Check right-half membership: `nums[mid] < target && target <= nums[right]`."
+              },
+              "tests": {
+                "positive": [
+                  "nums[mid] < target && target <= nums[right]",
+                  "target > nums[mid] && target <= nums[right]"
+                ],
+                "negative": [
+                  "nums[mid] < target && target < nums[right]",
+                  "nums[mid] < target || target <= nums[right]"
+                ]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryShiftedSeek {\n    public static int seekShifted(int[] arr, int target) {\n        int lo = 0, hi = arr.length - 1;\n        while (lo <= hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (arr[mid] == target) return mid;\n            if (arr[lo] <= arr[mid]) {\n                if (arr[lo] <= target && target < arr[mid]) {\n                    hi = mid - 1;\n                } else {\n                    lo = mid + 1;\n                }\n            } else {\n                if (arr[mid] < target && target <= arr[hi]) {\n                    lo = mid + 1;\n                } else {\n                    hi = mid - 1;\n                }\n            }\n        }\n        return -1;\n    }\n}",
+          "named": "public class BinarySearchRotated {\n    public static int searchRotated(int[] nums, int target) {\n        int left = 0, right = nums.length - 1;\n        while (left <= right) {\n            int mid = left + (right - left) / 2;\n            if (nums[mid] == target) return mid;\n            if (nums[left] <= nums[mid]) {\n                if (nums[left] <= target && target < nums[mid]) {\n                    right = mid - 1;\n                } else {\n                    left = mid + 1;\n                }\n            } else {\n                if (nums[mid] < target && target <= nums[right]) {\n                    left = mid + 1;\n                } else {\n                    right = mid - 1;\n                }\n            }\n        }\n        return -1;\n    }\n}",
+          "skeleton": "public class BinarySearchRotated {\n    public static int searchRotated(int[] nums, int target) {\n        int left = 0, right = nums.length - 1;\n        while (left <= right) {\n            int mid = {{b1}};\n            if (nums[mid] == target) return mid;\n            if ({{b2}}) {\n                if ({{b3}}) {\n                    right = mid - 1;\n                } else {\n                    left = mid + 1;\n                }\n            } else {\n                if ({{b4}}) {\n                    left = mid + 1;\n                } else {\n                    right = mid - 1;\n                }\n            }\n        }\n        return -1;\n    }\n}",
+          "stepLines": [
+            [
+              5,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              12
+            ],
+            [
+              13,
+              18
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "left + (right - left) / 2",
+                "(left + right) >>> 1",
+                "(left + right) / 2"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Taşma güvenli orta nokta: `left + (right - left) / 2`.",
+                "en": "Overflow-safe midpoint: `left + (right - left) / 2`."
+              },
+              "tests": {
+                "positive": [
+                  "left + (right - left) / 2",
+                  "(left + right) >>> 1"
+                ],
+                "negative": [
+                  "(right - left) / 2",
+                  "left + right / 2"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "nums[left] <= nums[mid]",
+                "nums[mid] >= nums[left]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol yarı sıralı mı: `nums[left] <= nums[mid]`.",
+                "en": "Check if the left half is sorted: `nums[left] <= nums[mid]`."
+              },
+              "tests": {
+                "positive": [
+                  "nums[left] <= nums[mid]",
+                  "(nums[mid] >= nums[left])"
+                ],
+                "negative": [
+                  "nums[left] < nums[mid]",
+                  "nums[left] >= nums[mid]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "nums[left] <= target && target < nums[mid]",
+                "target >= nums[left] && target < nums[mid]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hedef sol yarıda mı: `nums[left] <= target && target < nums[mid]`.",
+                "en": "Check left-half bounds: `nums[left] <= target && target < nums[mid]`."
+              },
+              "tests": {
+                "positive": [
+                  "nums[left] <= target && target < nums[mid]",
+                  "target >= nums[left] && target < nums[mid]"
+                ],
+                "negative": [
+                  "nums[left] < target && target < nums[mid]",
+                  "nums[left] <= target || target < nums[mid]"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "nums[mid] < target && target <= nums[right]",
+                "target > nums[mid] && target <= nums[right]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hedef sağ yarıda mı: `nums[mid] < target && target <= nums[right]`.",
+                "en": "Check right-half bounds: `nums[mid] < target && target <= nums[right]`."
+              },
+              "tests": {
+                "positive": [
+                  "nums[mid] < target && target <= nums[right]",
+                  "target > nums[mid] && target <= nums[right]"
+                ],
+                "negative": [
+                  "nums[mid] < target && target < nums[right]",
+                  "nums[mid] < target || target <= nums[right]"
+                ]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def seek_shifted(arr: list[int], target: int) -> int:\n    lo, hi = 0, len(arr) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if arr[mid] == target:\n            return mid\n        if arr[lo] <= arr[mid]:\n            if arr[lo] <= target < arr[mid]:\n                hi = mid - 1\n            else:\n                lo = mid + 1\n        else:\n            if arr[mid] < target <= arr[hi]:\n                lo = mid + 1\n            else:\n                hi = mid - 1\n    return -1",
+          "named": "def search_rotated(nums: list[int], target: int) -> int:\n    left, right = 0, len(nums) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[left] <= nums[mid]:\n            if nums[left] <= target < nums[mid]:\n                right = mid - 1\n            else:\n                left = mid + 1\n        else:\n            if nums[mid] < target <= nums[right]:\n                left = mid + 1\n            else:\n                right = mid - 1\n    return -1",
+          "skeleton": "def search_rotated(nums: list[int], target: int) -> int:\n    left, right = 0, len(nums) - 1\n    while left <= right:\n        mid = {{b1}}\n        if nums[mid] == target:\n            return mid\n        if {{b2}}:\n            if {{b3}}:\n                right = mid - 1\n            else:\n                left = mid + 1\n        else:\n            if {{b4}}:\n                left = mid + 1\n            else:\n                right = mid - 1\n    return -1",
+          "stepLines": [
+            [
+              4,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              11
+            ],
+            [
+              12,
+              16
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "(left + right) // 2",
+                "left + (right - left) // 2"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Tamsayı bölmesiyle orta indeks: `(left + right) // 2`.",
+                "en": "Integer midpoint: `(left + right) // 2`."
+              },
+              "tests": {
+                "positive": [
+                  "(left + right) // 2",
+                  "left + (right - left) // 2"
+                ],
+                "negative": [
+                  "(left + right) / 2",
+                  "(right - left) // 2"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "nums[left] <= nums[mid]",
+                "nums[mid] >= nums[left]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol yarı sıralı mı: `nums[left] <= nums[mid]`.",
+                "en": "Test if the left half is sorted: `nums[left] <= nums[mid]`."
+              },
+              "tests": {
+                "positive": [
+                  "nums[left] <= nums[mid]",
+                  "(nums[mid] >= nums[left])"
+                ],
+                "negative": [
+                  "nums[left] < nums[mid]",
+                  "nums[left] >= nums[mid]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "nums[left] <= target < nums[mid]",
+                "nums[left] <= target and target < nums[mid]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hedef sol yarıda mı: `nums[left] <= target < nums[mid]`.",
+                "en": "Check left-half membership: `nums[left] <= target < nums[mid]`."
+              },
+              "tests": {
+                "positive": [
+                  "nums[left] <= target < nums[mid]",
+                  "nums[left] <= target and target < nums[mid]"
+                ],
+                "negative": [
+                  "nums[left] < target < nums[mid]",
+                  "nums[left] <= target or target < nums[mid]"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "nums[mid] < target <= nums[right]",
+                "nums[mid] < target and target <= nums[right]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hedef sağ yarıda mı: `nums[mid] < target <= nums[right]`.",
+                "en": "Check right-half membership: `nums[mid] < target <= nums[right]`."
+              },
+              "tests": {
+                "positive": [
+                  "nums[mid] < target <= nums[right]",
+                  "nums[mid] < target and target <= nums[right]"
+                ],
+                "negative": [
+                  "nums[mid] < target < nums[right]",
+                  "nums[mid] < target or target <= nums[right]"
+                ]
+              }
+            }
+          }
+        },
+        "javascript": {
+          "anonymized": "function seekShifted(arr, target) {\n    let lo = 0;\n    let hi = arr.length - 1;\n    while (lo <= hi) {\n        const mid = lo + Math.floor((hi - lo) / 2);\n        if (arr[mid] === target) return mid;\n        if (arr[lo] <= arr[mid]) {\n            if (arr[lo] <= target && target < arr[mid]) {\n                hi = mid - 1;\n            } else {\n                lo = mid + 1;\n            }\n        } else {\n            if (arr[mid] < target && target <= arr[hi]) {\n                lo = mid + 1;\n            } else {\n                hi = mid - 1;\n            }\n        }\n    }\n    return -1;\n}",
+          "named": "function searchRotated(nums, target) {\n    let left = 0;\n    let right = nums.length - 1;\n    while (left <= right) {\n        const mid = left + Math.floor((right - left) / 2);\n        if (nums[mid] === target) return mid;\n        if (nums[left] <= nums[mid]) {\n            if (nums[left] <= target && target < nums[mid]) {\n                right = mid - 1;\n            } else {\n                left = mid + 1;\n            }\n        } else {\n            if (nums[mid] < target && target <= nums[right]) {\n                left = mid + 1;\n            } else {\n                right = mid - 1;\n            }\n        }\n    }\n    return -1;\n}",
+          "skeleton": "function searchRotated(nums, target) {\n    let left = 0;\n    let right = nums.length - 1;\n    while (left <= right) {\n        const mid = {{b1}};\n        if (nums[mid] === target) return mid;\n        if ({{b2}}) {\n            if ({{b3}}) {\n                right = mid - 1;\n            } else {\n                left = mid + 1;\n            }\n        } else {\n            if ({{b4}}) {\n                left = mid + 1;\n            } else {\n                right = mid - 1;\n            }\n        }\n    }\n    return -1;\n}",
+          "stepLines": [
+            [
+              5,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              12
+            ],
+            [
+              13,
+              18
+            ]
+          ],
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "left + Math.floor((right - left) / 2)",
+                "Math.floor((left + right) / 2)",
+                "(left + right) >> 1"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Tamsayı orta indeks için `Math.floor` kullan: `left + Math.floor((right - left) / 2)`.",
+                "en": "Compute integer midpoint: `left + Math.floor((right - left) / 2)`."
+              },
+              "tests": {
+                "positive": [
+                  "left + Math.floor((right - left) / 2)",
+                  "Math.floor((left + right) / 2)"
+                ],
+                "negative": [
+                  "(left + right) / 2",
+                  "Math.floor((right - left) / 2)"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "nums[left] <= nums[mid]",
+                "nums[mid] >= nums[left]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol yarı sıralı mı: `nums[left] <= nums[mid]`.",
+                "en": "Verify the left half is sorted: `nums[left] <= nums[mid]`."
+              },
+              "tests": {
+                "positive": [
+                  "nums[left] <= nums[mid]",
+                  "(nums[mid] >= nums[left])"
+                ],
+                "negative": [
+                  "nums[left] < nums[mid]",
+                  "nums[left] >= nums[mid]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "nums[left] <= target && target < nums[mid]",
+                "target >= nums[left] && target < nums[mid]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hedef sol yarıda mı: `nums[left] <= target && target < nums[mid]`.",
+                "en": "Check left-half bounds: `nums[left] <= target && target < nums[mid]`."
+              },
+              "tests": {
+                "positive": [
+                  "nums[left] <= target && target < nums[mid]",
+                  "target >= nums[left] && target < nums[mid]"
+                ],
+                "negative": [
+                  "nums[left] < target && target < nums[mid]",
+                  "nums[left] <= target || target < nums[mid]"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "nums[mid] < target && target <= nums[right]",
+                "target > nums[mid] && target <= nums[right]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hedef sağ yarıda mı: `nums[mid] < target && target <= nums[right]`.",
+                "en": "Check right-half bounds: `nums[mid] < target && target <= nums[right]`."
+              },
+              "tests": {
+                "positive": [
+                  "nums[mid] < target && target <= nums[right]",
+                  "target > nums[mid] && target <= nums[right]"
+                ],
+                "negative": [
+                  "nums[mid] < target && target < nums[right]",
+                  "nums[mid] < target || target <= nums[right]"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

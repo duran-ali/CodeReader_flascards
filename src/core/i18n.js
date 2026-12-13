@@ -12,7 +12,7 @@ export const UI_STRINGS = {
     themeSwitchAria: 'Tema seçimi (Açık / Koyu)',
     themeLightTitle: 'Açık Tema',
     themeDarkTitle: 'Koyu Tema',
-    menuHeroBadge: 'Statik • Sıfır Backend • C / Java / Python',
+    menuHeroBadge: 'Statik • Sıfır Backend • C / C++ / Java / Python / JS',
     menuHeroTitle: 'Kodu İsminden Değil, Mantığından Tanı ve Tamamla',
     menuHeroDesc:
       'Önce programlama dilini, çalışma modunu ve konsepti seç. İster anonimleştirilmiş kodlardan algoritmayı tahmin et, ister kritik satırları adım adım ipuçlarıyla kendin tamamla.',
@@ -57,7 +57,7 @@ export const UI_STRINGS = {
     timeAvg: 'Ortalama',
     timeWorst: 'En Kötü',
     spaceComp: 'Bellek (Ek Alan)',
-    langNotesTitle: 'C / Java / Python Farkları ve Dikkat Noktaları',
+    langNotesTitle: 'Diller Arası Farklar ve Dikkat Noktaları',
     switchToCodingBtn: 'Bu Algoritmayı Yardımlı Kod Yazmada Dene →',
     switchToFlashcardBtn: 'Bilgi Kartına (Kod Okuma) Bak',
     codingHeaderTitle: 'Yardımlı Kod Yazma — Kritik Boşlukları Tamamla',
@@ -80,8 +80,10 @@ export const UI_STRINGS = {
     loadError: 'Veri yüklenirken bir hata oluştu.',
     langNames: {
       c: 'C',
+      cpp: 'C++',
       java: 'Java',
-      python: 'Python'
+      python: 'Python',
+      javascript: 'JavaScript'
     }
   },
   en: {
@@ -92,7 +94,7 @@ export const UI_STRINGS = {
     themeSwitchAria: 'Theme selector (Light / Dark)',
     themeLightTitle: 'Light Theme',
     themeDarkTitle: 'Dark Theme',
-    menuHeroBadge: 'Static • Zero Backend • C / Java / Python',
+    menuHeroBadge: 'Static • Zero Backend • C / C++ / Java / Python / JS',
     menuHeroTitle: 'Recognize Code by Its Logic, Master It Line by Line',
     menuHeroDesc:
       'Pick your primary programming language, study mode, and concept deck. Deduce algorithms from anonymized snippets or fill in critical expressions with progressive two-step hints.',
@@ -137,7 +139,7 @@ export const UI_STRINGS = {
     timeAvg: 'Average',
     timeWorst: 'Worst',
     spaceComp: 'Auxiliary Space',
-    langNotesTitle: 'C / Java / Python Nuances & Pitfalls',
+    langNotesTitle: 'Cross-Language Nuances & Pitfalls',
     switchToCodingBtn: 'Practice This Algorithm in Assisted Coding →',
     switchToFlashcardBtn: 'View Info Card (Code Reading)',
     codingHeaderTitle: 'Assisted Coding — Fill in the Critical Expressions',
@@ -160,8 +162,10 @@ export const UI_STRINGS = {
     loadError: 'Failed to load concept dataset.',
     langNames: {
       c: 'C',
+      cpp: 'C++',
       java: 'Java',
-      python: 'Python'
+      python: 'Python',
+      javascript: 'JavaScript'
     }
   }
 };

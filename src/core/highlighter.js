@@ -15,6 +15,11 @@ const KEYWORDS = {
     'if', 'else', 'while', 'for', 'do', 'switch', 'case', 'default',
     'break', 'continue', 'return', 'sizeof', 'typedef', 'struct', 'enum', 'const', 'NULL'
   ]),
+  cpp: new Set([
+    'if', 'else', 'while', 'for', 'do', 'switch', 'case', 'default',
+    'break', 'continue', 'return', 'sizeof', 'typedef', 'struct', 'class', 'public', 'private',
+    'const', 'auto', 'nullptr', 'true', 'false', 'using', 'namespace', 'template', 'typename', 'new', 'delete'
+  ]),
   java: new Set([
     'if', 'else', 'while', 'for', 'do', 'switch', 'case', 'default',
     'break', 'continue', 'return', 'new', 'class', 'public', 'private', 'protected',
@@ -23,6 +28,11 @@ const KEYWORDS = {
   python: new Set([
     'def', 'class', 'if', 'elif', 'else', 'while', 'for', 'in', 'not', 'and', 'or', 'is',
     'break', 'continue', 'return', 'None', 'True', 'False', 'pass', 'import', 'from', 'as', 'lambda'
+  ]),
+  javascript: new Set([
+    'function', 'const', 'let', 'var', 'if', 'else', 'while', 'for', 'do', 'of', 'in',
+    'switch', 'case', 'default', 'break', 'continue', 'return', 'new', 'class', 'constructor',
+    'this', 'null', 'undefined', 'true', 'false', 'typeof', 'instanceof', 'throw'
   ])
 };
 
@@ -30,14 +40,22 @@ const TYPES = {
   c: new Set([
     'void', 'int', 'long', 'short', 'char', 'float', 'double', 'unsigned', 'signed', 'size_t', 'bool'
   ]),
+  cpp: new Set([
+    'void', 'int', 'long', 'short', 'char', 'float', 'double', 'unsigned', 'signed', 'size_t', 'bool',
+    'std', 'vector', 'string', 'queue', 'deque', 'stack', 'priority_queue', 'unordered_map',
+    'unordered_set', 'map', 'set', 'pair', 'numeric_limits', 'INT_MAX', 'INT_MIN'
+  ]),
   java: new Set([
     'void', 'int', 'long', 'short', 'byte', 'char', 'float', 'double', 'boolean',
     'Integer', 'String', 'List', 'ArrayList', 'LinkedList', 'Queue', 'Deque', 'ArrayDeque',
-    'Map', 'HashMap', 'Set', 'HashSet', 'Arrays', 'Collections', 'Math', 'Object'
+    'Map', 'HashMap', 'Set', 'HashSet', 'Arrays', 'Collections', 'Math', 'Object', 'PriorityQueue'
   ]),
   python: new Set([
     'len', 'range', 'enumerate', 'list', 'dict', 'set', 'tuple', 'int', 'float', 'str', 'bool',
     'min', 'max', 'abs', 'sum', 'sorted', 'reversed', 'deque', 'heapq'
+  ]),
+  javascript: new Set([
+    'Array', 'Map', 'Set', 'Math', 'Number', 'String', 'Object', 'Infinity', 'NaN', 'BigInt'
   ])
 };
 
@@ -56,8 +74,8 @@ export function tokenizeHighlightLine(line, lang) {
 
   let i = 0;
 
-  // C preprocessor directive at start of line (e.g. `#include <stdio.h>`)
-  if (lang === 'c' && /^\s*#/.test(src)) {
+  // C / C++ preprocessor directive at start of line (e.g. `#include <vector>`)
+  if ((lang === 'c' || lang === 'cpp') && /^\s*#/.test(src)) {
     tokens.push({ kind: 'preproc', text: src });
     return tokens;
   }

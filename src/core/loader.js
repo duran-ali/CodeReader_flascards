@@ -124,6 +124,46 @@ export const CONCEPTS_CATALOG = [
           'Binary tree recursion & level-order BFS, choose/explore/unchoose backtracking subsets, Sieve of Eratosthenes, and O(n) HashMap Two Sum.'
       }
     }
+  },
+  {
+    id: 'strings-matrix',
+    file: './data/strings-matrix.json',
+    icon: '⊞',
+    algorithmCount: 5,
+    i18n: {
+      tr: {
+        title: 'Dizge ve Matris Algoritmaları',
+        subtitle: 'Anagram, Palindrom, Matris 90° Döndürme, Spiral Gezinme, Tekrarsız Alt Dizge',
+        description:
+          'Frekans tabanlı dizge analizi, çift işaretçi palindrom, yerinde matris döndürme, 4-sınır spiral gezinme ve değişken kayan pencere.'
+      },
+      en: {
+        title: 'Strings & Matrix Algorithms',
+        subtitle: 'Anagram, Palindrome, Rotate Matrix 90°, Spiral Order, Longest Unique Substring',
+        description:
+          'Frequency-based string checks, two-pointer palindromes, in-place matrix rotation, 4-boundary spiral traversal, and variable sliding window.'
+      }
+    }
+  },
+  {
+    id: 'advanced-patterns',
+    file: './data/advanced-patterns.json',
+    icon: '⚡',
+    algorithmCount: 5,
+    i18n: {
+      tr: {
+        title: 'İleri Mülakat ve Sistem Desenleri',
+        subtitle: 'Monotonik Yığın, Prefix Sum, Aralık Birleştirme, Boyer-Moore, Döndürülmüş Binary Search',
+        description:
+          'Monotonik yığınla sonraki büyük eleman, önek toplamı alt dizileri, çakışan aralık birleştirme, O(1) çoğunluk oyu ve döndürülmüş ikili arama.'
+      },
+      en: {
+        title: 'Advanced Interview & Systems Patterns',
+        subtitle: 'Monotonic Stack, Prefix Sum, Merge Intervals, Boyer-Moore, Rotated Binary Search',
+        description:
+          'Next greater element via monotonic stack, prefix-sum subarray counts, interval merging, O(1) majority vote, and rotated sorted array search.'
+      }
+    }
   }
 ];
 

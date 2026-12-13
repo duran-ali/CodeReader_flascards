@@ -1,0 +1,1650 @@
+{
+  "conceptId": "strings-matrix",
+  "algorithms": [
+    {
+      "id": "anagram-frequency-check",
+      "complexity": {
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Anagram Frekans Kontrolü (26-Harf Frekans Dizisi)",
+          "category": "Dizgeler ve Matrisler",
+          "summary": "İki küçük harfli ASCII dizgenin aynı karakter frekanslarına sahip olup olmadığını tek geçişli 26 elemanlı sabit boyutlu frekans dizisiyle O(n) zamanda ve O(1) ek bellekle kontrol eder.",
+          "steps": [
+            "Uzunluk kontrolü yap: İki dizgenin uzunluğu eşit değilse hemen `false` döndür.",
+            "26 küçük İngilizce harf (`'a'..'z'`) için sıfırlanmış bir frekans dizisi (`counts`) oluştur.",
+            "Tek bir döngüde `s[i]` karakterinin sayacını 1 artır, `t[i]` karakterinin sayacını 1 azalt.",
+            "26 yuvanın tamamını kontrol et: Sıfırdan farklı bir değer varsa `false`, hepsi `0` ise `true` döndür."
+          ],
+          "langNotes": {
+            "c": "`int counts[26] = {0};` yığında sabit `O(1)` bellek ayırır; `s[i] - 'a'` doğrudan 0..25 aralığında dizi indeksine dönüşür.",
+            "cpp": "`std::array<int, 26> counts{};` değer-ilklendirme (`{}`) ile tüm yuvaları sıfırlar ve `std::size_t` indekslemeyi güvenli hale getirir.",
+            "java": "`new int[26]` varsayılan olarak sıfırla doldurulur; `s.charAt(i) - 'a'` kutulama (boxing) yapmadan doğrudan ilkel `int` indeks üretir.",
+            "python": "`ord(ch) - ord('a')` karakteri 0..25 indeksine çevirir; `all(c == 0 for c in counts)` tüm kovaların sıfırlandığını kısa devreyle doğrular.",
+            "javascript": "`new Int32Array(26)` sıfır ilklendirilmiş sabit bellekli tamsayı dizisidir; `s.charCodeAt(i) - 97` (`'a'` = 97) hızlı ASCII indeksleme sağlar."
+          }
+        },
+        "en": {
+          "name": "Anagram Frequency Check (26-Letter Frequency Array)",
+          "category": "Strings & Matrices",
+          "summary": "Checks whether two lowercase ASCII strings share identical character frequencies in O(n) time and O(1) auxiliary space using a fixed 26-slot frequency array.",
+          "steps": [
+            "Check lengths first: if the two strings have different lengths, return `false` immediately.",
+            "Allocate a zero-initialized 26-slot frequency array (`counts`) for lowercase letters `'a'..'z'`.",
+            "In a single pass over index `i`, increment `counts[s[i] - 'a']` and decrement `counts[t[i] - 'a']`.",
+            "Scan all 26 buckets: if any bucket is non-zero return `false`; otherwise return `true`."
+          ],
+          "langNotes": {
+            "c": "`int counts[26] = {0};` uses fixed `O(1)` stack memory, and `s[i] - 'a'` maps lowercase ASCII directly to `0..25`.",
+            "cpp": "`std::array<int, 26> counts{};` zero-initializes all 26 slots on the stack without heap allocation.",
+            "java": "`new int[26]` is zero-initialized by default, and `s.charAt(i) - 'a'` avoids `Character` boxing overhead.",
+            "python": "`ord(ch) - ord('a')` maps each character to `0..25`, and `all(c == 0 for c in counts)` short-circuits on the first mismatch.",
+            "javascript": "`new Int32Array(26)` provides a zero-filled fixed typed array, and `s.charCodeAt(i) - 97` (`'a'` = 97) avoids temporary string allocations."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdbool.h>\n#include <stddef.h>\n#include <string.h>\n\nbool mystery_char_balance(const char *a, const char *b) {\n    size_t n = strlen(a);\n    if (n != strlen(b)) return false;\n    int buckets[26] = {0};\n    for (size_t i = 0; i < n; i++) {\n        buckets[a[i] - 'a']++;\n        buckets[b[i] - 'a']--;\n    }\n    for (int k = 0; k < 26; k++) {\n        if (buckets[k] != 0) return false;\n    }\n    return true;\n}",
+          "named": "#include <stdbool.h>\n#include <stddef.h>\n#include <string.h>\n\nbool is_anagram(const char *s, const char *t) {\n    size_t n = strlen(s);\n    if (n != strlen(t)) return false;\n    int counts[26] = {0};\n    for (size_t i = 0; i < n; i++) {\n        counts[s[i] - 'a']++;\n        counts[t[i] - 'a']--;\n    }\n    for (int k = 0; k < 26; k++) {\n        if (counts[k] != 0) return false;\n    }\n    return true;\n}",
+          "skeleton": "#include <stdbool.h>\n#include <stddef.h>\n#include <string.h>\n\nbool is_anagram(const char *s, const char *t) {\n    size_t n = strlen(s);\n    if ({{b1}}) return false;\n    int counts[26] = {0};\n    for (size_t i = 0; i < n; i++) {\n        {{b2}};\n        {{b3}};\n    }\n    for (int k = 0; k < 26; k++) {\n        if ({{b4}}) return false;\n    }\n    return true;\n}",
+          "stepLines": [[6, 7], [8, 8], [9, 12], [13, 16]],
+          "blanks": {
+            "b1": {
+              "canonical": ["n != strlen(t)", "strlen(t) != n", "strlen(s) != strlen(t)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "İki dizgenin uzunlukları farklıysa (`n != strlen(t)`) anagram olamazlar.",
+                "en": "If the lengths differ (`n != strlen(t)`), they cannot be anagrams."
+              },
+              "tests": {
+                "positive": ["n != strlen(t)", "strlen(t) != n"],
+                "negative": ["n == strlen(t)", "n < strlen(t)"]
+              }
+            },
+            "b2": {
+              "canonical": ["counts[s[i] - 'a']++", "++counts[s[i] - 'a']", "counts[s[i] - 'a'] += 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Birinci dizgedeki `s[i]` harfinin sayacını artır: `counts[s[i] - 'a']++`.",
+                "en": "Increment the bucket for `s[i]`: `counts[s[i] - 'a']++`."
+              },
+              "tests": {
+                "positive": ["counts[s[i] - 'a']++", "counts[s[i] - 'a'] += 1"],
+                "negative": ["counts[s[i] - 'a']--", "counts[t[i] - 'a']++"]
+              }
+            },
+            "b3": {
+              "canonical": ["counts[t[i] - 'a']--", "--counts[t[i] - 'a']", "counts[t[i] - 'a'] -= 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "İkinci dizgedeki `t[i]` harfinin sayacını azalt: `counts[t[i] - 'a']--`.",
+                "en": "Decrement the bucket for `t[i]`: `counts[t[i] - 'a']--`."
+              },
+              "tests": {
+                "positive": ["counts[t[i] - 'a']--", "counts[t[i] - 'a'] -= 1"],
+                "negative": ["counts[t[i] - 'a']++", "counts[s[i] - 'a']--"]
+              }
+            },
+            "b4": {
+              "canonical": ["counts[k] != 0", "0 != counts[k]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Herhangi bir kova sıfırdan farklıysa (`counts[k] != 0`) frekanslar eşleşmiyordur.",
+                "en": "If any bucket is non-zero (`counts[k] != 0`), frequencies do not match."
+              },
+              "tests": {
+                "positive": ["counts[k] != 0", "(counts[k] != 0)"],
+                "negative": ["counts[k] == 0", "counts[k] > 0"]
+              }
+            }
+          }
+        },
+        "cpp": {
+          "anonymized": "#include <array>\n#include <cstddef>\n#include <string>\n\nbool mysteryCharBalance(const std::string& a, const std::string& b) {\n    if (a.size() != b.size()) return false;\n    std::array<int, 26> buckets{};\n    for (std::size_t i = 0; i < a.size(); ++i) {\n        buckets[a[i] - 'a']++;\n        buckets[b[i] - 'a']--;\n    }\n    for (int c : buckets) {\n        if (c != 0) return false;\n    }\n    return true;\n}",
+          "named": "#include <array>\n#include <cstddef>\n#include <string>\n\nbool isAnagram(const std::string& s, const std::string& t) {\n    if (s.size() != t.size()) return false;\n    std::array<int, 26> counts{};\n    for (std::size_t i = 0; i < s.size(); ++i) {\n        counts[s[i] - 'a']++;\n        counts[t[i] - 'a']--;\n    }\n    for (int c : counts) {\n        if (c != 0) return false;\n    }\n    return true;\n}",
+          "skeleton": "#include <array>\n#include <cstddef>\n#include <string>\n\nbool isAnagram(const std::string& s, const std::string& t) {\n    if ({{b1}}) return false;\n    std::array<int, 26> counts{};\n    for (std::size_t i = 0; i < s.size(); ++i) {\n        {{b2}};\n        {{b3}};\n    }\n    for (int c : counts) {\n        if ({{b4}}) return false;\n    }\n    return true;\n}",
+          "stepLines": [[6, 6], [7, 7], [8, 11], [12, 15]],
+          "blanks": {
+            "b1": {
+              "canonical": ["s.size() != t.size()", "t.size() != s.size()", "s.length() != t.length()"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Uzunluklar eşit değilse (`s.size() != t.size()`) hemen `false` döndür.",
+                "en": "Return `false` early when lengths differ (`s.size() != t.size()`)."
+              },
+              "tests": {
+                "positive": ["s.size() != t.size()", "s.length() != t.length()"],
+                "negative": ["s.size() == t.size()", "s.size() < t.size()"]
+              }
+            },
+            "b2": {
+              "canonical": ["counts[s[i] - 'a']++", "++counts[s[i] - 'a']", "counts[s[i] - 'a'] += 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`s[i]` karakterinin frekansını 1 artır.",
+                "en": "Increment the frequency count for `s[i]`."
+              },
+              "tests": {
+                "positive": ["counts[s[i] - 'a']++", "++counts[s[i] - 'a']"],
+                "negative": ["counts[s[i] - 'a']--", "counts[t[i] - 'a']++"]
+              }
+            },
+            "b3": {
+              "canonical": ["counts[t[i] - 'a']--", "--counts[t[i] - 'a']", "counts[t[i] - 'a'] -= 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`t[i]` karakterinin frekansını 1 azalt.",
+                "en": "Decrement the frequency count for `t[i]`."
+              },
+              "tests": {
+                "positive": ["counts[t[i] - 'a']--", "--counts[t[i] - 'a']"],
+                "negative": ["counts[t[i] - 'a']++", "counts[s[i] - 'a']--"]
+              }
+            },
+            "b4": {
+              "canonical": ["c != 0", "0 != c"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sıfırlanmamış herhangi bir sayaç (`c != 0`) dengesizlik gösterir.",
+                "en": "Any non-zero counter (`c != 0`) means the strings are not anagrams."
+              },
+              "tests": {
+                "positive": ["c != 0", "0 != c"],
+                "negative": ["c == 0", "c < 0"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryCharBalance {\n    public static boolean checkBalance(String a, String b) {\n        if (a.length() != b.length()) return false;\n        int[] buckets = new int[26];\n        for (int i = 0; i < a.length(); i++) {\n            buckets[a.charAt(i) - 'a']++;\n            buckets[b.charAt(i) - 'a']--;\n        }\n        for (int c : buckets) {\n            if (c != 0) return false;\n        }\n        return true;\n    }\n}",
+          "named": "public class AnagramFrequencyCheck {\n    public static boolean isAnagram(String s, String t) {\n        if (s.length() != t.length()) return false;\n        int[] counts = new int[26];\n        for (int i = 0; i < s.length(); i++) {\n            counts[s.charAt(i) - 'a']++;\n            counts[t.charAt(i) - 'a']--;\n        }\n        for (int c : counts) {\n            if (c != 0) return false;\n        }\n        return true;\n    }\n}",
+          "skeleton": "public class AnagramFrequencyCheck {\n    public static boolean isAnagram(String s, String t) {\n        if ({{b1}}) return false;\n        int[] counts = new int[26];\n        for (int i = 0; i < s.length(); i++) {\n            {{b2}};\n            {{b3}};\n        }\n        for (int c : counts) {\n            if ({{b4}}) return false;\n        }\n        return true;\n    }\n}",
+          "stepLines": [[3, 3], [4, 4], [5, 8], [9, 12]],
+          "blanks": {
+            "b1": {
+              "canonical": ["s.length() != t.length()", "t.length() != s.length()"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Uzunluklar farklıysa (`s.length() != t.length()`) erken çıkış yap.",
+                "en": "Exit early if lengths differ (`s.length() != t.length()`)."
+              },
+              "tests": {
+                "positive": ["s.length() != t.length()", "t.length() != s.length()"],
+                "negative": ["s.length() == t.length()", "s.length() > t.length()"]
+              }
+            },
+            "b2": {
+              "canonical": ["counts[s.charAt(i) - 'a']++", "++counts[s.charAt(i) - 'a']", "counts[s.charAt(i) - 'a'] += 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`s.charAt(i) - 'a'` indeksindeki sayacı artır.",
+                "en": "Increment the slot at `s.charAt(i) - 'a'`."
+              },
+              "tests": {
+                "positive": ["counts[s.charAt(i) - 'a']++", "counts[s.charAt(i) - 'a'] += 1"],
+                "negative": ["counts[s.charAt(i) - 'a']--", "counts[t.charAt(i) - 'a']++"]
+              }
+            },
+            "b3": {
+              "canonical": ["counts[t.charAt(i) - 'a']--", "--counts[t.charAt(i) - 'a']", "counts[t.charAt(i) - 'a'] -= 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`t.charAt(i) - 'a'` indeksindeki sayacı azalt.",
+                "en": "Decrement the slot at `t.charAt(i) - 'a'`."
+              },
+              "tests": {
+                "positive": ["counts[t.charAt(i) - 'a']--", "counts[t.charAt(i) - 'a'] -= 1"],
+                "negative": ["counts[t.charAt(i) - 'a']++", "counts[s.charAt(i) - 'a']--"]
+              }
+            },
+            "b4": {
+              "canonical": ["c != 0", "0 != c"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sıfır olmayan bir sayaç (`c != 0`) bulunursa `false` döndür.",
+                "en": "Return `false` if any counter is non-zero (`c != 0`)."
+              },
+              "tests": {
+                "positive": ["c != 0", "(c != 0)"],
+                "negative": ["c == 0", "c > 0"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_char_balance(a: str, b: str) -> bool:\n    if len(a) != len(b):\n        return False\n    buckets = [0] * 26\n    for i in range(len(a)):\n        buckets[ord(a[i]) - ord('a')] += 1\n        buckets[ord(b[i]) - ord('a')] -= 1\n    return all(c == 0 for c in buckets)",
+          "named": "def is_anagram(s: str, t: str) -> bool:\n    if len(s) != len(t):\n        return False\n    counts = [0] * 26\n    for i in range(len(s)):\n        counts[ord(s[i]) - ord('a')] += 1\n        counts[ord(t[i]) - ord('a')] -= 1\n    return all(c == 0 for c in counts)",
+          "skeleton": "def is_anagram(s: str, t: str) -> bool:\n    if {{b1}}:\n        return False\n    counts = [0] * 26\n    for i in range(len(s)):\n        {{b2}}\n        {{b3}}\n    return {{b4}}",
+          "stepLines": [[2, 3], [4, 4], [5, 7], [8, 8]],
+          "blanks": {
+            "b1": {
+              "canonical": ["len(s) != len(t)", "len(t) != len(s)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Uzunluklar eşit değilse (`len(s) != len(t)`) `False` döndür.",
+                "en": "Return `False` if lengths differ (`len(s) != len(t)`)."
+              },
+              "tests": {
+                "positive": ["len(s) != len(t)", "len(t) != len(s)"],
+                "negative": ["len(s) == len(t)", "len(s) < len(t)"]
+              }
+            },
+            "b2": {
+              "canonical": ["counts[ord(s[i]) - ord('a')] += 1", "counts[ord(s[i]) - 97] += 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`s[i]` karakterinin 0..25 yuvasını 1 artır: `counts[ord(s[i]) - ord('a')] += 1`.",
+                "en": "Increment the bucket for `s[i]`: `counts[ord(s[i]) - ord('a')] += 1`."
+              },
+              "tests": {
+                "positive": ["counts[ord(s[i]) - ord('a')] += 1", "counts[ord(s[i]) - 97] += 1"],
+                "negative": ["counts[ord(s[i]) - ord('a')] -= 1", "counts[ord(t[i]) - ord('a')] += 1"]
+              }
+            },
+            "b3": {
+              "canonical": ["counts[ord(t[i]) - ord('a')] -= 1", "counts[ord(t[i]) - 97] -= 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`t[i]` karakterinin 0..25 yuvasını 1 azalt: `counts[ord(t[i]) - ord('a')] -= 1`.",
+                "en": "Decrement the bucket for `t[i]`: `counts[ord(t[i]) - ord('a')] -= 1`."
+              },
+              "tests": {
+                "positive": ["counts[ord(t[i]) - ord('a')] -= 1", "counts[ord(t[i]) - 97] -= 1"],
+                "negative": ["counts[ord(t[i]) - ord('a')] += 1", "counts[ord(s[i]) - ord('a')] -= 1"]
+              }
+            },
+            "b4": {
+              "canonical": ["all(c == 0 for c in counts)", "all(0 == c for c in counts)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Tüm sayaçların sıfır olduğunu doğrula: `all(c == 0 for c in counts)`.",
+                "en": "Verify every counter is zero: `all(c == 0 for c in counts)`."
+              },
+              "tests": {
+                "positive": ["all(c == 0 for c in counts)", "all(0 == c for c in counts)"],
+                "negative": ["any(c == 0 for c in counts)", "all(c != 0 for c in counts)"]
+              }
+            }
+          }
+        },
+        "javascript": {
+          "anonymized": "function mysteryCharBalance(a, b) {\n    if (a.length !== b.length) return false;\n    const buckets = new Int32Array(26);\n    for (let i = 0; i < a.length; i++) {\n        buckets[a.charCodeAt(i) - 97]++;\n        buckets[b.charCodeAt(i) - 97]--;\n    }\n    for (let k = 0; k < 26; k++) {\n        if (buckets[k] !== 0) return false;\n    }\n    return true;\n}",
+          "named": "function isAnagram(s, t) {\n    if (s.length !== t.length) return false;\n    const counts = new Int32Array(26);\n    for (let i = 0; i < s.length; i++) {\n        counts[s.charCodeAt(i) - 97]++;\n        counts[t.charCodeAt(i) - 97]--;\n    }\n    for (let k = 0; k < 26; k++) {\n        if (counts[k] !== 0) return false;\n    }\n    return true;\n}",
+          "skeleton": "function isAnagram(s, t) {\n    if ({{b1}}) return false;\n    const counts = new Int32Array(26);\n    for (let i = 0; i < s.length; i++) {\n        {{b2}};\n        {{b3}};\n    }\n    for (let k = 0; k < 26; k++) {\n        if ({{b4}}) return false;\n    }\n    return true;\n}",
+          "stepLines": [[2, 2], [3, 3], [4, 7], [8, 11]],
+          "blanks": {
+            "b1": {
+              "canonical": ["s.length !== t.length", "t.length !== s.length", "s.length != t.length"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Uzunluklar eşit değilse (`s.length !== t.length`) hemen `false` döndür.",
+                "en": "Return `false` if lengths differ (`s.length !== t.length`)."
+              },
+              "tests": {
+                "positive": ["s.length !== t.length", "t.length !== s.length"],
+                "negative": ["s.length === t.length", "s.length < t.length"]
+              }
+            },
+            "b2": {
+              "canonical": ["counts[s.charCodeAt(i) - 97]++", "++counts[s.charCodeAt(i) - 97]", "counts[s.charCodeAt(i) - 97] += 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`s.charCodeAt(i) - 97` yuvasını 1 artır.",
+                "en": "Increment the bucket at `s.charCodeAt(i) - 97`."
+              },
+              "tests": {
+                "positive": ["counts[s.charCodeAt(i) - 97]++", "counts[s.charCodeAt(i) - 97] += 1"],
+                "negative": ["counts[s.charCodeAt(i) - 97]--", "counts[t.charCodeAt(i) - 97]++"]
+              }
+            },
+            "b3": {
+              "canonical": ["counts[t.charCodeAt(i) - 97]--", "--counts[t.charCodeAt(i) - 97]", "counts[t.charCodeAt(i) - 97] -= 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`t.charCodeAt(i) - 97` yuvasını 1 azalt.",
+                "en": "Decrement the bucket at `t.charCodeAt(i) - 97`."
+              },
+              "tests": {
+                "positive": ["counts[t.charCodeAt(i) - 97]--", "counts[t.charCodeAt(i) - 97] -= 1"],
+                "negative": ["counts[t.charCodeAt(i) - 97]++", "counts[s.charCodeAt(i) - 97]--"]
+              }
+            },
+            "b4": {
+              "canonical": ["counts[k] !== 0", "0 !== counts[k]", "counts[k] != 0"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Herhangi bir sayaç sıfır değilse (`counts[k] !== 0`) `false` döndür.",
+                "en": "Return `false` if any bucket is non-zero (`counts[k] !== 0`)."
+              },
+              "tests": {
+                "positive": ["counts[k] !== 0", "counts[k] != 0"],
+                "negative": ["counts[k] === 0", "counts[k] > 0"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "palindrome-two-pointer",
+      "complexity": {
+        "best": "O(1)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(1)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Çift İşaretçi Palindrom Kontrolü (Two-Pointer Palindrome)",
+          "category": "Dizgeler ve Matrisler",
+          "summary": "Dizgenin iki ucundan merkeze doğru ilerleyen iki işaretçiyle simetrik karakterleri karşılaştırarak O(n) zamanda ve O(1) bellekle palindrom kontrolü yapar.",
+          "steps": [
+            "İki işaretçiyi uçlara yerleştir: `left = 0` ve `right = n - 1` (boş dizgede hemen `true`).",
+            "`left < right` olduğu sürece döngüyü sürdürerek simetrik çiftleri kontrol et.",
+            "`s[left] != s[right]` ise eşitsizlik bulunduğundan hemen `false` döndür.",
+            "Her iki işaretçiyi merkeze kaydır (`left++`, `right--`); döngü hatasız biterse `true` döndür."
+          ],
+          "langNotes": {
+            "c": "`n == 0` kontrolü, işaretsiz `size_t` altında `n - 1` alt-taşmasını (underflow) önlemek için zorunludur.",
+            "cpp": "`s.empty()` kontrolünden sonra `std::size_t` ile `left < right` döngüsü yeni dizge kopyası oluşturmadan `O(1)` bellekte çalışır.",
+            "java": "`s.charAt(left) != s.charAt(right)` ilkel `char` karşılaştırması yapar; `new StringBuilder(s).reverse()` gibi `O(n)` kopya maliyetinden kaçınır.",
+            "python": "`s == s[::-1]` kısa olsa da `O(n)` ek bellek ayırır; iki işaretçi yaklaşımı ilk uyuşmazlıkta erken çıkış yapar ve `O(1)` bellek kullanır.",
+            "javascript": "İki indeksle `s[left] !== s[right]` karşılaştırmak `s.split('').reverse().join('')` zincirinin oluşturduğu geçici dizi/dizge maliyetini ortadan kaldırır."
+          }
+        },
+        "en": {
+          "name": "Two-Pointer Palindrome Check",
+          "category": "Strings & Matrices",
+          "summary": "Verifies whether a string reads the same forwards and backwards in O(n) time and O(1) space by converging two pointers from both ends.",
+          "steps": [
+            "Initialize pointers at both ends: `left = 0` and `right = n - 1` (returning `true` for empty strings).",
+            "Loop while `left < right` to compare mirrored character pairs.",
+            "If `s[left] != s[right]`, return `false` immediately on the first mismatch.",
+            "Advance both pointers inward (`left++`, `right--`); if the loop completes, return `true`."
+          ],
+          "langNotes": {
+            "c": "Guarding `n == 0` prevents unsigned `size_t` underflow when computing `n - 1`.",
+            "cpp": "After checking `s.empty()`, converging `left` and `right` runs in `O(1)` extra space without copying the string.",
+            "java": "`s.charAt(left) != s.charAt(right)` compares primitive `char` values directly, avoiding `O(n)` allocation from `StringBuilder.reverse()`.",
+            "python": "Unlike `s == s[::-1]` which allocates an `O(n)` reversed copy, two pointers short-circuit on the first mismatch in `O(1)` space.",
+            "javascript": "Comparing `s[left] !== s[right]` avoids allocating temporary arrays and strings from `split('').reverse().join('')`."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stdbool.h>\n#include <stddef.h>\n#include <string.h>\n\nbool mystery_mirror_word(const char *w) {\n    size_t n = strlen(w);\n    if (n == 0) return true;\n    size_t i = 0, j = n - 1;\n    while (i < j) {\n        if (w[i] != w[j]) return false;\n        i++;\n        j--;\n    }\n    return true;\n}",
+          "named": "#include <stdbool.h>\n#include <stddef.h>\n#include <string.h>\n\nbool is_palindrome(const char *s) {\n    size_t n = strlen(s);\n    if (n == 0) return true;\n    size_t left = 0, right = n - 1;\n    while (left < right) {\n        if (s[left] != s[right]) return false;\n        left++;\n        right--;\n    }\n    return true;\n}",
+          "skeleton": "#include <stdbool.h>\n#include <stddef.h>\n#include <string.h>\n\nbool is_palindrome(const char *s) {\n    size_t n = strlen(s);\n    if (n == 0) return true;\n    size_t left = 0, right = {{b1}};\n    while ({{b2}}) {\n        if ({{b3}}) return false;\n        left++;\n        {{b4}};\n    }\n    return true;\n}",
+          "stepLines": [[6, 8], [9, 9], [10, 10], [11, 14]],
+          "blanks": {
+            "b1": {
+              "canonical": ["n - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sağ işaretçi dizgenin son karakter indeksinden (`n - 1`) başlar.",
+                "en": "Start `right` at the last character index (`n - 1`)."
+              },
+              "tests": {
+                "positive": ["n - 1", "(n - 1)"],
+                "negative": ["n", "n + 1"]
+              }
+            },
+            "b2": {
+              "canonical": ["left < right", "right > left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "İki işaretçi ortada buluşana dek (`left < right`) devam et.",
+                "en": "Continue while the pointers have not crossed (`left < right`)."
+              },
+              "tests": {
+                "positive": ["left < right", "right > left"],
+                "negative": ["left <= right", "left > right"]
+              }
+            },
+            "b3": {
+              "canonical": ["s[left] != s[right]", "s[right] != s[left]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Simetrik karakterler eşleşmiyorsa (`s[left] != s[right]`) `false` döndür.",
+                "en": "Return `false` when mirrored characters differ (`s[left] != s[right]`)."
+              },
+              "tests": {
+                "positive": ["s[left] != s[right]", "s[right] != s[left]"],
+                "negative": ["s[left] == s[right]", "s[left] != s[left]"]
+              }
+            },
+            "b4": {
+              "canonical": ["right--", "--right", "right -= 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Sağ işaretçiyi bir adım sola çek: `right--`.",
+                "en": "Move the right pointer one step inward: `right--`."
+              },
+              "tests": {
+                "positive": ["right--", "--right"],
+                "negative": ["right++", "left--"]
+              }
+            }
+          }
+        },
+        "cpp": {
+          "anonymized": "#include <cstddef>\n#include <string>\n\nbool mysteryMirrorWord(const std::string& w) {\n    if (w.empty()) return true;\n    std::size_t i = 0, j = w.size() - 1;\n    while (i < j) {\n        if (w[i] != w[j]) return false;\n        ++i;\n        --j;\n    }\n    return true;\n}",
+          "named": "#include <cstddef>\n#include <string>\n\nbool isPalindrome(const std::string& s) {\n    if (s.empty()) return true;\n    std::size_t left = 0, right = s.size() - 1;\n    while (left < right) {\n        if (s[left] != s[right]) return false;\n        ++left;\n        --right;\n    }\n    return true;\n}",
+          "skeleton": "#include <cstddef>\n#include <string>\n\nbool isPalindrome(const std::string& s) {\n    if (s.empty()) return true;\n    std::size_t left = 0, right = {{b1}};\n    while ({{b2}}) {\n        if ({{b3}}) return false;\n        ++left;\n        {{b4}};\n    }\n    return true;\n}",
+          "stepLines": [[5, 6], [7, 7], [8, 8], [9, 12]],
+          "blanks": {
+            "b1": {
+              "canonical": ["s.size() - 1", "s.length() - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Son karakterin indeksi `s.size() - 1` olmalıdır.",
+                "en": "Initialize `right` to the last index `s.size() - 1`."
+              },
+              "tests": {
+                "positive": ["s.size() - 1", "s.length() - 1"],
+                "negative": ["s.size()", "s.size() + 1"]
+              }
+            },
+            "b2": {
+              "canonical": ["left < right", "right > left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "İşaretçiler buluşana kadar (`left < right`) ilerle.",
+                "en": "Loop while `left < right`."
+              },
+              "tests": {
+                "positive": ["left < right", "right > left"],
+                "negative": ["left <= right", "left != right"]
+              }
+            },
+            "b3": {
+              "canonical": ["s[left] != s[right]", "s[right] != s[left]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Karakterler farklıysa (`s[left] != s[right]`) erken `false` döndür.",
+                "en": "Return `false` if `s[left] != s[right]`."
+              },
+              "tests": {
+                "positive": ["s[left] != s[right]", "s[right] != s[left]"],
+                "negative": ["s[left] == s[right]", "s[left] < s[right]"]
+              }
+            },
+            "b4": {
+              "canonical": ["--right", "right--", "right -= 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Sağ işaretçiyi bir azalt: `--right`.",
+                "en": "Decrement `right` to move inward: `--right`."
+              },
+              "tests": {
+                "positive": ["--right", "right--"],
+                "negative": ["++right", "--left"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryMirrorWord {\n    public static boolean checkMirror(String w) {\n        int i = 0, j = w.length() - 1;\n        while (i < j) {\n            if (w.charAt(i) != w.charAt(j)) return false;\n            i++;\n            j--;\n        }\n        return true;\n    }\n}",
+          "named": "public class PalindromeTwoPointer {\n    public static boolean isPalindrome(String s) {\n        int left = 0, right = s.length() - 1;\n        while (left < right) {\n            if (s.charAt(left) != s.charAt(right)) return false;\n            left++;\n            right--;\n        }\n        return true;\n    }\n}",
+          "skeleton": "public class PalindromeTwoPointer {\n    public static boolean isPalindrome(String s) {\n        int left = 0, right = {{b1}};\n        while ({{b2}}) {\n            if ({{b3}}) return false;\n            left++;\n            {{b4}};\n        }\n        return true;\n    }\n}",
+          "stepLines": [[3, 3], [4, 4], [5, 5], [6, 9]],
+          "blanks": {
+            "b1": {
+              "canonical": ["s.length() - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sağ işaretçiyi son karaktere (`s.length() - 1`) koy.",
+                "en": "Set `right` to the last character index (`s.length() - 1`)."
+              },
+              "tests": {
+                "positive": ["s.length() - 1", "(s.length() - 1)"],
+                "negative": ["s.length()", "s.length() + 1"]
+              }
+            },
+            "b2": {
+              "canonical": ["left < right", "right > left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`left < right` olduğu sürece iki ucu karşılaştır.",
+                "en": "Compare ends while `left < right`."
+              },
+              "tests": {
+                "positive": ["left < right", "right > left"],
+                "negative": ["left <= right", "left > right"]
+              }
+            },
+            "b3": {
+              "canonical": ["s.charAt(left) != s.charAt(right)", "s.charAt(right) != s.charAt(left)"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Uçlardaki karakterler farklıysa (`s.charAt(left) != s.charAt(right)`) `false` döndür.",
+                "en": "Return `false` if `s.charAt(left) != s.charAt(right)`."
+              },
+              "tests": {
+                "positive": ["s.charAt(left) != s.charAt(right)", "s.charAt(right) != s.charAt(left)"],
+                "negative": ["s.charAt(left) == s.charAt(right)", "s.charAt(left) != s.charAt(left)"]
+              }
+            },
+            "b4": {
+              "canonical": ["right--", "--right", "right -= 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Sağ işaretçiyi bir azalt: `right--`.",
+                "en": "Move `right` inward: `right--`."
+              },
+              "tests": {
+                "positive": ["right--", "right -= 1"],
+                "negative": ["right++", "left--"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_mirror_word(w: str) -> bool:\n    i, j = 0, len(w) - 1\n    while i < j:\n        if w[i] != w[j]:\n            return False\n        i += 1\n        j -= 1\n    return True",
+          "named": "def is_palindrome(s: str) -> bool:\n    left, right = 0, len(s) - 1\n    while left < right:\n        if s[left] != s[right]:\n            return False\n        left += 1\n        right -= 1\n    return True",
+          "skeleton": "def is_palindrome(s: str) -> bool:\n    left, right = 0, {{b1}}\n    while {{b2}}:\n        if {{b3}}:\n            return False\n        left += 1\n        {{b4}}\n    return True",
+          "stepLines": [[2, 2], [3, 3], [4, 5], [6, 8]],
+          "blanks": {
+            "b1": {
+              "canonical": ["len(s) - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sağ işaretçi dizgenin son indeksinden (`len(s) - 1`) başlar.",
+                "en": "Start `right` at the last index (`len(s) - 1`)."
+              },
+              "tests": {
+                "positive": ["len(s) - 1", "(len(s) - 1)"],
+                "negative": ["len(s)", "len(s) + 1"]
+              }
+            },
+            "b2": {
+              "canonical": ["left < right", "right > left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "İki işaretçi karşılaşana dek (`left < right`) dön.",
+                "en": "Loop while `left < right`."
+              },
+              "tests": {
+                "positive": ["left < right", "right > left"],
+                "negative": ["left <= right", "left > right"]
+              }
+            },
+            "b3": {
+              "canonical": ["s[left] != s[right]", "s[right] != s[left]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Eşleşmeyen karakter çifti varsa (`s[left] != s[right]`) `False` döndür.",
+                "en": "Return `False` when `s[left] != s[right]`."
+              },
+              "tests": {
+                "positive": ["s[left] != s[right]", "s[right] != s[left]"],
+                "negative": ["s[left] == s[right]", "s[left] > s[right]"]
+              }
+            },
+            "b4": {
+              "canonical": ["right -= 1", "right = right - 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Sağ işaretçiyi bir sola çek: `right -= 1`.",
+                "en": "Decrement `right` by 1: `right -= 1`."
+              },
+              "tests": {
+                "positive": ["right -= 1", "right = right - 1"],
+                "negative": ["right += 1", "left -= 1"]
+              }
+            }
+          }
+        },
+        "javascript": {
+          "anonymized": "function mysteryMirrorWord(w) {\n    let i = 0, j = w.length - 1;\n    while (i < j) {\n        if (w[i] !== w[j]) return false;\n        i++;\n        j--;\n    }\n    return true;\n}",
+          "named": "function isPalindrome(s) {\n    let left = 0, right = s.length - 1;\n    while (left < right) {\n        if (s[left] !== s[right]) return false;\n        left++;\n        right--;\n    }\n    return true;\n}",
+          "skeleton": "function isPalindrome(s) {\n    let left = 0, right = {{b1}};\n    while ({{b2}}) {\n        if ({{b3}}) return false;\n        left++;\n        {{b4}};\n    }\n    return true;\n}",
+          "stepLines": [[2, 2], [3, 3], [4, 4], [5, 8]],
+          "blanks": {
+            "b1": {
+              "canonical": ["s.length - 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sağ işaretçi `s.length - 1` konumundan başlar.",
+                "en": "Start `right` at `s.length - 1`."
+              },
+              "tests": {
+                "positive": ["s.length - 1", "(s.length - 1)"],
+                "negative": ["s.length", "s.length + 1"]
+              }
+            },
+            "b2": {
+              "canonical": ["left < right", "right > left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`left < right` olduğu sürece iki ucu karşılaştır.",
+                "en": "Continue while `left < right`."
+              },
+              "tests": {
+                "positive": ["left < right", "right > left"],
+                "negative": ["left <= right", "left > right"]
+              }
+            },
+            "b3": {
+              "canonical": ["s[left] !== s[right]", "s[right] !== s[left]", "s[left] != s[right]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Uç karakterler farklıysa (`s[left] !== s[right]`) `false` döndür.",
+                "en": "Return `false` if `s[left] !== s[right]`."
+              },
+              "tests": {
+                "positive": ["s[left] !== s[right]", "s[right] !== s[left]"],
+                "negative": ["s[left] === s[right]", "s[left] < s[right]"]
+              }
+            },
+            "b4": {
+              "canonical": ["right--", "--right", "right -= 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Sağ işaretçiyi bir azalt: `right--`.",
+                "en": "Decrement `right`: `right--`."
+              },
+              "tests": {
+                "positive": ["right--", "right -= 1"],
+                "negative": ["right++", "left--"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "matrix-rotate-90",
+      "complexity": {
+        "best": "O(n^2)",
+        "average": "O(n^2)",
+        "worst": "O(n^2)",
+        "space": "O(1)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Matrisi Yerinde 90° Saat Yönünde Döndürme (Transpose + Reverse Rows)",
+          "category": "Dizgeler ve Matrisler",
+          "summary": "Bir n×n kare matrisi önce ana köşegene göre transpoze edip ardından her satırı ters çevirerek ek matris ayırmadan O(n²) zamanda ve O(1) bellekle 90° saat yönünde döndürür.",
+          "steps": [
+            "Ana köşegenin üst üçgeninde (`j = i + 1`..`n - 1`) gezerek her çifti tam olarak bir kez ziyaret et.",
+            "`matrix[i][j]` ile `matrix[j][i]` elemanlarını yerinde takas ederek matrisin transpozunu al.",
+            "Her `i` satırı için iki uç işaretçiyle (`left = 0`, `right = n - 1`) satırı yatay olarak ters çevir.",
+            "`matrix[i][left]` ile `matrix[i][right]` elemanlarını takas edip işaretçileri merkeze yaklaştır."
+          ],
+          "langNotes": {
+            "c": "`j = i + 1` yerine `j = 0` yazılırsa her eleman iki kez takas edilir ve matris eski haline geri döner.",
+            "cpp": "`std::swap(matrix[i][j], matrix[j][i])` ve satır içi `std::swap` ile geçici değişken kalabalığı olmadan temiz `O(1)` yerinde dönüşüm sağlanır.",
+            "java": "Java'da ilkel `int` takası için geçici `int tmp` kullanılır; satır dizilerine doğrudan `matrix[i][left]` ile erişilir.",
+            "python": "Çoklu atama (`matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]`) geçici değişken gerektirmeden atomik görünümde takas yapar.",
+            "javascript": "Destructuring ataması `[matrix[i][j], matrix[j][i]] = [matrix[j][i], matrix[i][j]]` yerinde takas için okunaklı ve kısadır."
+          }
+        },
+        "en": {
+          "name": "In-Place 90° Clockwise Matrix Rotation (Transpose + Reverse Rows)",
+          "category": "Strings & Matrices",
+          "summary": "Rotates an n×n matrix 90° clockwise in-place in O(n²) time and O(1) extra space by transposing across the main diagonal and then reversing every row.",
+          "steps": [
+            "Iterate over the upper triangle (`j = i + 1` to `n - 1`) so each off-diagonal pair is visited once.",
+            "Swap `matrix[i][j]` with `matrix[j][i]` in-place to transpose rows into columns.",
+            "For each row `i`, reverse it horizontally using two pointers (`left = 0`, `right = n - 1`).",
+            "Swap `matrix[i][left]` with `matrix[i][right]` and move both pointers inward until `left >= right`."
+          ],
+          "langNotes": {
+            "c": "Starting `j` at `0` instead of `i + 1` swaps every pair twice, undoing the transpose completely.",
+            "cpp": "`std::swap` handles both the diagonal transpose and row reversal cleanly in `O(1)` auxiliary space.",
+            "java": "Uses a primitive `int tmp` for swaps; mutates the `int[][]` rows directly with zero extra heap allocation.",
+            "python": "Tuple unpacking (`matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]`) swaps elements cleanly without a temporary variable.",
+            "javascript": "Array destructuring swaps elements in-place on nested arrays while keeping the transpose + reverse-rows structure explicit."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "void mystery_grid_turn(int **grid, int n) {\n    for (int i = 0; i < n; i++) {\n        for (int j = i + 1; j < n; j++) {\n            int tmp = grid[i][j];\n            grid[i][j] = grid[j][i];\n            grid[j][i] = tmp;\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        int l = 0, r = n - 1;\n        while (l < r) {\n            int tmp = grid[i][l];\n            grid[i][l] = grid[i][r];\n            grid[i][r] = tmp;\n            l++;\n            r--;\n        }\n    }\n}",
+          "named": "void rotate_matrix_90(int **matrix, int n) {\n    for (int i = 0; i < n; i++) {\n        for (int j = i + 1; j < n; j++) {\n            int tmp = matrix[i][j];\n            matrix[i][j] = matrix[j][i];\n            matrix[j][i] = tmp;\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        int left = 0, right = n - 1;\n        while (left < right) {\n            int tmp = matrix[i][left];\n            matrix[i][left] = matrix[i][right];\n            matrix[i][right] = tmp;\n            left++;\n            right--;\n        }\n    }\n}",
+          "skeleton": "void rotate_matrix_90(int **matrix, int n) {\n    for (int i = 0; i < n; i++) {\n        for (int j = {{b1}}; j < n; j++) {\n            int tmp = matrix[i][j];\n            matrix[i][j] = {{b2}};\n            matrix[j][i] = tmp;\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        int left = 0, right = n - 1;\n        while ({{b3}}) {\n            int tmp = matrix[i][left];\n            matrix[i][left] = {{b4}};\n            matrix[i][right] = tmp;\n            left++;\n            right--;\n        }\n    }\n}",
+          "stepLines": [[2, 3], [4, 7], [9, 11], [12, 17]],
+          "blanks": {
+            "b1": {
+              "canonical": ["i + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Çift takası önlemek için iç döngü ana köşegenin hemen sağından (`i + 1`) başlamalıdır.",
+                "en": "Start the inner loop at `i + 1` to avoid swapping each pair twice."
+              },
+              "tests": {
+                "positive": ["i + 1", "(i + 1)"],
+                "negative": ["0", "i"]
+              }
+            },
+            "b2": {
+              "canonical": ["matrix[j][i]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Transpoz için `(i, j)` konumuna `(j, i)` elemanını (`matrix[j][i]`) yaz.",
+                "en": "For transpose, assign `matrix[j][i]` into `matrix[i][j]`."
+              },
+              "tests": {
+                "positive": ["matrix[j][i]", "(matrix[j][i])"],
+                "negative": ["matrix[i][j]", "matrix[i][i]"]
+              }
+            },
+            "b3": {
+              "canonical": ["left < right", "right > left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Satır ters çevirme döngüsü `left < right` olduğu sürece çalışır.",
+                "en": "Reverse the row while `left < right`."
+              },
+              "tests": {
+                "positive": ["left < right", "right > left"],
+                "negative": ["left <= right", "left > right"]
+              }
+            },
+            "b4": {
+              "canonical": ["matrix[i][right]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol uca aynı satırın sağ ucundaki elemanı (`matrix[i][right]`) yerleştir.",
+                "en": "Place the right-end element (`matrix[i][right]`) into `matrix[i][left]`."
+              },
+              "tests": {
+                "positive": ["matrix[i][right]", "(matrix[i][right])"],
+                "negative": ["matrix[right][i]", "matrix[i][left]"]
+              }
+            }
+          }
+        },
+        "cpp": {
+          "anonymized": "#include <utility>\n#include <vector>\n\nvoid mysteryGridTurn(std::vector<std::vector<int>>& grid) {\n    int n = static_cast<int>(grid.size());\n    for (int i = 0; i < n; ++i) {\n        for (int j = i + 1; j < n; ++j) {\n            std::swap(grid[i][j], grid[j][i]);\n        }\n    }\n    for (int i = 0; i < n; ++i) {\n        int l = 0, r = n - 1;\n        while (l < r) {\n            std::swap(grid[i][l], grid[i][r]);\n            ++l;\n            --r;\n        }\n    }\n}",
+          "named": "#include <utility>\n#include <vector>\n\nvoid rotateMatrix90(std::vector<std::vector<int>>& matrix) {\n    int n = static_cast<int>(matrix.size());\n    for (int i = 0; i < n; ++i) {\n        for (int j = i + 1; j < n; ++j) {\n            std::swap(matrix[i][j], matrix[j][i]);\n        }\n    }\n    for (int i = 0; i < n; ++i) {\n        int left = 0, right = n - 1;\n        while (left < right) {\n            std::swap(matrix[i][left], matrix[i][right]);\n            ++left;\n            --right;\n        }\n    }\n}",
+          "skeleton": "#include <utility>\n#include <vector>\n\nvoid rotateMatrix90(std::vector<std::vector<int>>& matrix) {\n    int n = static_cast<int>(matrix.size());\n    for (int i = 0; i < n; ++i) {\n        for (int j = {{b1}}; j < n; ++j) {\n            {{b2}};\n        }\n    }\n    for (int i = 0; i < n; ++i) {\n        int left = 0, right = n - 1;\n        while ({{b3}}) {\n            {{b4}};\n            ++left;\n            --right;\n        }\n    }\n}",
+          "stepLines": [[6, 7], [8, 9], [11, 13], [14, 17]],
+          "blanks": {
+            "b1": {
+              "canonical": ["i + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Üst üçgeni gezmek için `j` değişkeni `i + 1` değerinden başlamalıdır.",
+                "en": "Start `j` at `i + 1` to visit only the upper triangle."
+              },
+              "tests": {
+                "positive": ["i + 1", "(i + 1)"],
+                "negative": ["0", "i"]
+              }
+            },
+            "b2": {
+              "canonical": ["std::swap(matrix[i][j], matrix[j][i])", "std::swap(matrix[j][i], matrix[i][j])"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Köşegenin iki yanındaki elemanları takas et: `std::swap(matrix[i][j], matrix[j][i])`.",
+                "en": "Swap across the diagonal: `std::swap(matrix[i][j], matrix[j][i])`."
+              },
+              "tests": {
+                "positive": ["std::swap(matrix[i][j], matrix[j][i])", "std::swap(matrix[j][i], matrix[i][j])"],
+                "negative": ["std::swap(matrix[i][j], matrix[i][j])", "matrix[i][j] = matrix[j][i]"]
+              }
+            },
+            "b3": {
+              "canonical": ["left < right", "right > left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Satır içi işaretçiler ortada buluşana dek (`left < right`) dön.",
+                "en": "Reverse each row while `left < right`."
+              },
+              "tests": {
+                "positive": ["left < right", "right > left"],
+                "negative": ["left <= right", "left > right"]
+              }
+            },
+            "b4": {
+              "canonical": ["std::swap(matrix[i][left], matrix[i][right])", "std::swap(matrix[i][right], matrix[i][left])"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Satırın iki ucunu takas et: `std::swap(matrix[i][left], matrix[i][right])`.",
+                "en": "Swap both ends of row `i`: `std::swap(matrix[i][left], matrix[i][right])`."
+              },
+              "tests": {
+                "positive": ["std::swap(matrix[i][left], matrix[i][right])", "std::swap(matrix[i][right], matrix[i][left])"],
+                "negative": ["std::swap(matrix[left][i], matrix[right][i])", "matrix[i][left] = matrix[i][right]"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "public class MysteryGridTurn {\n    public static void turnGrid(int[][] grid) {\n        int n = grid.length;\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                int tmp = grid[i][j];\n                grid[i][j] = grid[j][i];\n                grid[j][i] = tmp;\n            }\n        }\n        for (int i = 0; i < n; i++) {\n            int l = 0, r = n - 1;\n            while (l < r) {\n                int tmp = grid[i][l];\n                grid[i][l] = grid[i][r];\n                grid[i][r] = tmp;\n                l++;\n                r--;\n            }\n        }\n    }\n}",
+          "named": "public class MatrixRotate90 {\n    public static void rotate90(int[][] matrix) {\n        int n = matrix.length;\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                int tmp = matrix[i][j];\n                matrix[i][j] = matrix[j][i];\n                matrix[j][i] = tmp;\n            }\n        }\n        for (int i = 0; i < n; i++) {\n            int left = 0, right = n - 1;\n            while (left < right) {\n                int tmp = matrix[i][left];\n                matrix[i][left] = matrix[i][right];\n                matrix[i][right] = tmp;\n                left++;\n                right--;\n            }\n        }\n    }\n}",
+          "skeleton": "public class MatrixRotate90 {\n    public static void rotate90(int[][] matrix) {\n        int n = matrix.length;\n        for (int i = 0; i < n; i++) {\n            for (int j = {{b1}}; j < n; j++) {\n                int tmp = matrix[i][j];\n                matrix[i][j] = {{b2}};\n                matrix[j][i] = tmp;\n            }\n        }\n        for (int i = 0; i < n; i++) {\n            int left = 0, right = n - 1;\n            while ({{b3}}) {\n                int tmp = matrix[i][left];\n                matrix[i][left] = {{b4}};\n                matrix[i][right] = tmp;\n                left++;\n                right--;\n            }\n        }\n    }\n}",
+          "stepLines": [[4, 5], [6, 9], [11, 13], [14, 19]],
+          "blanks": {
+            "b1": {
+              "canonical": ["i + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Üst üçgeni bir kez takas etmek için `j = i + 1` kullan.",
+                "en": "Use `i + 1` so each pair is transposed once."
+              },
+              "tests": {
+                "positive": ["i + 1", "(i + 1)"],
+                "negative": ["0", "i"]
+              }
+            },
+            "b2": {
+              "canonical": ["matrix[j][i]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Transpoz sırasında `matrix[i][j]` yerine `matrix[j][i]` atanır.",
+                "en": "Assign `matrix[j][i]` to `matrix[i][j]` during transpose."
+              },
+              "tests": {
+                "positive": ["matrix[j][i]", "(matrix[j][i])"],
+                "negative": ["matrix[i][j]", "matrix[j][j]"]
+              }
+            },
+            "b3": {
+              "canonical": ["left < right", "right > left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Satırı ters çevirirken `left < right` koşulunu kullan.",
+                "en": "Loop while `left < right` to reverse each row."
+              },
+              "tests": {
+                "positive": ["left < right", "right > left"],
+                "negative": ["left <= right", "left > right"]
+              }
+            },
+            "b4": {
+              "canonical": ["matrix[i][right]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Satırın sağ ucundaki elemanı (`matrix[i][right]`) sol uca taşı.",
+                "en": "Move `matrix[i][right]` into `matrix[i][left]`."
+              },
+              "tests": {
+                "positive": ["matrix[i][right]", "(matrix[i][right])"],
+                "negative": ["matrix[right][i]", "matrix[i][left]"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_grid_turn(grid: list[list[int]]) -> None:\n    n = len(grid)\n    for i in range(n):\n        for j in range(i + 1, n):\n            grid[i][j], grid[j][i] = grid[j][i], grid[i][j]\n    for i in range(n):\n        l, r = 0, n - 1\n        while l < r:\n            grid[i][l], grid[i][r] = grid[i][r], grid[i][l]\n            l += 1\n            r -= 1",
+          "named": "def rotate_matrix_90(matrix: list[list[int]]) -> None:\n    n = len(matrix)\n    for i in range(n):\n        for j in range(i + 1, n):\n            matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]\n    for i in range(n):\n        left, right = 0, n - 1\n        while left < right:\n            matrix[i][left], matrix[i][right] = matrix[i][right], matrix[i][left]\n            left += 1\n            right -= 1",
+          "skeleton": "def rotate_matrix_90(matrix: list[list[int]]) -> None:\n    n = len(matrix)\n    for i in range(n):\n        for j in range({{b1}}, n):\n            {{b2}}\n    for i in range(n):\n        left, right = 0, n - 1\n        while {{b3}}:\n            {{b4}}\n            left += 1\n            right -= 1",
+          "stepLines": [[3, 4], [5, 5], [6, 8], [9, 11]],
+          "blanks": {
+            "b1": {
+              "canonical": ["i + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Üst üçgeni dolaşmak için `range(i + 1, n)` kullan.",
+                "en": "Start `range` at `i + 1` to visit the upper triangle once."
+              },
+              "tests": {
+                "positive": ["i + 1", "(i + 1)"],
+                "negative": ["0", "i"]
+              }
+            },
+            "b2": {
+              "canonical": ["matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]", "matrix[j][i], matrix[i][j] = matrix[i][j], matrix[j][i]"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Çoklu atamayla transpoz takası yap: `matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]`.",
+                "en": "Swap across the diagonal: `matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]`."
+              },
+              "tests": {
+                "positive": ["matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]", "matrix[j][i], matrix[i][j] = matrix[i][j], matrix[j][i]"],
+                "negative": ["matrix[i][j] = matrix[j][i]", "matrix[i][j], matrix[i][j] = matrix[j][i], matrix[i][j]"]
+              }
+            },
+            "b3": {
+              "canonical": ["left < right", "right > left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Satır içi işaretçiler ortada buluşana kadar (`left < right`) takas et.",
+                "en": "Continue swapping while `left < right`."
+              },
+              "tests": {
+                "positive": ["left < right", "right > left"],
+                "negative": ["left <= right", "left > right"]
+              }
+            },
+            "b4": {
+              "canonical": ["matrix[i][left], matrix[i][right] = matrix[i][right], matrix[i][left]", "matrix[i][right], matrix[i][left] = matrix[i][left], matrix[i][right]"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Satırın iki ucunu takas et: `matrix[i][left], matrix[i][right] = matrix[i][right], matrix[i][left]`.",
+                "en": "Swap both ends of row `i`: `matrix[i][left], matrix[i][right] = matrix[i][right], matrix[i][left]`."
+              },
+              "tests": {
+                "positive": ["matrix[i][left], matrix[i][right] = matrix[i][right], matrix[i][left]", "matrix[i][right], matrix[i][left] = matrix[i][left], matrix[i][right]"],
+                "negative": ["matrix[i][left] = matrix[i][right]", "matrix[left][i], matrix[right][i] = matrix[right][i], matrix[left][i]"]
+              }
+            }
+          }
+        },
+        "javascript": {
+          "anonymized": "function mysteryGridTurn(grid) {\n    const n = grid.length;\n    for (let i = 0; i < n; i++) {\n        for (let j = i + 1; j < n; j++) {\n            [grid[i][j], grid[j][i]] = [grid[j][i], grid[i][j]];\n        }\n    }\n    for (let i = 0; i < n; i++) {\n        let l = 0, r = n - 1;\n        while (l < r) {\n            [grid[i][l], grid[i][r]] = [grid[i][r], grid[i][l]];\n            l++;\n            r--;\n        }\n    }\n}",
+          "named": "function rotateMatrix90(matrix) {\n    const n = matrix.length;\n    for (let i = 0; i < n; i++) {\n        for (let j = i + 1; j < n; j++) {\n            [matrix[i][j], matrix[j][i]] = [matrix[j][i], matrix[i][j]];\n        }\n    }\n    for (let i = 0; i < n; i++) {\n        let left = 0, right = n - 1;\n        while (left < right) {\n            [matrix[i][left], matrix[i][right]] = [matrix[i][right], matrix[i][left]];\n            left++;\n            right--;\n        }\n    }\n}",
+          "skeleton": "function rotateMatrix90(matrix) {\n    const n = matrix.length;\n    for (let i = 0; i < n; i++) {\n        for (let j = {{b1}}; j < n; j++) {\n            {{b2}};\n        }\n    }\n    for (let i = 0; i < n; i++) {\n        let left = 0, right = n - 1;\n        while ({{b3}}) {\n            {{b4}};\n            left++;\n            right--;\n        }\n    }\n}",
+          "stepLines": [[3, 4], [5, 6], [8, 10], [11, 14]],
+          "blanks": {
+            "b1": {
+              "canonical": ["i + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Üst üçgeni tek seferde transpoze etmek için `j = i + 1` başlat.",
+                "en": "Start `j` at `i + 1` to transpose each pair once."
+              },
+              "tests": {
+                "positive": ["i + 1", "(i + 1)"],
+                "negative": ["0", "i"]
+              }
+            },
+            "b2": {
+              "canonical": ["[matrix[i][j], matrix[j][i]] = [matrix[j][i], matrix[i][j]]", "[matrix[j][i], matrix[i][j]] = [matrix[i][j], matrix[j][i]]"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Destructuring ile takas et: `[matrix[i][j], matrix[j][i]] = [matrix[j][i], matrix[i][j]]`.",
+                "en": "Swap using destructuring: `[matrix[i][j], matrix[j][i]] = [matrix[j][i], matrix[i][j]]`."
+              },
+              "tests": {
+                "positive": ["[matrix[i][j], matrix[j][i]] = [matrix[j][i], matrix[i][j]]", "[matrix[j][i], matrix[i][j]] = [matrix[i][j], matrix[j][i]]"],
+                "negative": ["matrix[i][j] = matrix[j][i]", "[matrix[i][j], matrix[i][j]] = [matrix[j][i], matrix[i][j]]"]
+              }
+            },
+            "b3": {
+              "canonical": ["left < right", "right > left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Satır içi işaretçiler kesişmeden (`left < right`) devam et.",
+                "en": "Continue reversing while `left < right`."
+              },
+              "tests": {
+                "positive": ["left < right", "right > left"],
+                "negative": ["left <= right", "left > right"]
+              }
+            },
+            "b4": {
+              "canonical": ["[matrix[i][left], matrix[i][right]] = [matrix[i][right], matrix[i][left]]", "[matrix[i][right], matrix[i][left]] = [matrix[i][left], matrix[i][right]]"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Satırın iki ucunu takas et: `[matrix[i][left], matrix[i][right]] = [matrix[i][right], matrix[i][left]]`.",
+                "en": "Swap both ends of row `i`: `[matrix[i][left], matrix[i][right]] = [matrix[i][right], matrix[i][left]]`."
+              },
+              "tests": {
+                "positive": ["[matrix[i][left], matrix[i][right]] = [matrix[i][right], matrix[i][left]]", "[matrix[i][right], matrix[i][left]] = [matrix[i][left], matrix[i][right]]"],
+                "negative": ["matrix[i][left] = matrix[i][right]", "[matrix[left][i], matrix[right][i]] = [matrix[right][i], matrix[left][i]]"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "matrix-spiral-order",
+      "complexity": {
+        "best": "O(m*n)",
+        "average": "O(m*n)",
+        "worst": "O(m*n)",
+        "space": "O(1)"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Matris Spiral Gezinme (4-Sınır Spiral Matrix Traversal)",
+          "category": "Dizgeler ve Matrisler",
+          "summary": "Daralan dört sınır işaretçisi (`top`, `bottom`, `left`, `right`) kullanarak dikdörtgen bir m×n matrisin tüm elemanlarını dıştan içe saat yönünde spiral sırada O(m·n) zamanda toplar.",
+          "steps": [
+            "Dört sınırı başlat (`top = 0`, `bottom = rows - 1`, `left = 0`, `right = cols - 1`) ve `top <= bottom && left <= right` boyunca dön.",
+            "Üst satırı soldan sağa gez (`top++`), ardından sağ sütunu yukarıdan aşağıya gez (`right--`).",
+            "Tek satırlı kalıntılarda yinelemeyi önlemek için `top <= bottom` kontrolüyle alt satırı sağdan sola gez (`bottom--`).",
+            "Tek sütunlu kalıntılarda yinelemeyi önlemek için `left <= right` kontrolüyle sol sütunu aşağıdan yukarıya gez (`left++`)."
+          ],
+          "langNotes": {
+            "c": "Çıktı arabelleği `out` çağırandan alınır ve yazılan eleman sayısı döndürülür; ekstra ziyaret matrisi gerekmediğinden ek bellek `O(1)` kalır.",
+            "cpp": "`result.reserve(rows * cols)` tek seferde kapasite ayırarak `push_back` yeniden tahsislerini önler.",
+            "java": "`List<Integer>` çıktı listesi olarak kullanılır; `if (top <= bottom)` ve `if (left <= right)` korumaları dikdörtgen matrislerde çift okumayı engeller.",
+            "python": "`range(right, left - 1, -1)` ve `range(bottom, top - 1, -1)` geriye doğru kapsayıcı dilimleme yapar; sınır korumaları tek satır/sütun durumlarında kritiktir.",
+            "javascript": "Boş matris koruması (`matrix.length === 0`) sonrası 4 sınır işaretçisi `result.push(...)` ile tek geçişte düz dizi üretir."
+          }
+        },
+        "en": {
+          "name": "Spiral Matrix Traversal (4-Boundary Shrinking Box)",
+          "category": "Strings & Matrices",
+          "summary": "Collects every element of an m×n matrix in clockwise spiral order in O(m·n) time and O(1) auxiliary space (excluding output) using four shrinking boundary pointers.",
+          "steps": [
+            "Initialize boundaries (`top = 0`, `bottom = rows - 1`, `left = 0`, `right = cols - 1`) and loop while `top <= bottom && left <= right`.",
+            "Traverse the top row left-to-right (`top++`), then the right column top-to-bottom (`right--`).",
+            "Guard with `if (top <= bottom)` before traversing the bottom row right-to-left (`bottom--`) to avoid double-visiting a single remaining row.",
+            "Guard with `if (left <= right)` before traversing the left column bottom-to-top (`left++`) to avoid double-visiting a single remaining column."
+          ],
+          "langNotes": {
+            "c": "Writes directly into a caller-provided `out` buffer and returns the count, keeping auxiliary space strictly `O(1)`.",
+            "cpp": "`result.reserve(rows * cols)` pre-allocates exact capacity to avoid repeated vector reallocations.",
+            "java": "The `top <= bottom` and `left <= right` guards are essential for non-square matrices (e.g., `1×n` or `m×1`).",
+            "python": "Reverse traversals use `range(right, left - 1, -1)` and `range(bottom, top - 1, -1)` with boundary guards before each backward pass.",
+            "javascript": "Guarding an empty matrix first and shrinking `top/bottom/left/right` produces the flat clockwise array in one pass."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "int mystery_coil_walk(int **grid, int rows, int cols, int *out) {\n    int r0 = 0, r1 = rows - 1, c0 = 0, c1 = cols - 1, idx = 0;\n    while (r0 <= r1 && c0 <= c1) {\n        for (int c = c0; c <= c1; c++) out[idx++] = grid[r0][c];\n        r0++;\n        for (int r = r0; r <= r1; r++) out[idx++] = grid[r][c1];\n        c1--;\n        if (r0 <= r1) {\n            for (int c = c1; c >= c0; c--) out[idx++] = grid[r1][c];\n            r1--;\n        }\n        if (c0 <= c1) {\n            for (int r = r1; r >= r0; r--) out[idx++] = grid[r][c0];\n            c0++;\n        }\n    }\n    return idx;\n}",
+          "named": "int spiral_order(int **matrix, int rows, int cols, int *out) {\n    int top = 0, bottom = rows - 1, left = 0, right = cols - 1, idx = 0;\n    while (top <= bottom && left <= right) {\n        for (int c = left; c <= right; c++) out[idx++] = matrix[top][c];\n        top++;\n        for (int r = top; r <= bottom; r++) out[idx++] = matrix[r][right];\n        right--;\n        if (top <= bottom) {\n            for (int c = right; c >= left; c--) out[idx++] = matrix[bottom][c];\n            bottom--;\n        }\n        if (left <= right) {\n            for (int r = bottom; r >= top; r--) out[idx++] = matrix[r][left];\n            left++;\n        }\n    }\n    return idx;\n}",
+          "skeleton": "int spiral_order(int **matrix, int rows, int cols, int *out) {\n    int top = 0, bottom = rows - 1, left = 0, right = cols - 1, idx = 0;\n    while ({{b1}}) {\n        for (int c = left; c <= right; c++) out[idx++] = matrix[top][c];\n        {{b2}};\n        for (int r = top; r <= bottom; r++) out[idx++] = matrix[r][right];\n        right--;\n        if ({{b3}}) {\n            for (int c = right; c >= left; c--) out[idx++] = matrix[bottom][c];\n            bottom--;\n        }\n        if ({{b4}}) {\n            for (int r = bottom; r >= top; r--) out[idx++] = matrix[r][left];\n            left++;\n        }\n    }\n    return idx;\n}",
+          "stepLines": [[2, 3], [4, 7], [8, 11], [12, 15]],
+          "blanks": {
+            "b1": {
+              "canonical": ["top <= bottom && left <= right", "left <= right && top <= bottom"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hem dikey hem yatay sınırlar geçerli olduğu sürece (`top <= bottom && left <= right`) devam et.",
+                "en": "Loop while both vertical and horizontal bounds remain valid (`top <= bottom && left <= right`)."
+              },
+              "tests": {
+                "positive": ["top <= bottom && left <= right", "left <= right && top <= bottom"],
+                "negative": ["top < bottom && left < right", "top <= bottom || left <= right"]
+              }
+            },
+            "b2": {
+              "canonical": ["top++", "++top", "top += 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Üst satır bittikten sonra üst sınırı bir aşağı indir: `top++`.",
+                "en": "Shrink the top boundary after scanning the top row: `top++`."
+              },
+              "tests": {
+                "positive": ["top++", "++top"],
+                "negative": ["top--", "bottom--"]
+              }
+            },
+            "b3": {
+              "canonical": ["top <= bottom", "bottom >= top"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Alt satırı gezmeden önce hâlâ taranmamış satır kaldığını doğrula (`top <= bottom`).",
+                "en": "Guard the bottom-row pass with `top <= bottom` to prevent duplicates."
+              },
+              "tests": {
+                "positive": ["top <= bottom", "bottom >= top"],
+                "negative": ["top < bottom", "left <= right"]
+              }
+            },
+            "b4": {
+              "canonical": ["left <= right", "right >= left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol sütunu gezmeden önce hâlâ taranmamış sütun kaldığını doğrula (`left <= right`).",
+                "en": "Guard the left-column pass with `left <= right` to prevent duplicates."
+              },
+              "tests": {
+                "positive": ["left <= right", "right >= left"],
+                "negative": ["left < right", "top <= bottom"]
+              }
+            }
+          }
+        },
+        "cpp": {
+          "anonymized": "#include <vector>\n\nstd::vector<int> mysteryCoilWalk(const std::vector<std::vector<int>>& grid) {\n    std::vector<int> out;\n    if (grid.empty() || grid[0].empty()) return out;\n    int r0 = 0, r1 = static_cast<int>(grid.size()) - 1;\n    int c0 = 0, c1 = static_cast<int>(grid[0].size()) - 1;\n    out.reserve(grid.size() * grid[0].size());\n    while (r0 <= r1 && c0 <= c1) {\n        for (int c = c0; c <= c1; ++c) out.push_back(grid[r0][c]);\n        ++r0;\n        for (int r = r0; r <= r1; ++r) out.push_back(grid[r][c1]);\n        --c1;\n        if (r0 <= r1) {\n            for (int c = c1; c >= c0; --c) out.push_back(grid[r1][c]);\n            --r1;\n        }\n        if (c0 <= c1) {\n            for (int r = r1; r >= r0; --r) out.push_back(grid[r][c0]);\n            ++c0;\n        }\n    }\n    return out;\n}",
+          "named": "#include <vector>\n\nstd::vector<int> spiralOrder(const std::vector<std::vector<int>>& matrix) {\n    std::vector<int> result;\n    if (matrix.empty() || matrix[0].empty()) return result;\n    int top = 0, bottom = static_cast<int>(matrix.size()) - 1;\n    int left = 0, right = static_cast<int>(matrix[0].size()) - 1;\n    result.reserve(matrix.size() * matrix[0].size());\n    while (top <= bottom && left <= right) {\n        for (int c = left; c <= right; ++c) result.push_back(matrix[top][c]);\n        ++top;\n        for (int r = top; r <= bottom; ++r) result.push_back(matrix[r][right]);\n        --right;\n        if (top <= bottom) {\n            for (int c = right; c >= left; --c) result.push_back(matrix[bottom][c]);\n            --bottom;\n        }\n        if (left <= right) {\n            for (int r = bottom; r >= top; --r) result.push_back(matrix[r][left]);\n            ++left;\n        }\n    }\n    return result;\n}",
+          "skeleton": "#include <vector>\n\nstd::vector<int> spiralOrder(const std::vector<std::vector<int>>& matrix) {\n    std::vector<int> result;\n    if (matrix.empty() || matrix[0].empty()) return result;\n    int top = 0, bottom = static_cast<int>(matrix.size()) - 1;\n    int left = 0, right = static_cast<int>(matrix[0].size()) - 1;\n    result.reserve(matrix.size() * matrix[0].size());\n    while ({{b1}}) {\n        for (int c = left; c <= right; ++c) result.push_back(matrix[top][c]);\n        {{b2}};\n        for (int r = top; r <= bottom; ++r) result.push_back(matrix[r][right]);\n        --right;\n        if ({{b3}}) {\n            for (int c = right; c >= left; --c) result.push_back(matrix[bottom][c]);\n            --bottom;\n        }\n        if ({{b4}}) {\n            for (int r = bottom; r >= top; --r) result.push_back(matrix[r][left]);\n            ++left;\n        }\n    }\n    return result;\n}",
+          "stepLines": [[6, 9], [10, 13], [14, 17], [18, 21]],
+          "blanks": {
+            "b1": {
+              "canonical": ["top <= bottom && left <= right", "left <= right && top <= bottom"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Dört sınır geçerli kaldığı sürece (`top <= bottom && left <= right`) devam et.",
+                "en": "Continue while `top <= bottom && left <= right`."
+              },
+              "tests": {
+                "positive": ["top <= bottom && left <= right", "left <= right && top <= bottom"],
+                "negative": ["top < bottom && left < right", "top <= bottom || left <= right"]
+              }
+            },
+            "b2": {
+              "canonical": ["++top", "top++", "top += 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Üst satır tarandıktan sonra `++top` ile üst sınırı daralt.",
+                "en": "Advance `top` downward after scanning the top row: `++top`."
+              },
+              "tests": {
+                "positive": ["++top", "top++"],
+                "negative": ["--top", "--bottom"]
+              }
+            },
+            "b3": {
+              "canonical": ["top <= bottom", "bottom >= top"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Alt satır geçişi öncesi `top <= bottom` koruması ekle.",
+                "en": "Guard the bottom-row traversal with `top <= bottom`."
+              },
+              "tests": {
+                "positive": ["top <= bottom", "bottom >= top"],
+                "negative": ["top < bottom", "left <= right"]
+              }
+            },
+            "b4": {
+              "canonical": ["left <= right", "right >= left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol sütun geçişi öncesi `left <= right` koruması ekle.",
+                "en": "Guard the left-column traversal with `left <= right`."
+              },
+              "tests": {
+                "positive": ["left <= right", "right >= left"],
+                "negative": ["left < right", "top <= bottom"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class MysteryCoilWalk {\n    public static List<Integer> walkCoil(int[][] grid) {\n        List<Integer> out = new ArrayList<>();\n        if (grid.length == 0 || grid[0].length == 0) return out;\n        int r0 = 0, r1 = grid.length - 1, c0 = 0, c1 = grid[0].length - 1;\n        while (r0 <= r1 && c0 <= c1) {\n            for (int c = c0; c <= c1; c++) out.add(grid[r0][c]);\n            r0++;\n            for (int r = r0; r <= r1; r++) out.add(grid[r][c1]);\n            c1--;\n            if (r0 <= r1) {\n                for (int c = c1; c >= c0; c--) out.add(grid[r1][c]);\n                r1--;\n            }\n            if (c0 <= c1) {\n                for (int r = r1; r >= r0; r--) out.add(grid[r][c0]);\n                c0++;\n            }\n        }\n        return out;\n    }\n}",
+          "named": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class MatrixSpiralOrder {\n    public static List<Integer> spiralOrder(int[][] matrix) {\n        List<Integer> result = new ArrayList<>();\n        if (matrix.length == 0 || matrix[0].length == 0) return result;\n        int top = 0, bottom = matrix.length - 1, left = 0, right = matrix[0].length - 1;\n        while (top <= bottom && left <= right) {\n            for (int c = left; c <= right; c++) result.add(matrix[top][c]);\n            top++;\n            for (int r = top; r <= bottom; r++) result.add(matrix[r][right]);\n            right--;\n            if (top <= bottom) {\n                for (int c = right; c >= left; c--) result.add(matrix[bottom][c]);\n                bottom--;\n            }\n            if (left <= right) {\n                for (int r = bottom; r >= top; r--) result.add(matrix[r][left]);\n                left++;\n            }\n        }\n        return result;\n    }\n}",
+          "skeleton": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class MatrixSpiralOrder {\n    public static List<Integer> spiralOrder(int[][] matrix) {\n        List<Integer> result = new ArrayList<>();\n        if (matrix.length == 0 || matrix[0].length == 0) return result;\n        int top = 0, bottom = matrix.length - 1, left = 0, right = matrix[0].length - 1;\n        while ({{b1}}) {\n            for (int c = left; c <= right; c++) result.add(matrix[top][c]);\n            {{b2}};\n            for (int r = top; r <= bottom; r++) result.add(matrix[r][right]);\n            right--;\n            if ({{b3}}) {\n                for (int c = right; c >= left; c--) result.add(matrix[bottom][c]);\n                bottom--;\n            }\n            if ({{b4}}) {\n                for (int r = bottom; r >= top; r--) result.add(matrix[r][left]);\n                left++;\n            }\n        }\n        return result;\n    }\n}",
+          "stepLines": [[8, 9], [10, 13], [14, 17], [18, 21]],
+          "blanks": {
+            "b1": {
+              "canonical": ["top <= bottom && left <= right", "left <= right && top <= bottom"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Üst-alt ve sol-sağ sınırları kesişmedikçe (`top <= bottom && left <= right`) dön.",
+                "en": "Loop while `top <= bottom && left <= right`."
+              },
+              "tests": {
+                "positive": ["top <= bottom && left <= right", "left <= right && top <= bottom"],
+                "negative": ["top < bottom && left < right", "top <= bottom || left <= right"]
+              }
+            },
+            "b2": {
+              "canonical": ["top++", "++top", "top += 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Üst satırı ekledikten sonra `top++` ile sınırı aşağı kaydır.",
+                "en": "Increment `top` after traversing the top row: `top++`."
+              },
+              "tests": {
+                "positive": ["top++", "top += 1"],
+                "negative": ["top--", "bottom--"]
+              }
+            },
+            "b3": {
+              "canonical": ["top <= bottom", "bottom >= top"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Alt satıra geçmeden önce `top <= bottom` kontrolü yap.",
+                "en": "Check `top <= bottom` before traversing the bottom row."
+              },
+              "tests": {
+                "positive": ["top <= bottom", "bottom >= top"],
+                "negative": ["top < bottom", "left <= right"]
+              }
+            },
+            "b4": {
+              "canonical": ["left <= right", "right >= left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol sütuna geçmeden önce `left <= right` kontrolü yap.",
+                "en": "Check `left <= right` before traversing the left column."
+              },
+              "tests": {
+                "positive": ["left <= right", "right >= left"],
+                "negative": ["left < right", "top <= bottom"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_coil_walk(grid: list[list[int]]) -> list[int]:\n    if not grid or not grid[0]:\n        return []\n    out: list[int] = []\n    r0, r1, c0, c1 = 0, len(grid) - 1, 0, len(grid[0]) - 1\n    while r0 <= r1 and c0 <= c1:\n        for c in range(c0, c1 + 1):\n            out.append(grid[r0][c])\n        r0 += 1\n        for r in range(r0, r1 + 1):\n            out.append(grid[r][c1])\n        c1 -= 1\n        if r0 <= r1:\n            for c in range(c1, c0 - 1, -1):\n                out.append(grid[r1][c])\n            r1 -= 1\n        if c0 <= c1:\n            for r in range(r1, r0 - 1, -1):\n                out.append(grid[r][c0])\n            c0 += 1\n    return out",
+          "named": "def spiral_order(matrix: list[list[int]]) -> list[int]:\n    if not matrix or not matrix[0]:\n        return []\n    result: list[int] = []\n    top, bottom, left, right = 0, len(matrix) - 1, 0, len(matrix[0]) - 1\n    while top <= bottom and left <= right:\n        for c in range(left, right + 1):\n            result.append(matrix[top][c])\n        top += 1\n        for r in range(top, bottom + 1):\n            result.append(matrix[r][right])\n        right -= 1\n        if top <= bottom:\n            for c in range(right, left - 1, -1):\n                result.append(matrix[bottom][c])\n            bottom -= 1\n        if left <= right:\n            for r in range(bottom, top - 1, -1):\n                result.append(matrix[r][left])\n            left += 1\n    return result",
+          "skeleton": "def spiral_order(matrix: list[list[int]]) -> list[int]:\n    if not matrix or not matrix[0]:\n        return []\n    result: list[int] = []\n    top, bottom, left, right = 0, len(matrix) - 1, 0, len(matrix[0]) - 1\n    while {{b1}}:\n        for c in range(left, right + 1):\n            result.append(matrix[top][c])\n        {{b2}}\n        for r in range(top, bottom + 1):\n            result.append(matrix[r][right])\n        right -= 1\n        if {{b3}}:\n            for c in range(right, left - 1, -1):\n                result.append(matrix[bottom][c])\n            bottom -= 1\n        if {{b4}}:\n            for r in range(bottom, top - 1, -1):\n                result.append(matrix[r][left])\n            left += 1\n    return result",
+          "stepLines": [[5, 6], [7, 12], [13, 16], [17, 20]],
+          "blanks": {
+            "b1": {
+              "canonical": ["top <= bottom and left <= right", "left <= right and top <= bottom"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sınırlar geçerli olduğu sürece (`top <= bottom and left <= right`) devam et.",
+                "en": "Continue while `top <= bottom and left <= right`."
+              },
+              "tests": {
+                "positive": ["top <= bottom and left <= right", "left <= right and top <= bottom"],
+                "negative": ["top < bottom and left < right", "top <= bottom or left <= right"]
+              }
+            },
+            "b2": {
+              "canonical": ["top += 1", "top = top + 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Üst satır bittikten sonra `top += 1` ile üst sınırı indir.",
+                "en": "Shrink the top boundary after scanning the top row: `top += 1`."
+              },
+              "tests": {
+                "positive": ["top += 1", "top = top + 1"],
+                "negative": ["top -= 1", "bottom -= 1"]
+              }
+            },
+            "b3": {
+              "canonical": ["top <= bottom", "bottom >= top"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Alt satıra geçmeden önce `top <= bottom` koşulunu kontrol et.",
+                "en": "Guard the bottom row with `top <= bottom`."
+              },
+              "tests": {
+                "positive": ["top <= bottom", "bottom >= top"],
+                "negative": ["top < bottom", "left <= right"]
+              }
+            },
+            "b4": {
+              "canonical": ["left <= right", "right >= left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol sütuna geçmeden önce `left <= right` koşulunu kontrol et.",
+                "en": "Guard the left column with `left <= right`."
+              },
+              "tests": {
+                "positive": ["left <= right", "right >= left"],
+                "negative": ["left < right", "top <= bottom"]
+              }
+            }
+          }
+        },
+        "javascript": {
+          "anonymized": "function mysteryCoilWalk(grid) {\n    if (grid.length === 0 || grid[0].length === 0) return [];\n    const out = [];\n    let r0 = 0, r1 = grid.length - 1, c0 = 0, c1 = grid[0].length - 1;\n    while (r0 <= r1 && c0 <= c1) {\n        for (let c = c0; c <= c1; c++) out.push(grid[r0][c]);\n        r0++;\n        for (let r = r0; r <= r1; r++) out.push(grid[r][c1]);\n        c1--;\n        if (r0 <= r1) {\n            for (let c = c1; c >= c0; c--) out.push(grid[r1][c]);\n            r1--;\n        }\n        if (c0 <= c1) {\n            for (let r = r1; r >= r0; r--) out.push(grid[r][c0]);\n            c0++;\n        }\n    }\n    return out;\n}",
+          "named": "function spiralOrder(matrix) {\n    if (matrix.length === 0 || matrix[0].length === 0) return [];\n    const result = [];\n    let top = 0, bottom = matrix.length - 1, left = 0, right = matrix[0].length - 1;\n    while (top <= bottom && left <= right) {\n        for (let c = left; c <= right; c++) result.push(matrix[top][c]);\n        top++;\n        for (let r = top; r <= bottom; r++) result.push(matrix[r][right]);\n        right--;\n        if (top <= bottom) {\n            for (let c = right; c >= left; c--) result.push(matrix[bottom][c]);\n            bottom--;\n        }\n        if (left <= right) {\n            for (let r = bottom; r >= top; r--) result.push(matrix[r][left]);\n            left++;\n        }\n    }\n    return result;\n}",
+          "skeleton": "function spiralOrder(matrix) {\n    if (matrix.length === 0 || matrix[0].length === 0) return [];\n    const result = [];\n    let top = 0, bottom = matrix.length - 1, left = 0, right = matrix[0].length - 1;\n    while ({{b1}}) {\n        for (let c = left; c <= right; c++) result.push(matrix[top][c]);\n        {{b2}};\n        for (let r = top; r <= bottom; r++) result.push(matrix[r][right]);\n        right--;\n        if ({{b3}}) {\n            for (let c = right; c >= left; c--) result.push(matrix[bottom][c]);\n            bottom--;\n        }\n        if ({{b4}}) {\n            for (let r = bottom; r >= top; r--) result.push(matrix[r][left]);\n            left++;\n        }\n    }\n    return result;\n}",
+          "stepLines": [[4, 5], [6, 9], [10, 13], [14, 17]],
+          "blanks": {
+            "b1": {
+              "canonical": ["top <= bottom && left <= right", "left <= right && top <= bottom"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sınırlar geçerli kaldıkça (`top <= bottom && left <= right`) devam et.",
+                "en": "Continue while `top <= bottom && left <= right`."
+              },
+              "tests": {
+                "positive": ["top <= bottom && left <= right", "left <= right && top <= bottom"],
+                "negative": ["top < bottom && left < right", "top <= bottom || left <= right"]
+              }
+            },
+            "b2": {
+              "canonical": ["top++", "++top", "top += 1"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Üst satırdan sonra `top++` ile üst sınırı daralt.",
+                "en": "Increment `top` after the top-row pass: `top++`."
+              },
+              "tests": {
+                "positive": ["top++", "top += 1"],
+                "negative": ["top--", "bottom--"]
+              }
+            },
+            "b3": {
+              "canonical": ["top <= bottom", "bottom >= top"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Alt satırı gezmeden önce `top <= bottom` kontrolü yap.",
+                "en": "Guard the bottom-row pass with `top <= bottom`."
+              },
+              "tests": {
+                "positive": ["top <= bottom", "bottom >= top"],
+                "negative": ["top < bottom", "left <= right"]
+              }
+            },
+            "b4": {
+              "canonical": ["left <= right", "right >= left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol sütunu gezmeden önce `left <= right` kontrolü yap.",
+                "en": "Guard the left-column pass with `left <= right`."
+              },
+              "tests": {
+                "positive": ["left <= right", "right >= left"],
+                "negative": ["left < right", "top <= bottom"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "longest-substring-no-repeat",
+      "complexity": {
+        "best": "O(n)",
+        "average": "O(n)",
+        "worst": "O(n)",
+        "space": "O(min(n, sigma))"
+      },
+      "i18n": {
+        "tr": {
+          "name": "Tekrarsız En Uzun Alt Dizge (Variable Sliding Window)",
+          "category": "Dizgeler ve Matrisler",
+          "summary": "Son görülme indeksi tablosuyla desteklenen değişken boyutlu kayan pencere (sliding window) kullanarak tekrar eden karakter içermeyen en uzun alt dizgenin uzunluğunu tek geçişte O(n) zamanda bulur.",
+          "steps": [
+            "Her karakterin son görülme indeksini tutan tablo/sözlük (`lastSeen`) ile pencere başlangıcı `left = 0` ve `best = 0` değerlerini başlat.",
+            "Sağ işaretçiyi (`right`) dizge boyunca ilerleterek sıradaki karakteri (`ch = s[right]`) pencereye al.",
+            "`ch` mevcut pencerenin içinde daha önce görüldüyse (`lastSeen[ch] >= left`), `left` işaretçisini doğrudan `lastSeen[ch] + 1` konumuna sıçrat.",
+            "Karakterin son indeksini güncelle (`lastSeen[ch] = right`) ve pencere uzunluğuyla `best = max(best, right - left + 1)` değerini yenile."
+          ],
+          "langNotes": {
+            "c": "128 elemanlı ASCII dizisi `-1` ile doldurulur; `unsigned char` dönüşümü negatif `char` değerlerinin dizi dışına taşmasını engeller.",
+            "cpp": "`std::array<int, 128>` ile `fill(-1)` hash tablosu yükü olmadan sabit zamanda doğrudan indeks erişimi sağlar.",
+            "java": "`Arrays.fill(lastSeen, -1)` ile 128 ASCII yuva hazırlanır; `lastSeen[ch] >= left` kontrolü eski penceredeki indekslerin `left`'i geri çekmesini önler.",
+            "python": "`dict` (`last_seen`) tüm Unicode karakterleri destekler; `ch in last_seen and last_seen[ch] >= left` koşulu pencere sol sınırının asla geriye gitmemesini garantiler.",
+            "javascript": "`new Map()` herhangi bir Unicode karakteri destekler; `lastSeen.has(ch) && lastSeen.get(ch) >= left` kontrolüyle `left` tek yönde ileri sıçrar."
+          }
+        },
+        "en": {
+          "name": "Longest Substring Without Repeating Characters (Variable Sliding Window)",
+          "category": "Strings & Matrices",
+          "summary": "Finds the length of the longest substring with all unique characters in a single O(n) pass using a variable sliding window backed by a last-seen index table.",
+          "steps": [
+            "Initialize a last-seen index table/map (`lastSeen`), window start `left = 0`, and `best = 0`.",
+            "Expand the window by advancing `right` across the string and reading `ch = s[right]`.",
+            "If `ch` was already seen inside the active window (`lastSeen[ch] >= left`), jump `left` directly to `lastSeen[ch] + 1`.",
+            "Update `lastSeen[ch] = right` and refresh `best = max(best, right - left + 1)`."
+          ],
+          "langNotes": {
+            "c": "A 128-slot ASCII table initialized to `-1` avoids hashing; casting to `unsigned char` prevents negative indexing on signed-char platforms.",
+            "cpp": "`std::array<int, 128>` filled with `-1` gives `O(1)` direct-indexed lookups without `unordered_map` overhead.",
+            "java": "`Arrays.fill(lastSeen, -1)` marks unseen ASCII slots, and `lastSeen[ch] >= left` ensures `left` never moves backward.",
+            "python": "A `dict` (`last_seen`) handles full Unicode strings cleanly, jumping `left` forward only when the previous occurrence lies inside the current window.",
+            "javascript": "Using `Map` handles arbitrary Unicode characters and advances `left` monotonically whenever `lastSeen.get(ch) >= left`."
+          }
+        }
+      },
+      "code": {
+        "c": {
+          "anonymized": "#include <stddef.h>\n#include <string.h>\n\nint mystery_unique_span(const char *txt) {\n    int seen[128];\n    for (int i = 0; i < 128; i++) seen[i] = -1;\n    int start = 0, best = 0;\n    int n = (int)strlen(txt);\n    for (int end = 0; end < n; end++) {\n        unsigned char ch = (unsigned char)txt[end];\n        if (seen[ch] >= start) {\n            start = seen[ch] + 1;\n        }\n        seen[ch] = end;\n        int cur = end - start + 1;\n        if (cur > best) best = cur;\n    }\n    return best;\n}",
+          "named": "#include <stddef.h>\n#include <string.h>\n\nint longest_unique_substring(const char *s) {\n    int last_seen[128];\n    for (int i = 0; i < 128; i++) last_seen[i] = -1;\n    int left = 0, best = 0;\n    int n = (int)strlen(s);\n    for (int right = 0; right < n; right++) {\n        unsigned char ch = (unsigned char)s[right];\n        if (last_seen[ch] >= left) {\n            left = last_seen[ch] + 1;\n        }\n        last_seen[ch] = right;\n        int cur = right - left + 1;\n        if (cur > best) best = cur;\n    }\n    return best;\n}",
+          "skeleton": "#include <stddef.h>\n#include <string.h>\n\nint longest_unique_substring(const char *s) {\n    int last_seen[128];\n    for (int i = 0; i < 128; i++) last_seen[i] = -1;\n    int left = 0, best = 0;\n    int n = (int)strlen(s);\n    for (int right = 0; right < n; right++) {\n        unsigned char ch = (unsigned char)s[right];\n        if ({{b1}}) {\n            left = {{b2}};\n        }\n        {{b3}};\n        int cur = {{b4}};\n        if (cur > best) best = cur;\n    }\n    return best;\n}",
+          "stepLines": [[5, 8], [9, 10], [11, 13], [14, 16]],
+          "blanks": {
+            "b1": {
+              "canonical": ["last_seen[ch] >= left", "left <= last_seen[ch]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Karakter mevcut pencere içinde görüldüyse (`last_seen[ch] >= left`) sol sınırı kaydır.",
+                "en": "Check if `ch` appeared inside the current window (`last_seen[ch] >= left`)."
+              },
+              "tests": {
+                "positive": ["last_seen[ch] >= left", "left <= last_seen[ch]"],
+                "negative": ["last_seen[ch] > left", "last_seen[ch] != -1"]
+              }
+            },
+            "b2": {
+              "canonical": ["last_seen[ch] + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`left` işaretçisini çakışan karakterin bir sağına (`last_seen[ch] + 1`) sıçrat.",
+                "en": "Jump `left` just past the previous occurrence (`last_seen[ch] + 1`)."
+              },
+              "tests": {
+                "positive": ["last_seen[ch] + 1", "(last_seen[ch] + 1)"],
+                "negative": ["last_seen[ch]", "right + 1"]
+              }
+            },
+            "b3": {
+              "canonical": ["last_seen[ch] = right"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Karakterin son görülme konumunu kaydet: `last_seen[ch] = right`.",
+                "en": "Record the latest index of `ch`: `last_seen[ch] = right`."
+              },
+              "tests": {
+                "positive": ["last_seen[ch] = right", "last_seen[ ch ] = right"],
+                "negative": ["last_seen[ch] = left", "last_seen[right] = ch"]
+              }
+            },
+            "b4": {
+              "canonical": ["right - left + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Kapalı `[left, right]` penceresinin uzunluğu `right - left + 1` kadardır.",
+                "en": "The inclusive window `[left, right]` has length `right - left + 1`."
+              },
+              "tests": {
+                "positive": ["right - left + 1", "(right - left + 1)"],
+                "negative": ["right - left", "right + left + 1"]
+              }
+            }
+          }
+        },
+        "cpp": {
+          "anonymized": "#include <algorithm>\n#include <array>\n#include <string>\n\nint mysteryUniqueSpan(const std::string& txt) {\n    std::array<int, 128> seen;\n    seen.fill(-1);\n    int start = 0, best = 0;\n    for (int end = 0; end < static_cast<int>(txt.size()); ++end) {\n        unsigned char ch = static_cast<unsigned char>(txt[end]);\n        if (seen[ch] >= start) {\n            start = seen[ch] + 1;\n        }\n        seen[ch] = end;\n        best = std::max(best, end - start + 1);\n    }\n    return best;\n}",
+          "named": "#include <algorithm>\n#include <array>\n#include <string>\n\nint longestUniqueSubstring(const std::string& s) {\n    std::array<int, 128> lastSeen;\n    lastSeen.fill(-1);\n    int left = 0, best = 0;\n    for (int right = 0; right < static_cast<int>(s.size()); ++right) {\n        unsigned char ch = static_cast<unsigned char>(s[right]);\n        if (lastSeen[ch] >= left) {\n            left = lastSeen[ch] + 1;\n        }\n        lastSeen[ch] = right;\n        best = std::max(best, right - left + 1);\n    }\n    return best;\n}",
+          "skeleton": "#include <algorithm>\n#include <array>\n#include <string>\n\nint longestUniqueSubstring(const std::string& s) {\n    std::array<int, 128> lastSeen;\n    lastSeen.fill(-1);\n    int left = 0, best = 0;\n    for (int right = 0; right < static_cast<int>(s.size()); ++right) {\n        unsigned char ch = static_cast<unsigned char>(s[right]);\n        if ({{b1}}) {\n            left = {{b2}};\n        }\n        {{b3}};\n        best = std::max(best, {{b4}});\n    }\n    return best;\n}",
+          "stepLines": [[6, 8], [9, 10], [11, 13], [14, 15]],
+          "blanks": {
+            "b1": {
+              "canonical": ["lastSeen[ch] >= left", "left <= lastSeen[ch]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Karakter aktif pencere içindeyse (`lastSeen[ch] >= left`) sol sınırı ileri al.",
+                "en": "Check whether `ch` was seen inside the active window (`lastSeen[ch] >= left`)."
+              },
+              "tests": {
+                "positive": ["lastSeen[ch] >= left", "left <= lastSeen[ch]"],
+                "negative": ["lastSeen[ch] > left", "lastSeen[ch] != -1"]
+              }
+            },
+            "b2": {
+              "canonical": ["lastSeen[ch] + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol sınırı önceki görülmenin bir sağına (`lastSeen[ch] + 1`) taşı.",
+                "en": "Jump `left` to `lastSeen[ch] + 1`."
+              },
+              "tests": {
+                "positive": ["lastSeen[ch] + 1", "(lastSeen[ch] + 1)"],
+                "negative": ["lastSeen[ch]", "right + 1"]
+              }
+            },
+            "b3": {
+              "canonical": ["lastSeen[ch] = right"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Karakterin güncel indeksini kaydet: `lastSeen[ch] = right`.",
+                "en": "Update the latest index: `lastSeen[ch] = right`."
+              },
+              "tests": {
+                "positive": ["lastSeen[ch] = right", "lastSeen[ ch ] = right"],
+                "negative": ["lastSeen[ch] = left", "lastSeen[right] = ch"]
+              }
+            },
+            "b4": {
+              "canonical": ["right - left + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Güncel pencere uzunluğu `right - left + 1` formülüyle hesaplanır.",
+                "en": "Current window length is `right - left + 1`."
+              },
+              "tests": {
+                "positive": ["right - left + 1", "(right - left + 1)"],
+                "negative": ["right - left", "right - left - 1"]
+              }
+            }
+          }
+        },
+        "java": {
+          "anonymized": "import java.util.Arrays;\n\npublic class MysteryUniqueSpan {\n    public static int measureSpan(String txt) {\n        int[] seen = new int[128];\n        Arrays.fill(seen, -1);\n        int start = 0, best = 0;\n        for (int end = 0; end < txt.length(); end++) {\n            char ch = txt.charAt(end);\n            if (seen[ch] >= start) {\n                start = seen[ch] + 1;\n            }\n            seen[ch] = end;\n            best = Math.max(best, end - start + 1);\n        }\n        return best;\n    }\n}",
+          "named": "import java.util.Arrays;\n\npublic class LongestSubstringNoRepeat {\n    public static int longestUniqueSubstring(String s) {\n        int[] lastSeen = new int[128];\n        Arrays.fill(lastSeen, -1);\n        int left = 0, best = 0;\n        for (int right = 0; right < s.length(); right++) {\n            char ch = s.charAt(right);\n            if (lastSeen[ch] >= left) {\n                left = lastSeen[ch] + 1;\n            }\n            lastSeen[ch] = right;\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}",
+          "skeleton": "import java.util.Arrays;\n\npublic class LongestSubstringNoRepeat {\n    public static int longestUniqueSubstring(String s) {\n        int[] lastSeen = new int[128];\n        Arrays.fill(lastSeen, -1);\n        int left = 0, best = 0;\n        for (int right = 0; right < s.length(); right++) {\n            char ch = s.charAt(right);\n            if ({{b1}}) {\n                left = {{b2}};\n            }\n            {{b3}};\n            best = Math.max(best, {{b4}});\n        }\n        return best;\n    }\n}",
+          "stepLines": [[5, 7], [8, 9], [10, 12], [13, 14]],
+          "blanks": {
+            "b1": {
+              "canonical": ["lastSeen[ch] >= left", "left <= lastSeen[ch]"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`ch` aktif pencerenin içindeyse (`lastSeen[ch] >= left`) sol sınırı güncelle.",
+                "en": "Check if `ch` is inside the current window (`lastSeen[ch] >= left`)."
+              },
+              "tests": {
+                "positive": ["lastSeen[ch] >= left", "left <= lastSeen[ch]"],
+                "negative": ["lastSeen[ch] > left", "lastSeen[ch] != -1"]
+              }
+            },
+            "b2": {
+              "canonical": ["lastSeen[ch] + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol sınırı `lastSeen[ch] + 1` konumuna sıçrat.",
+                "en": "Advance `left` to `lastSeen[ch] + 1`."
+              },
+              "tests": {
+                "positive": ["lastSeen[ch] + 1", "(lastSeen[ch] + 1)"],
+                "negative": ["lastSeen[ch]", "right + 1"]
+              }
+            },
+            "b3": {
+              "canonical": ["lastSeen[ch] = right"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`ch` karakterinin son indeksini kaydet: `lastSeen[ch] = right`.",
+                "en": "Record the latest position: `lastSeen[ch] = right`."
+              },
+              "tests": {
+                "positive": ["lastSeen[ch] = right", "lastSeen[ ch ] = right"],
+                "negative": ["lastSeen[ch] = left", "lastSeen[right] = ch"]
+              }
+            },
+            "b4": {
+              "canonical": ["right - left + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Pencere genişliği `right - left + 1` kadardır.",
+                "en": "Window width is `right - left + 1`."
+              },
+              "tests": {
+                "positive": ["right - left + 1", "(right - left + 1)"],
+                "negative": ["right - left", "right + left + 1"]
+              }
+            }
+          }
+        },
+        "python": {
+          "anonymized": "def mystery_unique_span(txt: str) -> int:\n    seen: dict[str, int] = {}\n    start = 0\n    best = 0\n    for end, ch in enumerate(txt):\n        if ch in seen and seen[ch] >= start:\n            start = seen[ch] + 1\n        seen[ch] = end\n        best = max(best, end - start + 1)\n    return best",
+          "named": "def longest_unique_substring(s: str) -> int:\n    last_seen: dict[str, int] = {}\n    left = 0\n    best = 0\n    for right, ch in enumerate(s):\n        if ch in last_seen and last_seen[ch] >= left:\n            left = last_seen[ch] + 1\n        last_seen[ch] = right\n        best = max(best, right - left + 1)\n    return best",
+          "skeleton": "def longest_unique_substring(s: str) -> int:\n    last_seen: dict[str, int] = {}\n    left = 0\n    best = 0\n    for right, ch in enumerate(s):\n        if {{b1}}:\n            left = {{b2}}\n        {{b3}}\n        best = max(best, {{b4}})\n    return best",
+          "stepLines": [[2, 4], [5, 5], [6, 7], [8, 9]],
+          "blanks": {
+            "b1": {
+              "canonical": ["ch in last_seen and last_seen[ch] >= left", "ch in last_seen and left <= last_seen[ch]", "last_seen.get(ch, -1) >= left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`ch` sözlükte varsa ve mevcut pencere içindeyse (`ch in last_seen and last_seen[ch] >= left`) sol sınırı sıçrat.",
+                "en": "Check that `ch` was seen inside the current window (`ch in last_seen and last_seen[ch] >= left`)."
+              },
+              "tests": {
+                "positive": ["ch in last_seen and last_seen[ch] >= left", "last_seen.get(ch, -1) >= left"],
+                "negative": ["ch in last_seen", "ch in last_seen and last_seen[ch] > left"]
+              }
+            },
+            "b2": {
+              "canonical": ["last_seen[ch] + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`left` işaretçisini `last_seen[ch] + 1` konumuna taşı.",
+                "en": "Move `left` to `last_seen[ch] + 1`."
+              },
+              "tests": {
+                "positive": ["last_seen[ch] + 1", "(last_seen[ch] + 1)"],
+                "negative": ["last_seen[ch]", "right + 1"]
+              }
+            },
+            "b3": {
+              "canonical": ["last_seen[ch] = right"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Karakterin son indeksini kaydet: `last_seen[ch] = right`.",
+                "en": "Save the latest index: `last_seen[ch] = right`."
+              },
+              "tests": {
+                "positive": ["last_seen[ch] = right", "last_seen[ ch ] = right"],
+                "negative": ["last_seen[ch] = left", "last_seen[right] = ch"]
+              }
+            },
+            "b4": {
+              "canonical": ["right - left + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Pencere uzunluğu `right - left + 1` kadardır.",
+                "en": "Window length is `right - left + 1`."
+              },
+              "tests": {
+                "positive": ["right - left + 1", "(right - left + 1)"],
+                "negative": ["right - left", "right - left - 1"]
+              }
+            }
+          }
+        },
+        "javascript": {
+          "anonymized": "function mysteryUniqueSpan(txt) {\n    const seen = new Map();\n    let start = 0, best = 0;\n    for (let end = 0; end < txt.length; end++) {\n        const ch = txt[end];\n        if (seen.has(ch) && seen.get(ch) >= start) {\n            start = seen.get(ch) + 1;\n        }\n        seen.set(ch, end);\n        best = Math.max(best, end - start + 1);\n    }\n    return best;\n}",
+          "named": "function longestUniqueSubstring(s) {\n    const lastSeen = new Map();\n    let left = 0, best = 0;\n    for (let right = 0; right < s.length; right++) {\n        const ch = s[right];\n        if (lastSeen.has(ch) && lastSeen.get(ch) >= left) {\n            left = lastSeen.get(ch) + 1;\n        }\n        lastSeen.set(ch, right);\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}",
+          "skeleton": "function longestUniqueSubstring(s) {\n    const lastSeen = new Map();\n    let left = 0, best = 0;\n    for (let right = 0; right < s.length; right++) {\n        const ch = s[right];\n        if ({{b1}}) {\n            left = {{b2}};\n        }\n        {{b3}};\n        best = Math.max(best, {{b4}});\n    }\n    return best;\n}",
+          "stepLines": [[2, 3], [4, 5], [6, 8], [9, 10]],
+          "blanks": {
+            "b1": {
+              "canonical": ["lastSeen.has(ch) && lastSeen.get(ch) >= left", "lastSeen.get(ch) >= left"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`ch` haritada varsa ve aktif pencere içindeyse (`lastSeen.has(ch) && lastSeen.get(ch) >= left`) sol sınırı kaydır.",
+                "en": "Check if `ch` was seen inside the current window (`lastSeen.has(ch) && lastSeen.get(ch) >= left`)."
+              },
+              "tests": {
+                "positive": ["lastSeen.has(ch) && lastSeen.get(ch) >= left", "lastSeen.get(ch) >= left"],
+                "negative": ["lastSeen.has(ch)", "lastSeen.has(ch) && lastSeen.get(ch) > left"]
+              }
+            },
+            "b2": {
+              "canonical": ["lastSeen.get(ch) + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`left` işaretçisini `lastSeen.get(ch) + 1` konumuna sıçrat.",
+                "en": "Jump `left` to `lastSeen.get(ch) + 1`."
+              },
+              "tests": {
+                "positive": ["lastSeen.get(ch) + 1", "(lastSeen.get(ch) + 1)"],
+                "negative": ["lastSeen.get(ch)", "right + 1"]
+              }
+            },
+            "b3": {
+              "canonical": ["lastSeen.set(ch, right)"],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Karakterin son indeksini haritaya yaz: `lastSeen.set(ch, right)`.",
+                "en": "Update the map with the latest index: `lastSeen.set(ch, right)`."
+              },
+              "tests": {
+                "positive": ["lastSeen.set(ch, right)", "lastSeen.set( ch , right )"],
+                "negative": ["lastSeen.set(ch, left)", "lastSeen.set(right, ch)"]
+              }
+            },
+            "b4": {
+              "canonical": ["right - left + 1"],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Pencere uzunluğu `right - left + 1` formülüyle hesaplanır.",
+                "en": "Window length is `right - left + 1`."
+              },
+              "tests": {
+                "positive": ["right - left + 1", "(right - left + 1)"],
+                "negative": ["right - left", "right + left + 1"]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

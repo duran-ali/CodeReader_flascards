@@ -57,6 +57,9 @@ test('Token normalizer handles Python single/double quote equivalence and outer 
   const resSingle = validateBlankAnswer("ch in '([{'", ['ch in "([{"'], 'python');
   assert.equal(resSingle.isValid, true);
 
+  const resJsQuote = validateBlankAnswer("s === 'abc'", ['s === "abc"'], 'javascript');
+  assert.equal(resJsQuote.isValid, true);
+
   const resParens = validateBlankAnswer('(left <= right)', ['left <= right'], 'c', {
     allowOuterParens: true
   });
@@ -69,7 +72,7 @@ test('Token normalizer handles Python single/double quote equivalence and outer 
   assert.equal(resSplitParens.isValid, false);
 });
 
-test('Every single blank across all C/Java/Python concept files passes all positive and negative unit tests', () => {
+test('Every single blank across all C/C++/Java/Python/JS concept files passes all positive and negative unit tests', () => {
   let testedBlanksCount = 0;
   let positiveAssertions = 0;
   let negativeAssertions = 0;
@@ -79,7 +82,7 @@ test('Every single blank across all C/Java/Python concept files passes all posit
     const dataset = JSON.parse(fs.readFileSync(filePath, 'utf8'));
 
     for (const algo of dataset.algorithms) {
-      for (const lang of ['c', 'java', 'python']) {
+      for (const lang of ['c', 'cpp', 'java', 'python', 'javascript']) {
         const langBlock = algo.code[lang];
         assert.ok(langBlock, `Missing ${lang} block in ${algo.id}`);
 

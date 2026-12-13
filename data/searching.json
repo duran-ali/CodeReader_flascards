@@ -23,7 +23,9 @@
           "langNotes": {
             "c": "Büyük dizilerde `(left + right)` toplamı 32-bit `INT_MAX` sınırını aşabilir; `left + (right - left) / 2` her zaman güvenlidir.",
             "java": "Java'da `left + (right - left) / 2` yanında işaretsiz sağa kaydırma `(left + right) >>> 1` de taşmasız orta nokta verir (`java.util.Arrays.binarySearch` bunu kullanır).",
-            "python": "Python tam sayıları keyfi büyüklüktedir (overflow olmaz), ancak orta indeksin `float` olmaması için mutlaka `// 2` tamsayı bölmesi kullanılmalıdır."
+            "python": "Python tam sayıları keyfi büyüklüktedir (overflow olmaz), ancak orta indeksin `float` olmaması için mutlaka `// 2` tamsayı bölmesi kullanılmalıdır.",
+            "cpp": "C++17'de `const std::vector<int>&` gereksiz kopyalamayı önler; STL'deki `std::binary_search` yalnızca `bool` döndürdüğü için indeks gerektiğinde kendi döngünüzü veya `std::lower_bound` kullanırsınız.",
+            "javascript": "JavaScript'te `/` kayan noktalı sayı ürettiği için `Math.floor(left + (right - left) / 2)` (veya 32-bit indekslerde `(left + right) >>> 1`) kullanmak zorunludur."
           }
         },
         "en": {
@@ -39,7 +41,9 @@
           "langNotes": {
             "c": "For large arrays `(left + right)` can overflow signed 32-bit `int`; always write `left + (right - left) / 2`.",
             "java": "Java's `Arrays.binarySearch` uses unsigned bit-shift `(left + right) >>> 1` (or `left + (right - left) / 2`) to prevent `int` overflow.",
-            "python": "Python `int` has arbitrary precision (no overflow), but you MUST use floor division `// 2` so `mid` is an integer index rather than a `float`."
+            "python": "Python `int` has arbitrary precision (no overflow), but you MUST use floor division `// 2` so `mid` is an integer index rather than a `float`.",
+            "cpp": "Passing `const std::vector<int>&` avoids copying; since STL's `std::binary_search` only returns `bool`, write this loop (or use `std::lower_bound`) when you need the index.",
+            "javascript": "In JS, `/` produces floats like `2.5` (yielding `arr[2.5] === undefined`), so always use `Math.floor(left + (right - left) / 2)` or `(left + right) >>> 1`."
           }
         }
       },
@@ -419,6 +423,266 @@
               11
             ]
           ]
+        },
+        "cpp": {
+          "anonymized": "#include <vector>\n\nint mystery_lookup(const std::vector<int>& items, int goal) {\n    int a = 0;\n    int b = static_cast<int>(items.size()) - 1;\n    while (a <= b) {\n        int c = a + (b - a) / 2;\n        if (items[c] == goal) return c;\n        if (items[c] < goal) a = c + 1;\n        else b = c - 1;\n    }\n    return -1;\n}",
+          "named": "#include <vector>\n\nint binary_search_idx(const std::vector<int>& arr, int target) {\n    int left = 0;\n    int right = static_cast<int>(arr.size()) - 1;\n    while (left <= right) {\n        int mid = left + (right - left) / 2;\n        if (arr[mid] == target) return mid;\n        if (arr[mid] < target) left = mid + 1;\n        else right = mid - 1;\n    }\n    return -1;\n}",
+          "skeleton": "#include <vector>\n\nint binary_search_idx(const std::vector<int>& arr, int target) {\n    int left = 0;\n    int right = {{b1}};\n    while ({{b2}}) {\n        int mid = {{b3}};\n        if (arr[mid] == target) return mid;\n        if (arr[mid] < target) left = {{b4}};\n        else right = {{b5}};\n    }\n    return -1;\n}",
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "static_cast<int>(arr.size()) - 1",
+                "(int)arr.size() - 1",
+                "arr.size() - 1"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Son geçerli indeks vektör boyutunun 1 eksiğidir (`static_cast<int>(arr.size()) - 1`).",
+                "en": "The last valid inclusive index is `static_cast<int>(arr.size()) - 1`."
+              },
+              "tests": {
+                "positive": [
+                  "static_cast<int>(arr.size()) - 1",
+                  "arr.size() - 1"
+                ],
+                "negative": [
+                  "arr.size()",
+                  "static_cast<int>(arr.size())"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "left <= right",
+                "right >= left"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Tek elemanlı aralığı (`left == right`) kontrol etmek için `left <= right` yaz.",
+                "en": "Use `left <= right` so single-element intervals are checked."
+              },
+              "tests": {
+                "positive": [
+                  "left <= right",
+                  "right >= left"
+                ],
+                "negative": [
+                  "left < right",
+                  "left >= right"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "left + (right - left) / 2",
+                "(left + right) / 2"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Taşmasız orta noktayı hesapla: `left + (right - left) / 2`.",
+                "en": "Compute the overflow-safe midpoint: `left + (right - left) / 2`."
+              },
+              "tests": {
+                "positive": [
+                  "left + (right - left) / 2",
+                  "(left + right) / 2"
+                ],
+                "negative": [
+                  "(right - left) / 2",
+                  "left + right"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "mid + 1",
+                "1 + mid"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`arr[mid] < target` ise sol sınırı `mid + 1` yap.",
+                "en": "Move `left` past `mid` (`mid + 1`)."
+              },
+              "tests": {
+                "positive": [
+                  "mid + 1",
+                  "mid+1"
+                ],
+                "negative": [
+                  "mid",
+                  "mid - 1"
+                ]
+              }
+            },
+            "b5": {
+              "canonical": [
+                "mid - 1"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`arr[mid] > target` ise sağ sınırı `mid - 1` yap.",
+                "en": "Shrink `right` to `mid - 1`."
+              },
+              "tests": {
+                "positive": [
+                  "mid - 1",
+                  "mid-1"
+                ],
+                "negative": [
+                  "mid",
+                  "mid + 1"
+                ]
+              }
+            }
+          },
+          "stepLines": [
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              7
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              12,
+              12
+            ]
+          ]
+        },
+        "javascript": {
+          "anonymized": "function mysteryLookup(items, goal) {\n    let a = 0;\n    let b = items.length - 1;\n    while (a <= b) {\n        const c = a + Math.floor((b - a) / 2);\n        if (items[c] === goal) return c;\n        if (items[c] < goal) a = c + 1;\n        else b = c - 1;\n    }\n    return -1;\n}",
+          "named": "function binarySearch(arr, target) {\n    let left = 0;\n    let right = arr.length - 1;\n    while (left <= right) {\n        const mid = left + Math.floor((right - left) / 2);\n        if (arr[mid] === target) return mid;\n        if (arr[mid] < target) left = mid + 1;\n        else right = mid - 1;\n    }\n    return -1;\n}",
+          "skeleton": "function binarySearch(arr, target) {\n    let left = 0;\n    let right = {{b1}};\n    while ({{b2}}) {\n        const mid = {{b3}};\n        if (arr[mid] === target) return mid;\n        if (arr[mid] < target) left = {{b4}};\n        else right = {{b5}};\n    }\n    return -1;\n}",
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "arr.length - 1"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Dizinin son geçerli indeksi `arr.length - 1`'dir.",
+                "en": "The last valid index is `arr.length - 1`."
+              },
+              "tests": {
+                "positive": [
+                  "arr.length - 1",
+                  "arr.length-1"
+                ],
+                "negative": [
+                  "arr.length",
+                  "arr.length + 1"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "left <= right",
+                "right >= left"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Aralık boşalana kadar (`left <= right`) devam et.",
+                "en": "Continue searching while `left <= right`."
+              },
+              "tests": {
+                "positive": [
+                  "left <= right",
+                  "right >= left"
+                ],
+                "negative": [
+                  "left < right",
+                  "left >= right"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "left + Math.floor((right - left) / 2)",
+                "Math.floor((left + right) / 2)",
+                "(left + right) >>> 1"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Tam sayı orta indeks için `left + Math.floor((right - left) / 2)` veya `(left + right) >>> 1` yaz.",
+                "en": "Compute an integer midpoint via `left + Math.floor((right - left) / 2)` or `(left + right) >>> 1`."
+              },
+              "tests": {
+                "positive": [
+                  "left + Math.floor((right - left) / 2)",
+                  "Math.floor((left + right) / 2)",
+                  "(left + right) >>> 1"
+                ],
+                "negative": [
+                  "(left + right) / 2",
+                  "Math.floor((right - left) / 2)"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "mid + 1",
+                "1 + mid"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hedef sağ yarıda olduğundan `left` sınırını `mid + 1` yap.",
+                "en": "Advance `left` to `mid + 1`."
+              },
+              "tests": {
+                "positive": [
+                  "mid + 1",
+                  "mid+1"
+                ],
+                "negative": [
+                  "mid",
+                  "mid - 1"
+                ]
+              }
+            },
+            "b5": {
+              "canonical": [
+                "mid - 1"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Hedef sol yarıda olduğundan `right` sınırını `mid - 1` yap.",
+                "en": "Move `right` down to `mid - 1`."
+              },
+              "tests": {
+                "positive": [
+                  "mid - 1",
+                  "mid-1"
+                ],
+                "negative": [
+                  "mid",
+                  "mid + 1"
+                ]
+              }
+            }
+          },
+          "stepLines": [
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              8
+            ],
+            [
+              10,
+              10
+            ]
+          ]
         }
       }
     },
@@ -444,7 +708,9 @@
           "langNotes": {
             "c": "C'de iki indeksi aynı anda döndürmek için çıkış işaretçileri (`int *outL, int *outR`) ve başarı kodu (`1` / `0`) kullanılır.",
             "java": "Java'da bulunan indeks çifti `new int[]{left, right}` olarak, bulunamazsa `new int[]{-1, -1}` olarak döndürülür.",
-            "python": "Python'da doğrudan `(left, right)` demeti (tuple) veya bulunamadığında `None` döndürmek deyimseldir (idiomatic)."
+            "python": "Python'da doğrudan `(left, right)` demeti (tuple) veya bulunamadığında `None` döndürmek deyimseldir (idiomatic).",
+            "cpp": "C++17'de `std::pair<int, int>` dönüşü ve yapısal bağlama (`auto [l, r] = ...`) C'deki çıkış işaretçilerine gerek bırakmaz; toplama sırasında `long long` dönüşümü 32-bit taşmayı önler.",
+            "javascript": "JavaScript'te `[left, right]` dizisi veya bulunamadığında `null` döndürmek ES6 yıkım atamasıyla (`const [l, r] = ...`) doğal biçimde çalışır."
           }
         },
         "en": {
@@ -460,7 +726,9 @@
           "langNotes": {
             "c": "C functions typically return multiple indices via output pointers (`int *out_l, int *out_r`) alongside a boolean status `1` or `0`.",
             "java": "Returning `new int[]{left, right}` (or `new int[]{-1, -1}` when absent) avoids wrapper object allocation overhead.",
-            "python": "Returning a tuple `(left, right)` or `None` when no pair exists is clean and idiomatic Python."
+            "python": "Returning a tuple `(left, right)` or `None` when no pair exists is clean and idiomatic Python.",
+            "cpp": "Returning `std::pair<int, int>` enables C++17 structured bindings (`auto [l, r] = ...`) instead of C output pointers, while casting to `long long` prevents 32-bit sum overflow.",
+            "javascript": "Returning `[left, right]` (or `null` when absent) pairs naturally with ES6 destructuring, and JS safe integers hold sums up to `2^53 - 1`."
           }
         }
       },
@@ -863,6 +1131,278 @@
               11
             ]
           ]
+        },
+        "cpp": {
+          "anonymized": "#include <utility>\n#include <vector>\n\nstd::pair<int, int> mystery_match(const std::vector<int>& seq, int goal) {\n    int u = 0, v = static_cast<int>(seq.size()) - 1;\n    while (u < v) {\n        long long total = static_cast<long long>(seq[u]) + seq[v];\n        if (total == goal) return {u, v};\n        if (total < goal) u++;\n        else v--;\n    }\n    return {-1, -1};\n}",
+          "named": "#include <utility>\n#include <vector>\n\nstd::pair<int, int> find_pair_sum(const std::vector<int>& arr, int target) {\n    int left = 0, right = static_cast<int>(arr.size()) - 1;\n    while (left < right) {\n        long long sum = static_cast<long long>(arr[left]) + arr[right];\n        if (sum == target) return {left, right};\n        if (sum < target) left++;\n        else right--;\n    }\n    return {-1, -1};\n}",
+          "skeleton": "#include <utility>\n#include <vector>\n\nstd::pair<int, int> find_pair_sum(const std::vector<int>& arr, int target) {\n    int left = 0, right = static_cast<int>(arr.size()) - 1;\n    while ({{b1}}) {\n        long long sum = static_cast<long long>(arr[left]) + arr[right];\n        if ({{b2}}) return {left, right};\n        if ({{b3}}) {{b4}};\n        else {{b5}};\n    }\n    return {-1, -1};\n}",
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "left < right",
+                "right > left"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "İki farklı eleman seçmek için `left < right` koşulunu kullan (`<=` değil!).",
+                "en": "Use strict `left < right` so an element is never paired with itself."
+              },
+              "tests": {
+                "positive": [
+                  "left < right",
+                  "right > left"
+                ],
+                "negative": [
+                  "left <= right",
+                  "left != right + 1"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "sum == target",
+                "target == sum"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Toplam hedefe eşit mi (`sum == target`) kontrol et.",
+                "en": "Check whether `sum == target`."
+              },
+              "tests": {
+                "positive": [
+                  "sum == target",
+                  "target == sum"
+                ],
+                "negative": [
+                  "sum = target",
+                  "sum != target"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "sum < target",
+                "target > sum"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Toplam hedeften küçükse (`sum < target`) sol işaretçi sağa kaymalıdır.",
+                "en": "Test whether `sum < target` to decide which pointer to move."
+              },
+              "tests": {
+                "positive": [
+                  "sum < target",
+                  "target > sum"
+                ],
+                "negative": [
+                  "sum > target",
+                  "sum <= target"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "left++",
+                "++left",
+                "left += 1",
+                "left = left + 1"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Toplamı büyütmek için `left` işaretçisini 1 artır.",
+                "en": "Increment `left` to increase the sum."
+              },
+              "tests": {
+                "positive": [
+                  "left++",
+                  "++left",
+                  "left += 1"
+                ],
+                "negative": [
+                  "left--",
+                  "right++"
+                ]
+              }
+            },
+            "b5": {
+              "canonical": [
+                "right--",
+                "--right",
+                "right -= 1",
+                "right = right - 1"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Toplamı küçültmek için `right` işaretçisini 1 azalt.",
+                "en": "Decrement `right` to decrease the sum."
+              },
+              "tests": {
+                "positive": [
+                  "right--",
+                  "--right",
+                  "right -= 1"
+                ],
+                "negative": [
+                  "right++",
+                  "left--"
+                ]
+              }
+            }
+          },
+          "stepLines": [
+            [
+              5,
+              5
+            ],
+            [
+              6,
+              7
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              12,
+              12
+            ]
+          ]
+        },
+        "javascript": {
+          "anonymized": "function mysteryMatch(seq, goal) {\n    let u = 0, v = seq.length - 1;\n    while (u < v) {\n        const total = seq[u] + seq[v];\n        if (total === goal) return [u, v];\n        if (total < goal) u++;\n        else v--;\n    }\n    return null;\n}",
+          "named": "function findPairSum(arr, target) {\n    let left = 0, right = arr.length - 1;\n    while (left < right) {\n        const sum = arr[left] + arr[right];\n        if (sum === target) return [left, right];\n        if (sum < target) left++;\n        else right--;\n    }\n    return null;\n}",
+          "skeleton": "function findPairSum(arr, target) {\n    let left = 0, right = arr.length - 1;\n    while ({{b1}}) {\n        const sum = {{b2}};\n        if (sum === target) return [left, right];\n        if ({{b3}}) {{b4}};\n        else {{b5}};\n    }\n    return null;\n}",
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "left < right",
+                "right > left"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "İki ayrı indeks için `left < right` koşulunu yaz.",
+                "en": "Loop strictly while `left < right`."
+              },
+              "tests": {
+                "positive": [
+                  "left < right",
+                  "right > left"
+                ],
+                "negative": [
+                  "left <= right",
+                  "left > right"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "arr[left] + arr[right]",
+                "arr[right] + arr[left]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Sol ve sağ işaretçilerdeki elemanların toplamını (`arr[left] + arr[right]`) hesapla.",
+                "en": "Compute `arr[left] + arr[right]`."
+              },
+              "tests": {
+                "positive": [
+                  "arr[left] + arr[right]",
+                  "arr[right] + arr[left]"
+                ],
+                "negative": [
+                  "left + right",
+                  "arr[left] - arr[right]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "sum < target",
+                "target > sum"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Toplam hedeften küçük mü (`sum < target`) kontrol et.",
+                "en": "Check if `sum < target`."
+              },
+              "tests": {
+                "positive": [
+                  "sum < target",
+                  "target > sum"
+                ],
+                "negative": [
+                  "sum > target",
+                  "sum === target"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "left++",
+                "++left",
+                "left += 1",
+                "left = left + 1"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Toplamı büyütmek için `left` işaretçisini artır.",
+                "en": "Increment `left` to move toward larger values."
+              },
+              "tests": {
+                "positive": [
+                  "left++",
+                  "++left",
+                  "left += 1"
+                ],
+                "negative": [
+                  "right++",
+                  "left--"
+                ]
+              }
+            },
+            "b5": {
+              "canonical": [
+                "right--",
+                "--right",
+                "right -= 1",
+                "right = right - 1"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Toplamı küçültmek için `right` işaretçisini azalt.",
+                "en": "Decrement `right` to reduce the sum."
+              },
+              "tests": {
+                "positive": [
+                  "right--",
+                  "--right",
+                  "right -= 1"
+                ],
+                "negative": [
+                  "right++",
+                  "left--"
+                ]
+              }
+            }
+          },
+          "stepLines": [
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              7
+            ],
+            [
+              9,
+              9
+            ]
+          ]
         }
       }
     },
@@ -888,7 +1428,9 @@
           "langNotes": {
             "c": "C standart kütüphanesinde hazır kuyruk yoktur; `front` ve `rear` indeksli sabit boyutlu dizi kuyruğu O(1) ekleme/çıkarma sağlar.",
             "java": "Java'da `Queue<Integer> queue = new ArrayDeque<>()` kullanımı `LinkedList`'e göre bellek yerleşimi ve hız açısından çok daha verimlidir.",
-            "python": "Python'da `list.pop(0)` O(n) kaydırma maliyeti yaratır! Gerçek O(1) FIFO kuyruk için `collections.deque` ve `popleft()` kullanılmalıdır."
+            "python": "Python'da `list.pop(0)` O(n) kaydırma maliyeti yaratır! Gerçek O(1) FIFO kuyruk için `collections.deque` ve `popleft()` kullanılmalıdır.",
+            "cpp": "C++ STL `std::queue<int>` içinde `pop()` istisna güvenliği nedeniyle `void` döndürür; bu yüzden önce `q.front()` okunmalı, ardından `q.pop()` çağrılmalıdır.",
+            "javascript": "JavaScript'te `queue.shift()` O(n) kaydırma yapar ve BFS'yi O(V²)'ye yavaşlatabilir! Bunun yerine `head` indeks işaretçisi (`queue[head++]`) ile gerçek O(1) kuyruktan çıkarma sağlanır."
           }
         },
         "en": {
@@ -904,7 +1446,9 @@
           "langNotes": {
             "c": "C has no built-in queue container; a simple `queue[MAXN]` ring/linear array with `front` and `rear` indices gives O(1) enqueue/dequeue.",
             "java": "`Queue<Integer> queue = new ArrayDeque<>()` is preferred over `LinkedList` in Java for cache-friendly O(1) queue operations.",
-            "python": "Never use `list.pop(0)` for BFS in Python (it is O(n))! Always use `collections.deque` with `popleft()` for O(1) dequeue."
+            "python": "Never use `list.pop(0)` for BFS in Python (it is O(n))! Always use `collections.deque` with `popleft()` for O(1) dequeue.",
+            "cpp": "In C++, `std::queue::pop()` returns `void` for exception safety, so you MUST read `q.front()` before calling `q.pop()`.",
+            "javascript": "Avoid `Array.prototype.shift()` in JS BFS (it is O(n) per dequeue)! Advancing a `head` index (`queue[head++]`) gives true O(1) dequeue."
           }
         }
       },
@@ -1286,6 +1830,261 @@
               13
             ]
           ]
+        },
+        "cpp": {
+          "anonymized": "#include <queue>\n#include <vector>\n\nstd::vector<int> mystery_walk(const std::vector<std::vector<int>>& net, int origin) {\n    std::vector<bool> seen(net.size(), false);\n    std::queue<int> bag;\n    std::vector<int> log;\n    seen[origin] = true;\n    bag.push(origin);\n    while (!bag.empty()) {\n        int u = bag.front();\n        bag.pop();\n        log.push_back(u);\n        for (int v : net[u]) {\n            if (!seen[v]) {\n                seen[v] = true;\n                bag.push(v);\n            }\n        }\n    }\n    return log;\n}",
+          "named": "#include <queue>\n#include <vector>\n\nstd::vector<int> bfs(const std::vector<std::vector<int>>& graph, int start) {\n    std::vector<bool> visited(graph.size(), false);\n    std::queue<int> q;\n    std::vector<int> order;\n    visited[start] = true;\n    q.push(start);\n    while (!q.empty()) {\n        int curr = q.front();\n        q.pop();\n        order.push_back(curr);\n        for (int next : graph[curr]) {\n            if (!visited[next]) {\n                visited[next] = true;\n                q.push(next);\n            }\n        }\n    }\n    return order;\n}",
+          "skeleton": "#include <queue>\n#include <vector>\n\nstd::vector<int> bfs(const std::vector<std::vector<int>>& graph, int start) {\n    std::vector<bool> visited(graph.size(), false);\n    std::queue<int> q;\n    std::vector<int> order;\n    visited[start] = true;\n    {{b1}};\n    while ({{b2}}) {\n        int curr = {{b3}};\n        q.pop();\n        order.push_back(curr);\n        for (int next : graph[curr]) {\n            if ({{b4}}) {\n                visited[next] = true;\n                {{b5}};\n            }\n        }\n    }\n    return order;\n}",
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "q.push(start)",
+                "q.emplace(start)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Başlangıç düğümünü `q.push(start)` ile kuyruğa ekle.",
+                "en": "Enqueue `start` with `q.push(start)`."
+              },
+              "tests": {
+                "positive": [
+                  "q.push(start)",
+                  "q.emplace(start)"
+                ],
+                "negative": [
+                  "q.pop()",
+                  "order.push_back(start)"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "!q.empty()",
+                "q.size() > 0"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Kuyruk boşalana kadar (`!q.empty()`) döngüyü sürdür.",
+                "en": "Continue while the queue is non-empty (`!q.empty()`)."
+              },
+              "tests": {
+                "positive": [
+                  "!q.empty()",
+                  "q.size() > 0"
+                ],
+                "negative": [
+                  "q.empty()",
+                  "q.size() == 0"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "q.front()"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`q.pop()` değer döndürmediği için önce `q.front()` ile baş düğümü oku.",
+                "en": "Read the front vertex via `q.front()` before calling `q.pop()`."
+              },
+              "tests": {
+                "positive": [
+                  "q.front()",
+                  "q.front( )"
+                ],
+                "negative": [
+                  "q.back()",
+                  "q.pop()"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "!visited[next]",
+                "visited[next] == false"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`next` komşusu henüz ziyaret edilmediyse (`!visited[next]`) kuyruğa ekle.",
+                "en": "Check that `next` has not been visited (`!visited[next]`)."
+              },
+              "tests": {
+                "positive": [
+                  "!visited[next]",
+                  "visited[next] == false"
+                ],
+                "negative": [
+                  "visited[next]",
+                  "!visited[curr]"
+                ]
+              }
+            },
+            "b5": {
+              "canonical": [
+                "q.push(next)",
+                "q.emplace(next)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Keşfedilen `next` komşusunu `q.push(next)` ile kuyruğa ekle.",
+                "en": "Enqueue `next` using `q.push(next)`."
+              },
+              "tests": {
+                "positive": [
+                  "q.push(next)",
+                  "q.emplace(next)"
+                ],
+                "negative": [
+                  "q.push(curr)",
+                  "q.pop()"
+                ]
+              }
+            }
+          },
+          "stepLines": [
+            [
+              8,
+              9
+            ],
+            [
+              10,
+              13
+            ],
+            [
+              14,
+              19
+            ],
+            [
+              16,
+              17
+            ]
+          ]
+        },
+        "javascript": {
+          "anonymized": "function mysteryWalk(net, origin) {\n    const seen = new Set([origin]);\n    const bag = [origin];\n    const log = [];\n    let head = 0;\n    while (head < bag.length) {\n        const u = bag[head++];\n        log.push(u);\n        for (const v of net[u]) {\n            if (!seen.has(v)) {\n                seen.add(v);\n                bag.push(v);\n            }\n        }\n    }\n    return log;\n}",
+          "named": "function bfs(graph, start) {\n    const visited = new Set([start]);\n    const queue = [start];\n    const order = [];\n    let head = 0;\n    while (head < queue.length) {\n        const curr = queue[head++];\n        order.push(curr);\n        for (const next of graph[curr]) {\n            if (!visited.has(next)) {\n                visited.add(next);\n                queue.push(next);\n            }\n        }\n    }\n    return order;\n}",
+          "skeleton": "function bfs(graph, start) {\n    const visited = new Set([start]);\n    const queue = [start];\n    const order = [];\n    let head = 0;\n    while ({{b1}}) {\n        const curr = {{b2}};\n        order.push(curr);\n        for (const next of graph[curr]) {\n            if ({{b3}}) {\n                {{b4}};\n                {{b5}};\n            }\n        }\n    }\n    return order;\n}",
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "head < queue.length",
+                "queue.length > head"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Kuyrukta işlenmemiş düğüm kaldığı sürece (`head < queue.length`) devam et.",
+                "en": "Loop while unvisited queue entries remain (`head < queue.length`)."
+              },
+              "tests": {
+                "positive": [
+                  "head < queue.length",
+                  "queue.length > head"
+                ],
+                "negative": [
+                  "head <= queue.length",
+                  "queue.length > 0"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "queue[head++]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "O(1) FIFO çıkarma için `queue[head++]` kullan (`shift()` O(n)'dir!).",
+                "en": "Dequeue in O(1) via `queue[head++]` instead of O(n) `shift()`."
+              },
+              "tests": {
+                "positive": [
+                  "queue[head++]",
+                  "queue[ head++ ]"
+                ],
+                "negative": [
+                  "queue.pop()",
+                  "queue[++head]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "!visited.has(next)"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`Set` içinde üyelik kontrolü `has` ile yapılır: `!visited.has(next)`.",
+                "en": "Check that `next` is not in the `Set`: `!visited.has(next)`."
+              },
+              "tests": {
+                "positive": [
+                  "!visited.has(next)",
+                  "!visited.has( next )"
+                ],
+                "negative": [
+                  "visited.has(next)",
+                  "!visited[next]"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "visited.add(next)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Tekrar kuyruğa girmeyi önlemek için `next` düğümünü hemen `visited.add(next)` ile işaretle.",
+                "en": "Mark `next` visited immediately with `visited.add(next)`."
+              },
+              "tests": {
+                "positive": [
+                  "visited.add(next)",
+                  "visited.add( next )"
+                ],
+                "negative": [
+                  "visited.push(next)",
+                  "visited.add(curr)"
+                ]
+              }
+            },
+            "b5": {
+              "canonical": [
+                "queue.push(next)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Yeni komşuyu kuyruğun sonuna `queue.push(next)` ile ekle.",
+                "en": "Enqueue `next` at the tail using `queue.push(next)`."
+              },
+              "tests": {
+                "positive": [
+                  "queue.push(next)",
+                  "queue.push( next )"
+                ],
+                "negative": [
+                  "queue.unshift(next)",
+                  "queue.push(curr)"
+                ]
+              }
+            }
+          },
+          "stepLines": [
+            [
+              2,
+              3
+            ],
+            [
+              6,
+              8
+            ],
+            [
+              9,
+              14
+            ],
+            [
+              11,
+              12
+            ]
+          ]
         }
       }
     },
@@ -1311,7 +2110,9 @@
           "langNotes": {
             "c": "Toplam değerlerin `int` sınırını aşabileceği büyük dizilerde `long long` kullanmak taşma riskini ortadan kaldırır.",
             "java": "`k <= 0 || k > arr.length` kontrolü sınır durumlarında `ArrayIndexOutOfBoundsException` hatasını önler.",
-            "python": "İlk pencere `sum(arr[:k])` ile tek satırda hesaplanabilir; ardından `range(k, len(arr))` döngüsü O(1) ek bellekle çalışır."
+            "python": "İlk pencere `sum(arr[:k])` ile tek satırda hesaplanabilir; ardından `range(k, len(arr))` döngüsü O(1) ek bellekle çalışır.",
+            "cpp": "C++17'de `long long` biriktirici 32-bit `int` taşmasını önler; `std::max` ile en büyük toplam tek satırda güncellenir ve `const std::vector<int>&` sıfır kopya ile çalışır.",
+            "javascript": "JavaScript'te her adımda `.slice()` çağırmak çözümü O(n·k)'ya bozar; yalnızca `arr[i] - arr[i - k]` farkını eklemek O(n) zaman ve O(1) ek bellek sağlar."
           }
         },
         "en": {
@@ -1327,7 +2128,9 @@
           "langNotes": {
             "c": "Use `long long` for running sums when input integers are large enough to overflow 32-bit `int`.",
             "java": "Guarding `k <= 0 || k > arr.length` upfront prevents invalid initial slice indexing.",
-            "python": "`sum(arr[:k])` initializes the first frame concisely before iterating `range(k, len(arr))` in O(1) space."
+            "python": "`sum(arr[:k])` initializes the first frame concisely before iterating `range(k, len(arr))` in O(1) space.",
+            "cpp": "Using a `long long` accumulator prevents 32-bit overflow on large inputs, while `const std::vector<int>&` and `std::max` keep the sliding pass clean and zero-copy.",
+            "javascript": "Avoid slicing inside the loop (which degrades to O(n·k)); adding `arr[i] - arr[i - k]` keeps runtime O(n) and auxiliary space O(1)."
           }
         }
       },
@@ -1634,6 +2437,222 @@
               9
             ]
           ]
+        },
+        "cpp": {
+          "anonymized": "#include <algorithm>\n#include <vector>\n\nlong long mystery_rolling_frame(const std::vector<int>& seq, int span) {\n    int len = static_cast<int>(seq.size());\n    if (span <= 0 || span > len) return 0;\n    long long acc = 0;\n    for (int i = 0; i < span; i++) acc += seq[i];\n    long long best = acc;\n    for (int i = span; i < len; i++) {\n        acc += seq[i] - seq[i - span];\n        best = std::max(best, acc);\n    }\n    return best;\n}",
+          "named": "#include <algorithm>\n#include <vector>\n\nlong long max_subarray_sum_k(const std::vector<int>& arr, int k) {\n    int n = static_cast<int>(arr.size());\n    if (k <= 0 || k > n) return 0;\n    long long window_sum = 0;\n    for (int i = 0; i < k; i++) window_sum += arr[i];\n    long long max_sum = window_sum;\n    for (int i = k; i < n; i++) {\n        window_sum += arr[i] - arr[i - k];\n        if (window_sum > max_sum) max_sum = window_sum;\n    }\n    return max_sum;\n}",
+          "skeleton": "#include <algorithm>\n#include <vector>\n\nlong long max_subarray_sum_k(const std::vector<int>& arr, int k) {\n    int n = static_cast<int>(arr.size());\n    if (k <= 0 || k > n) return 0;\n    long long window_sum = 0;\n    for (int i = 0; i < k; i++) {{b1}};\n    long long max_sum = {{b2}};\n    for (int i = k; i < n; i++) {\n        window_sum += {{b3}};\n        if ({{b4}}) max_sum = window_sum;\n    }\n    return max_sum;\n}",
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "window_sum += arr[i]",
+                "window_sum = window_sum + arr[i]"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "İlk `k` elemanı `window_sum` değişkeninde topla: `window_sum += arr[i]`.",
+                "en": "Accumulate the first `k` elements: `window_sum += arr[i]`."
+              },
+              "tests": {
+                "positive": [
+                  "window_sum += arr[i]",
+                  "window_sum = window_sum + arr[i]"
+                ],
+                "negative": [
+                  "max_sum += arr[i]",
+                  "window_sum = arr[i]"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "window_sum"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Negatif dizileri de doğru yönetmek için `max_sum` ilk pencere toplamıyla (`window_sum`) başlatılmalıdır.",
+                "en": "Initialize `max_sum` to `window_sum` (not `0`, so negative arrays work)."
+              },
+              "tests": {
+                "positive": [
+                  "window_sum",
+                  "(window_sum)"
+                ],
+                "negative": [
+                  "0",
+                  "arr[0]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "arr[i] - arr[i - k]",
+                "-arr[i - k] + arr[i]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yeni giren `arr[i]` değerini ekleyip çıkan `arr[i - k]` değerini düş.",
+                "en": "Add the entering `arr[i]` and subtract the leaving `arr[i - k]`."
+              },
+              "tests": {
+                "positive": [
+                  "arr[i] - arr[i - k]",
+                  "-arr[i - k] + arr[i]"
+                ],
+                "negative": [
+                  "arr[i] - arr[i - 1]",
+                  "arr[i] + arr[i - k]"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "window_sum > max_sum",
+                "max_sum < window_sum"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Güncel pencere toplamı daha büyükse (`window_sum > max_sum`) `max_sum` güncelle.",
+                "en": "Update `max_sum` whenever `window_sum > max_sum`."
+              },
+              "tests": {
+                "positive": [
+                  "window_sum > max_sum",
+                  "max_sum < window_sum"
+                ],
+                "negative": [
+                  "window_sum < max_sum",
+                  "window_sum == max_sum"
+                ]
+              }
+            }
+          },
+          "stepLines": [
+            [
+              7,
+              9
+            ],
+            [
+              10,
+              10
+            ],
+            [
+              11,
+              11
+            ],
+            [
+              12,
+              12
+            ]
+          ]
+        },
+        "javascript": {
+          "anonymized": "function mysteryRollingFrame(seq, span) {\n    if (span <= 0 || span > seq.length) return 0;\n    let acc = 0;\n    for (let i = 0; i < span; i++) acc += seq[i];\n    let best = acc;\n    for (let i = span; i < seq.length; i++) {\n        acc += seq[i] - seq[i - span];\n        if (acc > best) best = acc;\n    }\n    return best;\n}",
+          "named": "function maxSumOfSizeK(arr, k) {\n    if (k <= 0 || k > arr.length) return 0;\n    let windowSum = 0;\n    for (let i = 0; i < k; i++) windowSum += arr[i];\n    let maxSum = windowSum;\n    for (let i = k; i < arr.length; i++) {\n        windowSum += arr[i] - arr[i - k];\n        if (windowSum > maxSum) maxSum = windowSum;\n    }\n    return maxSum;\n}",
+          "skeleton": "function maxSumOfSizeK(arr, k) {\n    if (k <= 0 || k > arr.length) return 0;\n    let windowSum = 0;\n    for (let i = 0; i < k; i++) {{b1}};\n    let maxSum = {{b2}};\n    for (let i = k; i < arr.length; i++) {\n        windowSum += {{b3}};\n        if ({{b4}}) maxSum = windowSum;\n    }\n    return maxSum;\n}",
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "windowSum += arr[i]",
+                "windowSum = windowSum + arr[i]"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "İlk `k` elemanı `windowSum` içine topla.",
+                "en": "Sum the first `k` elements into `windowSum`."
+              },
+              "tests": {
+                "positive": [
+                  "windowSum += arr[i]",
+                  "windowSum = windowSum + arr[i]"
+                ],
+                "negative": [
+                  "maxSum += arr[i]",
+                  "windowSum = arr[i]"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "windowSum"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`maxSum` başlangıç değerini ilk pencere toplamı (`windowSum`) yap.",
+                "en": "Initialize `maxSum` to `windowSum`."
+              },
+              "tests": {
+                "positive": [
+                  "windowSum",
+                  "(windowSum)"
+                ],
+                "negative": [
+                  "0",
+                  "arr[0]"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "arr[i] - arr[i - k]",
+                "-arr[i - k] + arr[i]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Pencereyi kaydırırken `arr[i] - arr[i - k]` farkını ekle.",
+                "en": "Add `arr[i] - arr[i - k]` to slide the window."
+              },
+              "tests": {
+                "positive": [
+                  "arr[i] - arr[i - k]",
+                  "-arr[i - k] + arr[i]"
+                ],
+                "negative": [
+                  "arr[i] + arr[i - k]",
+                  "arr[i] - arr[k]"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "windowSum > maxSum",
+                "maxSum < windowSum"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`windowSum > maxSum` ise yeni rekoru kaydet.",
+                "en": "Check if `windowSum > maxSum`."
+              },
+              "tests": {
+                "positive": [
+                  "windowSum > maxSum",
+                  "maxSum < windowSum"
+                ],
+                "negative": [
+                  "windowSum < maxSum",
+                  "windowSum === maxSum"
+                ]
+              }
+            }
+          },
+          "stepLines": [
+            [
+              3,
+              5
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              8
+            ]
+          ]
         }
       }
     },
@@ -1659,7 +2678,9 @@
           "langNotes": {
             "c": "Yarı-açık aralık `[0, n)` ve `while (left < right)` deseni `right = mid` atamasında sonsuz döngüye girmez çünkü `mid = left + (right - left) / 2` her zaman `< right` olur.",
             "java": "`Arrays.binarySearch` tekrar eden elemanlarda herhangi bir eşleşmeyi döndürürken, `lowerBound` her zaman tekrarların EN SOLUNDAKİ ilk indeksi garanti eder.",
-            "python": "Python standart kütüphanesindeki `bisect.bisect_left(arr, target)` tam olarak bu algoritmanın C uzantılı halidir."
+            "python": "Python standart kütüphanesindeki `bisect.bisect_left(arr, target)` tam olarak bu algoritmanın C uzantılı halidir.",
+            "cpp": "C++ STL `<algorithm>` içindeki `std::lower_bound(arr.begin(), arr.end(), target)` tam olarak bu yarı-açık `[0, n)` ikili aramasını yapar ve eşleşen ilk konuma yineleyici (iterator) döndürür.",
+            "javascript": "JavaScript'te yerleşik `bisect_left` / `lowerBound` yoktur; yarı-açık `[0, arr.length)` aralığında `Math.floor` ile hesaplanan `mid` her zaman `< right` olduğundan `right = mid` sonsuz döngüye girmez."
           }
         },
         "en": {
@@ -1675,7 +2696,9 @@
           "langNotes": {
             "c": "Because integer floor `left + (right - left) / 2` is strictly `< right` whenever `left < right`, `right = mid` always shrinks the interval.",
             "java": "Unlike `Arrays.binarySearch` (which returns any arbitrary duplicate index), `lowerBound` deterministically finds the FIRST occurrence.",
-            "python": "Equivalent to `bisect.bisect_left(arr, target)` in Python's standard library."
+            "python": "Equivalent to `bisect.bisect_left(arr, target)` in Python's standard library.",
+            "cpp": "C++'s `std::lower_bound(arr.begin(), arr.end(), target)` in `<algorithm>` implements this exact half-open `[first, last)` search and returns an iterator to the first `>= target`.",
+            "javascript": "JavaScript has no built-in `lowerBound`; using half-open `[0, arr.length)` with `Math.floor` guarantees `mid < right`, so `right = mid` always terminates."
           }
         }
       },
@@ -1982,6 +3005,222 @@
               9
             ]
           ]
+        },
+        "cpp": {
+          "anonymized": "#include <vector>\n\nint mystery_edge(const std::vector<int>& seq, int goal) {\n    int lo = 0, hi = static_cast<int>(seq.size());\n    while (lo < hi) {\n        int m = lo + (hi - lo) / 2;\n        if (seq[m] < goal) lo = m + 1;\n        else hi = m;\n    }\n    return lo;\n}",
+          "named": "#include <vector>\n\nint lower_bound_idx(const std::vector<int>& arr, int target) {\n    int left = 0, right = static_cast<int>(arr.size());\n    while (left < right) {\n        int mid = left + (right - left) / 2;\n        if (arr[mid] < target) left = mid + 1;\n        else right = mid;\n    }\n    return left;\n}",
+          "skeleton": "#include <vector>\n\nint lower_bound_idx(const std::vector<int>& arr, int target) {\n    int left = 0, right = {{b1}};\n    while ({{b2}}) {\n        int mid = left + (right - left) / 2;\n        if ({{b3}}) left = mid + 1;\n        else right = {{b4}};\n    }\n    return left;\n}",
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "static_cast<int>(arr.size())",
+                "(int)arr.size()",
+                "arr.size()"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yarı-açık üst sınır olarak vektörün boyutunu (`static_cast<int>(arr.size())`) kullan.",
+                "en": "Use the half-open upper bound `static_cast<int>(arr.size())`."
+              },
+              "tests": {
+                "positive": [
+                  "static_cast<int>(arr.size())",
+                  "arr.size()"
+                ],
+                "negative": [
+                  "arr.size() - 1",
+                  "0"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "left < right",
+                "right > left"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yarı-açık aralık `left == right` olduğunda sonlanır; `left < right` yaz.",
+                "en": "Loop while `left < right`."
+              },
+              "tests": {
+                "positive": [
+                  "left < right",
+                  "right > left"
+                ],
+                "negative": [
+                  "left <= right",
+                  "left > right"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "arr[mid] < target",
+                "target > arr[mid]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Eşit elemanları kaçırmamak için kesin küçüklük (`arr[mid] < target`) kontrol et.",
+                "en": "Check strict `arr[mid] < target` so equal elements stay candidates."
+              },
+              "tests": {
+                "positive": [
+                  "arr[mid] < target",
+                  "target > arr[mid]"
+                ],
+                "negative": [
+                  "arr[mid] <= target",
+                  "arr[mid] > target"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "mid"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`mid` de aday olduğundan sağ sınırı `mid` olarak daralt (`mid - 1` değil!).",
+                "en": "Keep `mid` in range by setting `right = mid`."
+              },
+              "tests": {
+                "positive": [
+                  "mid",
+                  "(mid)"
+                ],
+                "negative": [
+                  "mid - 1",
+                  "mid + 1"
+                ]
+              }
+            }
+          },
+          "stepLines": [
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              10
+            ]
+          ]
+        },
+        "javascript": {
+          "anonymized": "function mysteryEdge(seq, goal) {\n    let lo = 0, hi = seq.length;\n    while (lo < hi) {\n        const m = lo + Math.floor((hi - lo) / 2);\n        if (seq[m] < goal) lo = m + 1;\n        else hi = m;\n    }\n    return lo;\n}",
+          "named": "function lowerBound(arr, target) {\n    let left = 0, right = arr.length;\n    while (left < right) {\n        const mid = left + Math.floor((right - left) / 2);\n        if (arr[mid] < target) left = mid + 1;\n        else right = mid;\n    }\n    return left;\n}",
+          "skeleton": "function lowerBound(arr, target) {\n    let left = 0, right = {{b1}};\n    while ({{b2}}) {\n        const mid = left + Math.floor((right - left) / 2);\n        if ({{b3}}) left = mid + 1;\n        else right = {{b4}};\n    }\n    return left;\n}",
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "arr.length"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yarı-açık üst sınır olarak `arr.length` kullan.",
+                "en": "Initialize half-open `right` to `arr.length`."
+              },
+              "tests": {
+                "positive": [
+                  "arr.length",
+                  "(arr.length)"
+                ],
+                "negative": [
+                  "arr.length - 1",
+                  "0"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "left < right",
+                "right > left"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`left < right` olduğu sürece aralığı daralt.",
+                "en": "Loop while `left < right`."
+              },
+              "tests": {
+                "positive": [
+                  "left < right",
+                  "right > left"
+                ],
+                "negative": [
+                  "left <= right",
+                  "left > right"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "arr[mid] < target",
+                "target > arr[mid]"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Alt sınır için kesin `<` kontrolü yaz: `arr[mid] < target`.",
+                "en": "Test strictly `arr[mid] < target`."
+              },
+              "tests": {
+                "positive": [
+                  "arr[mid] < target",
+                  "target > arr[mid]"
+                ],
+                "negative": [
+                  "arr[mid] <= target",
+                  "arr[mid] > target"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "mid"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`arr[mid] >= target` iken `mid` aday kalır: `right = mid`.",
+                "en": "Assign `right = mid`."
+              },
+              "tests": {
+                "positive": [
+                  "mid",
+                  "(mid)"
+                ],
+                "negative": [
+                  "mid - 1",
+                  "mid + 1"
+                ]
+              }
+            }
+          },
+          "stepLines": [
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              6,
+              8
+            ]
+          ]
         }
       }
     },
@@ -2007,7 +3246,9 @@
           "langNotes": {
             "c": "Derin graflarda (ör. 100.000 düğümlü zincir) özyinelemeli DFS çağrı yığınını (stack overflow) taşırır; açık dizi yığını bellek taşmasını önler.",
             "java": "BFS'den farklı olarak döngüsel DFS'te düğüm yığına itilirken değil, yığından ÇEKİLİRKEN (`if (visited[curr]) continue;`) işaretlenirse gerçek özyinelemeli DFS sırası korunur.",
-            "python": "Python'da `stack.pop()` son elemanı O(1)'de çeker; aynı `if curr in visited: continue` deseni temiz ve stack-safe gezinme sağlar."
+            "python": "Python'da `stack.pop()` son elemanı O(1)'de çeker; aynı `if curr in visited: continue` deseni temiz ve stack-safe gezinme sağlar.",
+            "cpp": "C++ STL `std::stack<int>` varsayılan olarak `std::deque` üzerinde çalışır ve `pop()` değer döndürmez; `st.top()` okunduktan sonra `st.pop()` çağrılır, komşuların tersten itilmesi özyinelemeli sırayı korur.",
+            "javascript": "JavaScript'te V8 çağrı yığını yaklaşık 10.000 çerçeveyle sınırlıdır; açık dizi yığını (`stack.push()` / `stack.pop()`) derin graflarda `RangeError: Maximum call stack size exceeded` hatasını önler."
           }
         },
         "en": {
@@ -2023,7 +3264,9 @@
           "langNotes": {
             "c": "Recursive DFS risks call-stack overflow on deep graphs; an explicit array stack keeps traversal safe and O(V) in heap/array space.",
             "java": "Unlike BFS (mark visited on enqueue), iterative DFS marks visited upon POPPING so the LIFO stack explores the most recently pushed path first.",
-            "python": "Python's default recursion limit (~1000) breaks recursive DFS on deep graphs; `list.append()` and `list.pop()` avoid that limit."
+            "python": "Python's default recursion limit (~1000) breaks recursive DFS on deep graphs; `list.append()` and `list.pop()` avoid that limit.",
+            "cpp": "C++'s `std::stack<int>` adapts `std::deque` by default and its `pop()` returns `void`; read `st.top()` before `st.pop()`, and push neighbors in reverse to match recursive DFS order.",
+            "javascript": "V8's call stack caps out around ~10,000 frames; an explicit array stack using O(1) `push()` and `pop()` avoids `RangeError: Maximum call stack size exceeded` on deep graphs."
           }
         }
       },
@@ -2388,6 +3631,261 @@
             ],
             [
               11,
+              13
+            ]
+          ]
+        },
+        "cpp": {
+          "anonymized": "#include <stack>\n#include <vector>\n\nstd::vector<int> mystery_walk_lifo(const std::vector<std::vector<int>>& net, int origin) {\n    std::vector<bool> seen(net.size(), false);\n    std::stack<int> pile;\n    std::vector<int> log;\n    pile.push(origin);\n    while (!pile.empty()) {\n        int u = pile.top();\n        pile.pop();\n        if (seen[u]) continue;\n        seen[u] = true;\n        log.push_back(u);\n        for (auto it = net[u].rbegin(); it != net[u].rend(); ++it) {\n            if (!seen[*it]) pile.push(*it);\n        }\n    }\n    return log;\n}",
+          "named": "#include <stack>\n#include <vector>\n\nstd::vector<int> dfs_iterative(const std::vector<std::vector<int>>& graph, int start) {\n    std::vector<bool> visited(graph.size(), false);\n    std::stack<int> st;\n    std::vector<int> order;\n    st.push(start);\n    while (!st.empty()) {\n        int curr = st.top();\n        st.pop();\n        if (visited[curr]) continue;\n        visited[curr] = true;\n        order.push_back(curr);\n        for (int i = static_cast<int>(graph[curr].size()) - 1; i >= 0; i--) {\n            int next = graph[curr][i];\n            if (!visited[next]) st.push(next);\n        }\n    }\n    return order;\n}",
+          "skeleton": "#include <stack>\n#include <vector>\n\nstd::vector<int> dfs_iterative(const std::vector<std::vector<int>>& graph, int start) {\n    std::vector<bool> visited(graph.size(), false);\n    std::stack<int> st;\n    std::vector<int> order;\n    {{b1}};\n    while ({{b2}}) {\n        int curr = {{b3}};\n        st.pop();\n        if (visited[curr]) continue;\n        {{b4}};\n        order.push_back(curr);\n        for (int i = static_cast<int>(graph[curr].size()) - 1; i >= 0; i--) {\n            int next = graph[curr][i];\n            if (!visited[next]) {{b5}};\n        }\n    }\n    return order;\n}",
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "st.push(start)",
+                "st.emplace(start)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Başlangıç düğümünü `st.push(start)` ile yığına it.",
+                "en": "Push `start` onto the stack via `st.push(start)`."
+              },
+              "tests": {
+                "positive": [
+                  "st.push(start)",
+                  "st.emplace(start)"
+                ],
+                "negative": [
+                  "st.pop()",
+                  "order.push_back(start)"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "!st.empty()",
+                "st.size() > 0"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yığın boşalana kadar (`!st.empty()`) devam et.",
+                "en": "Continue while `!st.empty()`."
+              },
+              "tests": {
+                "positive": [
+                  "!st.empty()",
+                  "st.size() > 0"
+                ],
+                "negative": [
+                  "st.empty()",
+                  "st.size() == 0"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "st.top()"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "`st.pop()` değer döndürmediği için tepe elemanı `st.top()` ile oku.",
+                "en": "Read the top element using `st.top()` before `st.pop()`."
+              },
+              "tests": {
+                "positive": [
+                  "st.top()",
+                  "st.top( )"
+                ],
+                "negative": [
+                  "st.pop()",
+                  "st.front()"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "visited[curr] = true"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`curr` düğümünü yığından çektikten sonra `visited[curr] = true` olarak işaretle.",
+                "en": "Mark `visited[curr] = true` right after popping."
+              },
+              "tests": {
+                "positive": [
+                  "visited[curr] = true",
+                  "visited[curr]=true"
+                ],
+                "negative": [
+                  "visited[curr] = false",
+                  "visited[start] = true"
+                ]
+              }
+            },
+            "b5": {
+              "canonical": [
+                "st.push(next)",
+                "st.emplace(next)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Ziyaret edilmemiş `next` komşusunu `st.push(next)` ile yığına it.",
+                "en": "Push unvisited neighbor `next` onto the stack: `st.push(next)`."
+              },
+              "tests": {
+                "positive": [
+                  "st.push(next)",
+                  "st.emplace(next)"
+                ],
+                "negative": [
+                  "st.push(curr)",
+                  "st.pop()"
+                ]
+              }
+            }
+          },
+          "stepLines": [
+            [
+              6,
+              8
+            ],
+            [
+              9,
+              11
+            ],
+            [
+              12,
+              14
+            ],
+            [
+              15,
+              18
+            ]
+          ]
+        },
+        "javascript": {
+          "anonymized": "function mysteryWalkLifo(net, origin) {\n    const seen = new Set();\n    const pile = [origin];\n    const log = [];\n    while (pile.length > 0) {\n        const u = pile.pop();\n        if (seen.has(u)) continue;\n        seen.add(u);\n        log.push(u);\n        for (let i = net[u].length - 1; i >= 0; i--) {\n            const v = net[u][i];\n            if (!seen.has(v)) pile.push(v);\n        }\n    }\n    return log;\n}",
+          "named": "function dfsIterative(graph, start) {\n    const visited = new Set();\n    const stack = [start];\n    const order = [];\n    while (stack.length > 0) {\n        const curr = stack.pop();\n        if (visited.has(curr)) continue;\n        visited.add(curr);\n        order.push(curr);\n        for (let i = graph[curr].length - 1; i >= 0; i--) {\n            const next = graph[curr][i];\n            if (!visited.has(next)) stack.push(next);\n        }\n    }\n    return order;\n}",
+          "skeleton": "function dfsIterative(graph, start) {\n    const visited = new Set();\n    const stack = {{b1}};\n    const order = [];\n    while ({{b2}}) {\n        const curr = {{b3}};\n        if (visited.has(curr)) continue;\n        {{b4}};\n        order.push(curr);\n        for (let i = graph[curr].length - 1; i >= 0; i--) {\n            const next = graph[curr][i];\n            if (!visited.has(next)) {{b5}};\n        }\n    }\n    return order;\n}",
+          "blanks": {
+            "b1": {
+              "canonical": [
+                "[start]"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Başlangıç düğümünü içeren bir dizi yığını başlat: `[start]`.",
+                "en": "Initialize the stack array with `start`: `[start]`."
+              },
+              "tests": {
+                "positive": [
+                  "[start]",
+                  "[ start ]"
+                ],
+                "negative": [
+                  "start",
+                  "new Set([start])"
+                ]
+              }
+            },
+            "b2": {
+              "canonical": [
+                "stack.length > 0",
+                "stack.length !== 0",
+                "stack.length"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "Yığın boşalana kadar (`stack.length > 0`) döngüyü sürdür.",
+                "en": "Loop while `stack.length > 0`."
+              },
+              "tests": {
+                "positive": [
+                  "stack.length > 0",
+                  "stack.length !== 0"
+                ],
+                "negative": [
+                  "stack.length === 0",
+                  "stack.length < 0"
+                ]
+              }
+            },
+            "b3": {
+              "canonical": [
+                "stack.pop()"
+              ],
+              "allowOuterParens": true,
+              "hints": {
+                "tr": "LIFO sırası için dizinin sonundan `stack.pop()` ile düğüm çek.",
+                "en": "Pop the top vertex in O(1) LIFO order via `stack.pop()`."
+              },
+              "tests": {
+                "positive": [
+                  "stack.pop()",
+                  "stack.pop( )"
+                ],
+                "negative": [
+                  "stack.shift()",
+                  "stack[0]"
+                ]
+              }
+            },
+            "b4": {
+              "canonical": [
+                "visited.add(curr)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "`curr` düğümünü `visited` kümesine ekle: `visited.add(curr)`.",
+                "en": "Mark `curr` visited using `visited.add(curr)`."
+              },
+              "tests": {
+                "positive": [
+                  "visited.add(curr)",
+                  "visited.add( curr )"
+                ],
+                "negative": [
+                  "visited.push(curr)",
+                  "visited.delete(curr)"
+                ]
+              }
+            },
+            "b5": {
+              "canonical": [
+                "stack.push(next)"
+              ],
+              "allowOuterParens": false,
+              "hints": {
+                "tr": "Komşu düğümü `stack.push(next)` ile yığının tepesine ekle.",
+                "en": "Push `next` onto the stack with `stack.push(next)`."
+              },
+              "tests": {
+                "positive": [
+                  "stack.push(next)",
+                  "stack.push( next )"
+                ],
+                "negative": [
+                  "stack.unshift(next)",
+                  "visited.add(next)"
+                ]
+              }
+            }
+          },
+          "stepLines": [
+            [
+              2,
+              3
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              7,
+              9
+            ],
+            [
+              10,
               13
             ]
           ]

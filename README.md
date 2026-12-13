@@ -2,7 +2,7 @@
 
 > **🚀 Canlı Siteyi Aç / Open Live App:** **[https://duran-ali.github.io/CodeReader_flascards/](https://duran-ali.github.io/CodeReader_flascards/)**
 
-Tamamen statik çalışan (**GitHub Pages** uyumlu, sıfır backend, sıfır harici runtime bağımlılığı), **C**, **Java** ve **Python** dillerinde **Kod Okuma (Flashcard)** ve **Yardımlı Kod Yazma (Boşluk Doldurma)** platformu.
+Tamamen statik çalışan (**GitHub Pages** uyumlu, sıfır backend, sıfır harici runtime bağımlılığı), **C**, **C++**, **Java**, **Python** ve **JavaScript** dillerinde **Kod Okuma (Flashcard)** ve **Yardımlı Kod Yazma (Boşluk Doldurma)** platformu.
 
 ---
 
@@ -12,7 +12,7 @@ Tamamen statik çalışan (**GitHub Pages** uyumlu, sıfır backend, sıfır har
    - Sağ üstteki `TR / EN` anahtarı tüm arayüz metinlerini, bilgi kartlarını ve boşluk ipuçlarını anında çevirir.
    - Kullanıcı girdileri ve açılan ipucu aşamaları `(algoritmaId, programlamaDili, boslukId)` anahtarıyla `uiLang`'den bağımsız (`sessionStorage` destekli) saklanır; dil değiştirildiğinde `<input>` bileşenleri yeniden mount edilmez, yazılan kodlar ve odak (focus) korunur.
 2. **Ana Menü & Sayfa İçi Geçici Dil Değiştirme:**
-   - Ana menüden asıl programlama dili (`C`, `Java`, `Python`), çalışma modu ve konsept seçilir.
+   - Ana menüden asıl programlama dili (`C`, `C++`, `Java`, `Python`, `JavaScript`), çalışma modu ve konsept seçilir.
    - Çalışma ekranında aynı algoritmanın diğer dillerdeki karşılığı sayfa içinden geçici olarak incelenebilir; sonraki veya önceki karta geçildiğinde dil otomatik olarak ana menüdeki asıl dile döner.
 3. **Flashcard (Kod Okuma) Modu:**
    - Fonksiyon ve değişken adları algoritmayı ele vermeyecek şekilde anonimleştirilmiş kod sunulur.
@@ -23,7 +23,7 @@ Tamamen statik çalışan (**GitHub Pages** uyumlu, sıfır backend, sıfır har
    - Doğrulayıcı düz `replace(/\s+/g, '')` kullanmaz; `return x`, `not in`, `is not`, `int mid`, `else if` kelime sınırlarını koruyan **token tabanlı** kanonik eşleştirme yapar.
 5. **Güvenli DOM Render (Sıfır `innerHTML`) & Parçalı Veri (`Lazy-Load`):**
    - `#include <stdio.h>`, `List<Integer>`, `&&`, `<=` ifadelerinin bozulmaması ve XSS oluşmaması için tüm kod satırları ve segmentler güvenli DOM metin düğümleriyle oluşturulur.
-   - Konsept veri dosyaları (`data/*.json`) yalnızca ihtiyaç duyulduğunda yüklenir (**6 konsept / 34 algoritma / 102 C-Java-Python uyarlaması**; ilk yükleme boyutu ~29 KB gzip, `< 200 KB` hedefinin çok altında).
+   - Konsept veri dosyaları (`data/*.json`) yalnızca ihtiyaç duyulduğunda yüklenir (**8 konsept / 44 algoritma / 220 C-C++-Java-Python-JS uyarlaması**; ilk yükleme boyutu ~33 KB gzip, `< 200 KB` hedefinin çok altında).
 
 ---
 
@@ -73,7 +73,9 @@ npm test
 │   ├── datastructures.json     # Linked List Reverse, Floyd Cycle, Stack Brackets, BST Search, Union-Find DSU, Min-Heap Push
 │   ├── dynamic-greedy.json     # Kadane, 0/1 Knapsack, Coin Change, LCS, Interval Scheduling
 │   ├── graphs-strings.json     # Dijkstra, Kahn Topological Sort, KMP LPS, Euclid GCD & Fast Pow, Brian Kernighan Popcount
-│   └── trees-backtracking.json # Tree Max Depth, Invert Tree, Level-Order BFS, Backtracking Subsets, Sieve, Two Sum HashMap
+│   ├── trees-backtracking.json # Tree Max Depth, Invert Tree, Level-Order BFS, Backtracking Subsets, Sieve, Two Sum HashMap
+│   ├── strings-matrix.json     # Anagram, Palindrome, Rotate Matrix 90°, Spiral Order, Longest Unique Substring
+│   └── advanced-patterns.json  # Monotonic Stack, Prefix Sum, Merge Intervals, Boyer-Moore Majority, Rotated Binary Search
 ├── scripts/
 │   ├── validate-content.mjs    # Şema, çeviri, paket boyutu ve gcc/javac/python-ast doğrulayıcı
 │   └── dev-server.mjs          # Sıfır bağımlılıklı yerel HTTP sunucusu
