@@ -546,6 +546,148 @@ if (!fs.existsSync(interviewPath)) {
   }
 }
 
+// 6. Validate Language-Specific Feature Guides (`data/language-guides.json`)
+const guidesPath = path.join(ROOT_DIR, 'data', 'language-guides.json');
+let languageGuideFeaturesCount = 0;
+if (!fs.existsSync(guidesPath)) {
+  fail('Missing data/language-guides.json');
+} else {
+  const guidesData = JSON.parse(fs.readFileSync(guidesPath, 'utf8'));
+  const seenFeatIds = new Set();
+  for (const pl of ALL_PROG_LANGS) {
+    const langEntry = guidesData.languages?.[pl];
+    if (!langEntry) {
+      fail(`language-guides.json missing language '${pl}'`);
+      continue;
+    }
+    for (const spKey of ['memoryModel', 'concurrencyModel', 'typingModel', 'compilationModel']) {
+      for (const uiLang of ['tr', 'en']) {
+        if (typeof langEntry.specs?.[spKey]?.[uiLang] !== 'string' || !langEntry.specs[spKey][uiLang].trim()) {
+          fail(`language-guides.json.${pl} missing specs.${spKey}.${uiLang}`);
+        }
+      }
+    }
+    for (const uiLang of ['tr', 'en']) {
+      if (typeof langEntry.runtimeSummary?.[uiLang] !== 'string' || !langEntry.runtimeSummary[uiLang].trim()) {
+        fail(`language-guides.json.${pl} missing runtimeSummary.${uiLang}`);
+      }
+    }
+    if (!Array.isArray(langEntry.features) || langEntry.features.length < 4) {
+      fail(`language-guides.json.${pl} must define at least 4 features.`);
+      continue;
+    }
+    for (const feat of langEntry.features) {
+      languageGuideFeaturesCount += 1;
+      if (!feat.id || seenFeatIds.has(feat.id)) {
+        fail(`Duplicate or missing language guide feature id '${feat.id}'`);
+      }
+      seenFeatIds.add(feat.id);
+      if (typeof feat.code !== 'string' || !feat.code.trim()) {
+        fail(`Language guide feature '${feat.id}' missing code snippet`);
+      } else {
+        checkBalancedDelimiters(feat.code, `language-guides:${feat.id}`, pl);
+      }
+      for (const uiLang of ['tr', 'en']) {
+        const loc = feat.i18n?.[uiLang];
+        if (!loc?.title?.trim() || !loc?.badge?.trim() || !loc?.summary?.trim() || !loc?.pitfall?.trim()) {
+          fail(`Language guide feature '${feat.id}' missing text fields in i18n.${uiLang}`);
+        }
+        if (!Array.isArray(loc?.keyPoints) || loc.keyPoints.length < 2) {
+          fail(`Language guide feature '${feat.id}' missing keyPoints in i18n.${uiLang}`);
+        }
+      }
+    }
+  }
+}
+
+// 7. Validate Advanced Programming & Systems Concepts (`data/advanced-concepts.json`)
+const advPath = path.join(ROOT_DIR, 'data', 'advanced-concepts.json');
+let advancedTopicsCount = 0;
+if (!fs.existsSync(advPath)) {
+  fail('Missing data/advanced-concepts.json');
+} else {
+  const advData = JSON.parse(fs.readFileSync(advPath, 'utf8'));
+  const catIds = new Set();
+  if (!Array.isArray(advData.categories) || advData.categories.length === 0) {
+    fail('advanced-concepts.json missing categories array.');
+  } else {
+    for (const c of advData.categories) {
+      if (!c.id || catIds.has(c.id)) fail(`Duplicate/empty advanced category '${c.id}'`);
+      catIds.add(c.id);
+      for (const uiLang of ['tr', 'en']) {
+        if (typeof c.i18n?.[uiLang] !== 'string' || !c.i18n[uiLang].trim()) {
+          fail(`Advanced category '${c.id}' missing i18n.${uiLang}`);
+        }
+      }
+    }
+  }
+
+  const seenTopicIds = new Set();
+  const topicCountPerLang = Object.fromEntries(ALL_PROG_LANGS.map((l) => [l, 0]));
+  if (!Array.isArray(advData.topics) || advData.topics.length < 15) {
+    fail('advanced-concepts.json must define at least 15 topics.');
+  } else {
+    advancedTopicsCount = advData.topics.length;
+    for (const tp of advData.topics) {
+      if (!tp.id || seenTopicIds.has(tp.id)) fail(`Duplicate/empty advanced topic '${tp.id}'`);
+      seenTopicIds.add(tp.id);
+      if (!ALL_PROG_LANGS.includes(tp.lang)) {
+        fail(`Advanced topic '${tp.id}' has unknown lang '${tp.lang}'`);
+      } else {
+        topicCountPerLang[tp.lang] += 1;
+      }
+      if (!catIds.has(tp.category)) {
+        fail(`Advanced topic '${tp.id}' has unknown category '${tp.category}'`);
+      }
+      if (!['intermediate', 'advanced', 'expert'].includes(tp.level)) {
+        fail(`Advanced topic '${tp.id}' has invalid level '${tp.level}'`);
+      }
+      if (typeof tp.code !== 'string' || !tp.code.trim()) {
+        fail(`Advanced topic '${tp.id}' missing code`);
+        continue;
+      }
+      checkBalancedDelimiters(tp.code, `advanced-concepts:${tp.id}`, tp.lang);
+      const totalLines = tp.code.replace(/\r\n/g, '\n').split('\n').length;
+      if (!Array.isArray(tp.stepLines) || tp.stepLines.length === 0) {
+        fail(`Advanced topic '${tp.id}' missing stepLines`);
+      } else {
+        for (const [sIdx, rng] of tp.stepLines.entries()) {
+          if (
+            !Array.isArray(rng) ||
+            rng.length !== 2 ||
+            !Number.isInteger(rng[0]) ||
+            !Number.isInteger(rng[1]) ||
+            rng[0] < 1 ||
+            rng[1] < rng[0] ||
+            rng[1] > totalLines
+          ) {
+            fail(`Advanced topic '${tp.id}' stepLines[${sIdx}] out of range 1..${totalLines}`);
+          }
+        }
+      }
+      for (const uiLang of ['tr', 'en']) {
+        const loc = tp.i18n?.[uiLang];
+        for (const f of ['title', 'subtitle', 'whyItMatters', 'mentalModel', 'whenToUse']) {
+          if (typeof loc?.[f] !== 'string' || !loc[f].trim()) {
+            fail(`Advanced topic '${tp.id}' missing i18n.${uiLang}.${f}`);
+          }
+        }
+        if (!Array.isArray(loc?.steps) || loc.steps.length !== tp.stepLines?.length) {
+          fail(`Advanced topic '${tp.id}' i18n.${uiLang}.steps length must match stepLines`);
+        }
+        if (!Array.isArray(loc?.pitfalls) || loc.pitfalls.length === 0 || loc.pitfalls.some((x) => !String(x).trim())) {
+          fail(`Advanced topic '${tp.id}' missing i18n.${uiLang}.pitfalls`);
+        }
+      }
+    }
+    for (const pl of ALL_PROG_LANGS) {
+      if (topicCountPerLang[pl] < 3) {
+        fail(`advanced-concepts.json must include at least 3 topics for '${pl}' (found ${topicCountPerLang[pl]})`);
+      }
+    }
+  }
+}
+
 // Report summary
 const gzipKB = (gzipInitialBytes / 1024).toFixed(2);
 const rawKB = (rawInitialBytes / 1024).toFixed(2);
@@ -557,6 +699,7 @@ console.log(`• Concepts validated       : ${stats.concepts}`);
 console.log(`• Algorithms validated     : ${stats.algorithms} (x${ALL_PROG_LANGS.length} languages = ${stats.algorithms * ALL_PROG_LANGS.length} implementations)`);
 console.log(`• Blanks validated         : ${stats.blanksChecked}`);
 console.log(`• Interview Prep validated : ${interviewGuideCount} guide algorithms, ${interviewQuestionCount} mixed quiz questions`);
+console.log(`• Language & Adv validated : ${ALL_PROG_LANGS.length} languages (${languageGuideFeaturesCount} feature cards), ${advancedTopicsCount} advanced modules`);
 console.log(`• Compiler/AST checks run  : ${stats.snippetsSyntaxChecked} (gcc=${HAS_GCC}, g++=${HAS_GPP}, javac=${HAS_JAVAC}, python=${HAS_PYTHON}, js-v8=true)`);
 console.log(`• Initial bundle size      : ${rawKB} KB raw / ${gzipKB} KB gzip (Budget: < 200 KB gzip)`);
 console.log('────────────────────────────────────────────────────────');

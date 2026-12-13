@@ -306,3 +306,59 @@ test('Store preserves interview quiz order, first-attempt scoring, and wrong-opt
   assert.deepEqual(rehydrated.getState().interview.order, initialOrder);
   assert.equal(rehydrated.getState().interview.inspectedOption, 1);
 });
+
+test('Language guides and advanced concepts datasets cover all 5 languages and Java concurrency/atomics cleanly', () => {
+  const guides = JSON.parse(
+    fs.readFileSync(path.join(ROOT_DIR, 'data', 'language-guides.json'), 'utf8')
+  );
+  const adv = JSON.parse(
+    fs.readFileSync(path.join(ROOT_DIR, 'data', 'advanced-concepts.json'), 'utf8')
+  );
+
+  for (const lang of ['c', 'cpp', 'java', 'python', 'javascript']) {
+    assert.ok(guides.languages[lang], `Missing language guide for ${lang}`);
+    assert.ok(guides.languages[lang].features.length >= 4);
+  }
+
+  assert.ok(adv.topics.length >= 15);
+  assert.ok(adv.topics.some((tp) => tp.id === 'java-multithreading-executors' && tp.lang === 'java'));
+  assert.ok(adv.topics.some((tp) => tp.id === 'java-atomic-cas' && tp.lang === 'java'));
+
+  for (const tp of adv.topics) {
+    const lines = tp.code.replace(/\r\n/g, '\n').split('\n').length;
+    assert.equal(tp.stepLines.length, tp.i18n.tr.steps.length);
+    assert.equal(tp.stepLines.length, tp.i18n.en.steps.length);
+    for (const [s, e] of tp.stepLines) {
+      assert.ok(s >= 1 && s <= e && e <= lines);
+    }
+  }
+});
+
+test('Store syncs primaryProgLang with Language Guide and preserves Advanced Topic reader state across TR/EN & Dark mode', () => {
+  const mem = createMemoryStorage();
+  const store = createStore(mem);
+
+  store.setPrimaryProgLang('java');
+  assert.equal(store.getState().advanced.lang, 'java');
+
+  store.openAdvanced('advanced-topics', 'java', { filterTopicsByLang: true });
+  assert.equal(store.getState().view, 'advanced');
+  assert.equal(store.getState().advanced.subTab, 'advanced-topics');
+  assert.equal(store.getState().advanced.topicLangFilter, 'java');
+
+  store.selectAdvancedTopic('java-atomic-cas');
+  store.setAdvancedStepIdx(1);
+  assert.equal(store.getState().advanced.selectedTopicId, 'java-atomic-cas');
+  assert.equal(store.getState().advanced.activeStepIdx, 1);
+
+  store.setUiLang('en');
+  store.setTheme('dark');
+  assert.equal(store.getState().view, 'advanced');
+  assert.equal(store.getState().advanced.selectedTopicId, 'java-atomic-cas');
+  assert.equal(store.getState().advanced.activeStepIdx, 1);
+  assert.equal(store.getState().advanced.topicLangFilter, 'java');
+
+  const rehydrated = createStore(mem);
+  assert.equal(rehydrated.getState().advanced.selectedTopicId, 'java-atomic-cas');
+  assert.equal(rehydrated.getState().advanced.activeStepIdx, 1);
+});

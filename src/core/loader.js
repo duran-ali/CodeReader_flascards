@@ -169,6 +169,8 @@ export const CONCEPTS_CATALOG = [
 
 const conceptCache = new Map();
 let interviewPrepCache = null;
+let languageGuidesCache = null;
+let advancedConceptsCache = null;
 
 /**
  * Dynamically fetches and caches a concept dataset JSON file on demand.
@@ -209,5 +211,41 @@ export async function loadInterviewPrepData() {
   }
   const data = await response.json();
   interviewPrepCache = data;
+  return data;
+}
+
+/**
+ * Dynamically fetches and caches the Language-Specific Feature Guides dataset on demand.
+ * @returns {Promise<object>}
+ */
+export async function loadLanguageGuidesData() {
+  if (languageGuidesCache) {
+    return languageGuidesCache;
+  }
+
+  const response = await fetch('./data/language-guides.json');
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status} loading ./data/language-guides.json`);
+  }
+  const data = await response.json();
+  languageGuidesCache = data;
+  return data;
+}
+
+/**
+ * Dynamically fetches and caches the Advanced Programming & Systems Concepts dataset on demand.
+ * @returns {Promise<object>}
+ */
+export async function loadAdvancedConceptsData() {
+  if (advancedConceptsCache) {
+    return advancedConceptsCache;
+  }
+
+  const response = await fetch('./data/advanced-concepts.json');
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status} loading ./data/advanced-concepts.json`);
+  }
+  const data = await response.json();
+  advancedConceptsCache = data;
   return data;
 }

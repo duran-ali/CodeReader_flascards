@@ -1,0 +1,720 @@
+{
+  "version": 1,
+  "languages": {
+    "c": {
+      "langId": "c",
+      "specs": {
+        "memoryModel": {
+          "tr": "Manuel Stack / Heap (malloc, calloc, realloc, free); otomatik Garbage Collector yoktur.",
+          "en": "Manual Stack / Heap (malloc, calloc, realloc, free); zero automatic garbage collection."
+        },
+        "concurrencyModel": {
+          "tr": "POSIX pthreads / C11 <threads.h> ve donanıma yakın <stdatomic.h> bellek sırası.",
+          "en": "POSIX pthreads / C11 <threads.h> plus bare-metal <stdatomic.h> memory ordering."
+        },
+        "typingModel": {
+          "tr": "Statik, zayıf/güvenilmez cast'lere izin veren, bellek adresleriyle çalışan yalın tip sistemi.",
+          "en": "Static typing permitting low-level casts and direct pointer arithmetic over raw memory."
+        },
+        "compilationModel": {
+          "tr": "Doğrudan makine koduna AOT derleme (gcc/clang); sıfır runtime sanal makinesi.",
+          "en": "Direct Ahead-of-Time (AOT) compilation to native machine code (gcc/clang); zero VM overhead."
+        }
+      },
+      "runtimeSummary": {
+        "tr": "C; işletim sistemi çekirdekleri, gömülü sistemler ve yüksek performanslı kütüphaneler için donanıma en yakın soyutlamayı sunar. Bellek düzenini (layout), işaretçi ömürlerini ve undefined behavior sınırlarını geliştirici doğrudan yönetir.",
+        "en": "C gives bare-metal control over memory layout, CPU caches, and deterministic execution—making it the foundation of OS kernels, embedded firmware, and runtime VMs. Safety rests strictly on the developer avoiding undefined behavior."
+      },
+      "features": [
+        {
+          "id": "c-pointers-const",
+          "category": "memory",
+          "code": "void inspectBuffer(const int *readOnlyPtr, int * const fixedSlot) {\n    // *readOnlyPtr = 10;   // COMPILE ERROR: pointed value is const\n    readOnlyPtr++;          // OK: pointer itself can advance\n\n    *fixedSlot = 42;        // OK: pointed integer is mutable\n    // fixedSlot++;         // COMPILE ERROR: pointer address is fixed\n}",
+          "i18n": {
+            "tr": {
+              "title": "İşaretçi Aritmetiği ve `const` Disiplini",
+              "badge": "Bellek Güvenliği",
+              "summary": "C'de `const` anahtar kelimesinin `*` işaretinin solunda mı sağında mı durduğu tamamen farklı garantiler verir; `const` deklarasyonu sağdan sola okunur.",
+              "keyPoints": [
+                "`const int *p` (pointer to const): işaret edilen veri değiştirilemez, ama `p` başka adrese kaydırılabilir.",
+                "`int * const p` (const pointer): adres sabittir, ancak `*p` üzerinden değer güncellenebilir.",
+                "`p + 1` adres değerini 1 byte değil, `sizeof(*p)` byte kadar ileri taşır."
+              ],
+              "pitfall": "Dizi sınırının 1 eleman ötesinin (`arr + n`) adresini almak geçerlidir ama onu dereference (`*(arr + n)`) etmek Undefined Behavior (UB) üretir."
+            },
+            "en": {
+              "title": "Pointer Arithmetic & `const` Discipline",
+              "badge": "Memory Safety",
+              "summary": "In C, whether `const` sits left or right of `*` gives completely different guarantees—read declarations right-to-left.",
+              "keyPoints": [
+                "`const int *p` (pointer to const): cannot mutate `*p`, though `p` itself can move.",
+                "`int * const p` (const pointer): fixed address forever, though `*p` can still be modified.",
+                "`p + 1` scales automatically by `sizeof(*p)` bytes, not raw bytes."
+              ],
+              "pitfall": "Forming one-past-the-end (`arr + n`) is legal for comparison, but dereferencing `*(arr + n)` triggers Undefined Behavior."
+            }
+          }
+        },
+        {
+          "id": "c-stack-heap-padding",
+          "category": "memory",
+          "code": "#include <stdlib.h>\ntypedef struct {\n    char flag;    // 1 byte + 3 bytes padding\n    int count;    // 4 bytes\n    double ratio; // 8 bytes\n} CompactNode;    // 16 bytes vs 24 bytes if poorly ordered\n\nCompactNode *allocNodes(size_t n) {\n    CompactNode *buf = calloc(n, sizeof(CompactNode));\n    return buf; // caller owns free(buf)\n}",
+          "i18n": {
+            "tr": {
+              "title": "Stack vs Heap Ömrü ve Struct Padding (Hizalama)",
+              "badge": "Bellek Düzeni",
+              "summary": "Otomatik (stack) değişkenler fonksiyon bitince yok olur; heap nesneleri ise `free()` edilene kadar yaşar. Struct alanlarının sırası CPU hizalaması nedeniyle toplam boyutu değiştirir.",
+              "keyPoints": [
+                "Alanları büyükten küçüğe (`double`, `int`, `char`) sıralamak gizli padding boşluklarını azaltır.",
+                "`calloc(n, size)` hem sıfırlar hem de `n * size` çarpım taşmasına karşı güvenli tahsis yapar.",
+                "Bir fonksiyondan yerel stack dizisinin adresini (`return &local`) döndürmek dangling pointer hatasıdır."
+              ],
+              "pitfall": "Aynı pointer üzerinde iki kez `free()` çağırmak (double-free) veya `free` sonrası erişim (use-after-free) kritik güvenlik açıkları yaratır; `free` sonrası `ptr = NULL` atanmalıdır."
+            },
+            "en": {
+              "title": "Stack vs Heap Lifetime & Struct Padding",
+              "badge": "Memory Layout",
+              "summary": "Stack variables vanish when the stack frame pops; heap blocks live until `free()`. Field ordering directly affects total `sizeof` via CPU alignment.",
+              "keyPoints": [
+                "Ordering fields from widest to narrowest (`double`, `int`, `char`) minimizes wasted alignment padding.",
+                "`calloc(n, size)` zero-initializes memory and guards against `n * size` integer overflow.",
+                "Never return the address of a stack-local variable from a function."
+              ],
+              "pitfall": "Double-free or use-after-free corrupts the heap allocator and creates security vulnerabilities—set freed pointers to `NULL`."
+            }
+          }
+        },
+        {
+          "id": "c-fn-pointers-callbacks",
+          "category": "abstraction",
+          "code": "#include <stdlib.h>\nint cmpAsc(const void *a, const void *b) {\n    int x = *(const int *)a;\n    int y = *(const int *)b;\n    return (x > y) - (x < y); // Overflow-safe 3-way compare\n}\n\nvoid sortInts(int *arr, size_t n) {\n    qsort(arr, n, sizeof(int), cmpAsc);\n}",
+          "i18n": {
+            "tr": {
+              "title": "Fonksiyon İşaretçileri ve `void *` ile Generik Tasarım",
+              "badge": "Soyutlama",
+              "summary": "C'de template yoktur; `qsort` veya olay dinleyicileri gibi generik API'ler tip bilgisinden bağımsız `void *` ve fonksiyon işaretçileri (callbacks) ile yazılır.",
+              "keyPoints": [
+                "`return x - y` büyük negatif/pozitif `int` farklarında signed overflow yapabilir; `(x > y) - (x < y)` tamamen güvenlidir.",
+                "`void *` herhangi bir veri işaretçisini taşıyabilir ama dereference edilmeden önce gerçek tipine cast edilmelidir.",
+                "Vtable (sanal metot tablosu) kalıbı C'de struct içine konulan fonksiyon işaretçileriyle kurulur."
+              ],
+              "pitfall": "Farklı imzalı bir fonksiyon işaretçisine cast edip çağırmak C standardına göre Undefined Behavior'dır."
+            },
+            "en": {
+              "title": "Function Pointers & `void *` Generics",
+              "badge": "Abstraction",
+              "summary": "C achieves type-agnostic callbacks (`qsort`, OS hooks, plugin vtables) via `void *` payloads and typed function pointers.",
+              "keyPoints": [
+                "Avoid `return x - y` in comparators—signed overflow on extremes like `INT_MIN` breaks order; use `(x > y) - (x < y)`.",
+                "`void *` accepts any data pointer cleanly without explicit casts in C, unlike C++.",
+                "Runtime polymorphism in C is built using structs containing function pointers."
+              ],
+              "pitfall": "Calling a function through an incompatible function-pointer signature violates strict C ABI rules (UB)."
+            }
+          }
+        },
+        {
+          "id": "c-restrict-volatile-ub",
+          "category": "optimization",
+          "code": "#include <stddef.h>\nvoid saxpy(size_t n, float a, const float * restrict x, float * restrict y) {\n    // 'restrict' promises x and y never alias the same memory\n    for (size_t i = 0; i < n; i++) {\n        y[i] = a * x[i] + y[i];\n    }\n}",
+          "i18n": {
+            "tr": {
+              "title": "`restrict`, `volatile` ve Undefined Behavior (UB) Gerçeği",
+              "badge": "Derleyici Optimizasyonu",
+              "summary": "C derleyicileri programda hiçbir UB olmayacağını varsayarak agresif vektörizasyon yapar; `restrict` bellek çakışması olmadığını garanti ederek SIMD hızlandırması sağlar.",
+              "keyPoints": [
+                "`restrict` derleyiciye iki işaretçinin örtüşmediğini (no pointer aliasing) söyler; böylece döngüler SIMD (AVX/NEON) ile vektörize edilebilir.",
+                "`volatile` yalnızca donanım register'ları veya sinyal handler'ları için derleyici optimizasyonunu kapatır; thread senkronizasyonu (atomicity) SAĞLAMAZ!",
+                "Signed integer overflow C'de UB'dir; wrap-around gerekiyorsa `unsigned` tipler kullanılmalıdır."
+              ],
+              "pitfall": "Multithreaded kodda paylaşılan sayacı `volatile int` yapmak data race'i engellemez; bunun yerine C11 `<stdatomic.h>` şarttır."
+            },
+            "en": {
+              "title": "`restrict`, `volatile` & Compiler Assumptions",
+              "badge": "Compiler Optimization",
+              "summary": "C compilers aggressively optimize under the assumption of zero Undefined Behavior. `restrict` unlocks SIMD vectorization by guaranteeing non-overlapping buffers.",
+              "keyPoints": [
+                "`restrict` tells the optimizer `x` and `y` never alias, eliminating redundant loads inside tight loops.",
+                "`volatile` prevents caching hardware-mapped registers or signal flags in CPU registers—it does NOT provide thread-safe atomicity or memory barriers.",
+                "Signed integer overflow is UB; use `unsigned` arithmetic when modular wrap-around is intended."
+              ],
+              "pitfall": "Using `volatile` for inter-thread communication is a classic C bug; multi-core visibility requires `<stdatomic.h>` or mutexes."
+            }
+          }
+        }
+      ]
+    },
+    "cpp": {
+      "langId": "cpp",
+      "specs": {
+        "memoryModel": {
+          "tr": "RAII & Akıllı İşaretçiler (unique_ptr, shared_ptr); deterministik destructor çalışması.",
+          "en": "RAII & Smart Pointers (unique_ptr, shared_ptr); deterministic destructor execution."
+        },
+        "concurrencyModel": {
+          "tr": "std::jthread, std::mutex/scoped_lock, std::atomic ve C++20 coroutine altyapısı.",
+          "en": "std::jthread, std::mutex/scoped_lock, std::atomic memory orders, and C++20 coroutines."
+        },
+        "typingModel": {
+          "tr": "Zero-overhead templates, C++20 Concepts, move semantics (&&) ve derleme zamanı constexpr.",
+          "en": "Zero-overhead templates, C++20 Concepts, move semantics (&&), and compile-time constexpr."
+        },
+        "compilationModel": {
+          "tr": "Doğrudan makine koduna AOT derleme; template instantiation her tip için sıfır soyutlama maliyeti üretir.",
+          "en": "Native AOT compilation; template specialization yields zero-cost abstractions at runtime."
+        }
+      },
+      "runtimeSummary": {
+        "tr": "Modern C++ (C++17/20), C'nin donanım kontrolünü RAII (kaynakların ömür kapsamına bağlanması), move semantiği ve tip güvenli şablonlarla (templates) birleştirir. Manuel `new`/`delete` yerine sahiplik (ownership) tip sistemine kodlanır.",
+        "en": "Modern C++ (C++17/20) combines C-level hardware speed with RAII resource safety, move semantics, and zero-overhead templates. Modern idioms encode ownership directly in smart pointers instead of raw `new`/`delete`."
+      },
+      "features": [
+        {
+          "id": "cpp-raii-smart-ptrs",
+          "category": "memory",
+          "code": "#include <memory>\nstruct Connection { void query() {} };\n\nvoid runSession() {\n    auto conn = std::make_unique<Connection>(); // sole ownership\n    conn->query();\n    // Automatically destroyed even if an exception is thrown\n}\n\n// Shared graph nodes: parent -> shared_ptr, child -> weak_ptr breaks cycles!",
+          "i18n": {
+            "tr": {
+              "title": "RAII ve Akıllı İşaretçiler (`unique_ptr`, `shared_ptr`, `weak_ptr`)",
+              "badge": "Kaynak Yönetimi",
+              "summary": "RAII (Resource Acquisition Is Initialization) ilkesine göre bellek, dosya ve kilit gibi her kaynak bir nesne kapsamında edinilir ve kapsam bitince exception fırlatılsa bile deterministik olarak serbest bırakılır.",
+              "keyPoints": [
+                "Varsayılan olarak tek sahipli `std::unique_ptr` kullanın; ek bellek veya atomik sayaç maliyeti sıfırdır.",
+                "`std::make_unique` ve `std::make_shared` exception güvenliği sağlar ve kontrol bloğunu tek tahsiste birleştirir.",
+                "İki nesne birbirini `shared_ptr` ile tutarsa sayaç sıfırlanmaz (memory leak); geri bağlantıda mutlaka `std::weak_ptr` kullanılmalıdır."
+              ],
+              "pitfall": "Ham `new`/`delete` yazmak exception fırlatıldığında sızıntıya açıktır; sahiplik transferi gerekmedikçe parametrelere referans (`const T&`) geçin."
+            },
+            "en": {
+              "title": "RAII & Smart Pointers (`unique_ptr`, `shared_ptr`, `weak_ptr`)",
+              "badge": "Resource Safety",
+              "summary": "RAII binds every heap allocation, file descriptor, or mutex lock to stack object lifetime so cleanup runs deterministically—even across thrown exceptions.",
+              "keyPoints": [
+                "Default to `std::unique_ptr` for single ownership; it compiles to zero runtime overhead over a raw pointer.",
+                "Prefer `std::make_shared` over `shared_ptr(new T)` to coalesce object and ref-count control block allocations.",
+                "Break cyclic references between shared objects using non-owning `std::weak_ptr`."
+              ],
+              "pitfall": "Using `shared_ptr` everywhere adds atomic ref-count contention on copies; pass `const T&` or non-owning raw pointers to observers."
+            }
+          }
+        },
+        {
+          "id": "cpp-move-semantics",
+          "category": "performance",
+          "code": "#include <string>\n#include <utility>\n#include <vector>\n\nvoid addLog(std::vector<std::string> &logs, std::string msg) {\n    logs.push_back(std::move(msg)); // O(1) pointer transfer instead of deep copy\n}\n\nint main() {\n    std::string huge(100000, 'x');\n    std::vector<std::string> out;\n    addLog(out, std::move(huge));\n}",
+          "i18n": {
+            "tr": {
+              "title": "Move Semantics (`&&`, `std::move`) ve Zero-Copy Transfer",
+              "badge": "Performans",
+              "summary": "Move semantiği, geçici (rvalue) veya artık gerekmeyen büyük nesnelerin iç tamponlarını derin kopyalamak yerine O(1) işaretçi devriyle taşımasını sağlar.",
+              "keyPoints": [
+                "`std::move(x)` hiçbir byte taşımaz; sadece `x`'i rvalue referansa (`T&&`) cast ederek move constructor'ı tetikler.",
+                "Move edilmiş nesne geçerli ama belirsiz (valid but unspecified) durumdadır; tekrar değer atanmadan içeriğine güvenilmez.",
+                "Kendi sınıfınızda destructor tanımlarsanız derleyicinin otomatik move üretimini korumak için Rule of Zero/Five uygulayın."
+              ],
+              "pitfall": "`const std::string s` üzerinde `std::move(s)` sessizce pahalı kopyalama (`const T&`) yapar, çünkü `const` nesnenin içi boşaltılamaz!"
+            },
+            "en": {
+              "title": "Move Semantics (`&&`, `std::move`) & Zero-Copy",
+              "badge": "Performance",
+              "summary": "Move semantics steals internal heap buffers from rvalues (`T&&`) in O(1) pointer swaps instead of allocating and copying deep payloads.",
+              "keyPoints": [
+                "`std::move(x)` performs zero runtime moves—it is purely a compile-time cast enabling move overloads.",
+                "A moved-from object stays valid for destruction or reassignment, though its value is unspecified.",
+                "Prefer the Rule of Zero (rely on `unique_ptr`/`vector`) instead of writing custom destructors and copy/move operators."
+              ],
+              "pitfall": "Calling `std::move` on a `const` object silently falls back to a full copy because `const` prevents stealing internals."
+            }
+          }
+        },
+        {
+          "id": "cpp-stl-vector-constexpr",
+          "category": "optimization",
+          "code": "#include <vector>\nconstexpr int factorial(int n) {\n    return (n <= 1) ? 1 : n * factorial(n - 1); // Evaluated at compile time\n}\n\nstd::vector<int> buildFast(int n) {\n    std::vector<int> v;\n    v.reserve(n);               // Eliminates log(n) heap reallocations\n    v.emplace_back(factorial(5));\n    return v;                   // NRVO / move avoids copy\n}",
+          "i18n": {
+            "tr": {
+              "title": "`constexpr`, Templates ve `std::vector` Kapasite Optimizasyonu",
+              "badge": "STL & Derleme Zamanı",
+              "summary": "C++'ta `constexpr` hesaplamaları çalışma zamanından derleme zamanına taşır; `std::vector::reserve` ise büyüme sırasında oluşan tüm O(n) yeniden kopyalamaları önler.",
+              "keyPoints": [
+                "`vector` boyutu bilinen durumlarda `reserve(n)` çağırmak bellek yeniden tahsisini ve iterator invalidation riskini önler.",
+                "`emplace_back` elemanları doğrudan vektör belleğinin içinde inşa ederek geçici nesne oluşturmayı engeller.",
+                "Bitişik bellek (`std::vector`) işaretçi tabanlı `std::list`'ten önbellek (L1 cache) dostu olduğu için çoğu iş yükünde kat kat hızlıdır."
+              ],
+              "pitfall": "`vector`'e yeni eleman eklendiğinde kapasite dolarsa önceki tüm pointer/referans/iterator'lar geçersiz (dangling) hale gelir!"
+            },
+            "en": {
+              "title": "`constexpr`, Templates & `std::vector` Internals",
+              "badge": "STL & Compile-Time",
+              "summary": "`constexpr` shifts computation into compile time, while `std::vector::reserve` prevents repeated exponential reallocations and object moves.",
+              "keyPoints": [
+                "Always call `reserve(n)` when final size is known to eliminate log(n) reallocations.",
+                "`emplace_back` constructs objects directly in-place inside the vector buffer.",
+                "Contiguous `std::vector` dramatically outperforms pointer-chasing `std::list` on modern CPUs due to spatial cache locality."
+              ],
+              "pitfall": "Any reallocation in `std::vector` invalidates all existing pointers, references, and iterators into that vector."
+            }
+          }
+        },
+        {
+          "id": "cpp-lambdas-references",
+          "category": "abstraction",
+          "code": "#include <algorithm>\n#include <vector>\n\nvoid scaleAboveThreshold(std::vector<int> &nums, int limit, int factor) {\n    // Capture 'limit' & 'factor' explicitly by value\n    std::for_each(nums.begin(), nums.end(), [limit, factor](int &val) {\n        if (val > limit) val *= factor;\n    });\n}",
+          "i18n": {
+            "tr": {
+              "title": "Lambda Yakalamaları (`[=]`, `[&]`) ve Referans Semantiği",
+              "badge": "Dil Özelliği",
+              "summary": "C++ lambdaları her yakalamada sıfır-maliyetli anonim bir functor sınıfı üretir; yakalamanın değer (`=`) mi referans (`&`) mı olduğu asenkron ömür güvenliğini belirler.",
+              "keyPoints": [
+                "`[&]` yerel kapsamdan kaçan (asenkron thread veya callback) lambdalarda dangling reference riskine yol açar.",
+                "Asenkron lambdalarda yalnızca gerekli değişkenleri açıkça değerle (`[limit, factor]`) yakalamak en güvenli yaklaşımdır.",
+                "Referans (`int &`) sonradan başka nesneye yönlendirilemez ve null olamaz; opsiyonellik gerekirse `std::optional` veya pointer kullanılır."
+              ],
+              "pitfall": "Sınıf üye fonksiyonu içinde `[=]` yakalaması C++20 öncesi `this` işaretçisini de gizlice yakalar; nesne yok olursa lambda crash eder."
+            },
+            "en": {
+              "title": "Lambda Captures (`[=]`, `[&]`) & References",
+              "badge": "Language Core",
+              "summary": "A C++ lambda compiles to a lightweight anonymous functor struct. Choosing value vs reference captures governs both speed and dangling-lifetime safety.",
+              "keyPoints": [
+                "Avoid catch-all `[&]` on callbacks/threads that outlive the current stack frame.",
+                "Explicit value captures (`[limit, factor]`) prevent unintended dangling references in async code.",
+                "Unlike pointers, references cannot be null and cannot be rebound after initialization."
+              ],
+              "pitfall": "Before C++20, `[=]` inside a method implicitly captured `this` by pointer, risking use-after-free if the object is destroyed."
+            }
+          }
+        }
+      ]
+    },
+    "java": {
+      "langId": "java",
+      "specs": {
+        "memoryModel": {
+          "tr": "JVM Otomatik Bellek (Stack Frame'ler + Young/Old Gen Heap + Metaspace); G1/ZGC Garbage Collector.",
+          "en": "Managed JVM Memory (Thread Stack + Young/Old Gen Heap + Metaspace); G1/ZGC Garbage Collectors."
+        },
+        "concurrencyModel": {
+          "tr": "Happens-Before (JMM), `synchronized`, `ReentrantLock`, `Atomic*` CAS, `ExecutorService` ve Virtual Threads.",
+          "en": "Java Memory Model (happens-before), locks, CAS Atomics, ThreadPools, and Java 21 Virtual Threads."
+        },
+        "typingModel": {
+          "tr": "Güçlü statik tipli, Tip Silmeli (Type Erasure) Generics, `record` ve Sealed Classes.",
+          "en": "Strongly statically typed OOP with Generics Type Erasure, immutable `record`s, and Sealed Classes."
+        },
+        "compilationModel": {
+          "tr": "Bytecode'a (`javac`) derlenir; HotSpot JVM JIT (C1/C2) sıcak yolları makine koduna optimize eder.",
+          "en": "Compiles to JVM bytecode (`javac`); HotSpot JIT compiles hot code paths natively at runtime."
+        }
+      },
+      "runtimeSummary": {
+        "tr": "Java; güçlü tip güvenliği, taşınabilir JVM bytecode mimarisi, olgun Garbage Collector'ları (G1/ZGC) ve endüstri standardı eşzamanlılık kütüphaneleri (`java.util.concurrent`) ile kurumsal sistemlerin omurgasıdır.",
+        "en": "Java powers large-scale enterprise systems through strong static typing, adaptive HotSpot JIT optimization, low-pause Garbage Collectors (G1/ZGC), and the industry-benchmark `java.util.concurrent` toolkit."
+      },
+      "features": [
+        {
+          "id": "java-jvm-memory-gc",
+          "category": "memory",
+          "code": "public class MemoryScopes {\n    // Lives in Thread Stack; object allocates in Young Gen (Eden) Heap\n    public int compute() {\n        int localCount = 42;             // Primitive on Stack\n        StringBuilder sb = new StringBuilder(); // Reference on Stack -> Object on Heap\n        sb.append(localCount);\n        return sb.length();              // Escape analysis may even stack-allocate 'sb'\n    }\n}",
+          "i18n": {
+            "tr": {
+              "title": "JVM Bellek Modeli: Stack, Heap (Young/Old Gen) ve GC",
+              "badge": "JVM Mimarisi",
+              "summary": "Java'da yerel primitive değerler ve nesne referansları thread'e özel Stack'te tutulurken tüm nesne gövdeleri paylaşılan Heap üzerinde tahsis edilir.",
+              "keyPoints": [
+                "Çoğu nesne kısa ömürlüdür; Young Gen (Eden) içinde tahsis edilir ve Minor GC ile çok hızlı temizlenir.",
+                "HotSpot JIT Kaçış Analizi (Escape Analysis) metot dışına çıkmayan nesneleri Stack'e veya register'a indirgeyebilir.",
+                "Statik koleksiyonlara sürekli öğe ekleyip çıkarmamak GC çalıştığı halde bellek sızıntısı (OutOfMemoryError) yaratır."
+              ],
+              "pitfall": "Java tamamen 'pass-by-value' çalışır; nesne gönderildiğinde nesnenin kendisi değil referansın kopyası geçilir (parametreyi yeniden atamak çağırandaki değişkeni değiştirmez)."
+            },
+            "en": {
+              "title": "JVM Memory Layout: Stack, Heap & Garbage Collection",
+              "badge": "JVM Internals",
+              "summary": "Local primitives and object references reside in private thread stacks, while object instances live on the shared GC-managed Heap.",
+              "keyPoints": [
+                "Most allocations die young in Eden and are collected cheaply during Minor GC.",
+                "JIT Escape Analysis can scalar-replace short-lived objects onto the stack, eliminating GC pressure.",
+                "Unbounded static caches or unclosed listeners still cause `OutOfMemoryError` leaks despite GC."
+              ],
+              "pitfall": "Java is strictly pass-by-value—passing an object copies its reference value, so reassigning the parameter inside a method never updates the caller's variable."
+            }
+          }
+        },
+        {
+          "id": "java-generics-erasure-cache",
+          "category": "typing",
+          "code": "import java.util.List;\npublic class GenericsAndCache {\n    // PECS: Producer Extends -> safe to read Number elements\n    public static double sumAll(List<? extends Number> src) {\n        double total = 0;\n        for (Number n : src) total += n.doubleValue();\n        return total;\n    }\n    public static boolean cacheTrap() {\n        Integer a = 127, b = 127, x = 200, y = 200;\n        return (a == b) && !(x == y); // true! Only [-128..127] is cached\n    }\n}",
+          "i18n": {
+            "tr": {
+              "title": "Generics Type Erasure, PECS ve Integer Cache Tuzağı",
+              "badge": "Tip Sistemi",
+              "summary": "Java Generics derleme anında tip denetimi yapar ancak çalışma zamanında Type Erasure nedeniyle tip parametrelerini `Object`/üst sınıfa siler. Ayrıca `Integer ==` karşılaştırması yalnızca -128..127 arasında tutarlı görünür!",
+              "keyPoints": [
+                "PECS kuralı: Okuma yapacağın üretici koleksiyonda `? extends T`, ekleme yapacağın tüketicide `? super T` kullan.",
+                "Type Erasure yüzünden `new T()` veya `instanceof List<String>` yazılamaz.",
+                "Sarmalayıcı (`Integer`, `Long`) karşılaştırmalarında `==` yerine daima `.equals()` kullanılmalıdır."
+              ],
+              "pitfall": "`Integer a = 1000, b = 1000; a == b` ifadesi `false` döner! Autoboxing yalnızca `[-128, 127]` aralığını önbellekler."
+            },
+            "en": {
+              "title": "Generics Type Erasure, PECS & Autoboxing Cache Trap",
+              "badge": "Type System",
+              "summary": "Java validates Generics at compile time and erases type parameters at runtime. Meanwhile, boxed `Integer` caching (-128..127) makes `==` silently fail on larger values.",
+              "keyPoints": [
+                "PECS mnemonic: Producer Extends (`? extends T` for reading), Consumer Super (`? super T` for writing).",
+                "Due to Type Erasure, `List<String>` and `List<Integer>` share the exact same runtime class.",
+                "Always compare wrapper objects (`Integer`, `Long`) using `.equals()`, never `==`."
+              ],
+              "pitfall": "`Integer.valueOf(200) == Integer.valueOf(200)` evaluates to `false` because the JVM IntegerCache covers only -128..127."
+            }
+          }
+        },
+        {
+          "id": "java-records-streams",
+          "category": "modern",
+          "code": "import java.util.List;\npublic class ModernJava {\n    public record Order(String sku, double price) {} // Immutable DTO + equals/hashCode\n\n    public static List<String> topSkus(List<Order> orders) {\n        return orders.stream()\n            .filter(o -> o.price() >= 100.0) // Lazy intermediate op\n            .map(Order::sku)\n            .toList();                        // Terminal op triggers execution\n    }\n}",
+          "i18n": {
+            "tr": {
+              "title": "`record`, Sealed Classes ve Lazy Stream Pipeline",
+              "badge": "Modern Java",
+              "summary": "`record` sınıfları değişmez veri taşıyıcılar (DTO) için `equals`, `hashCode` ve `toString` kodlarını otomatik üretir. Stream'ler ise yalnızca terminal operasyon (`toList`, `collect`) çağrıldığında çalışır (lazy).",
+              "keyPoints": [
+                "`record` alanları `final`dır; yalnızca değişmez (immutable) referanslar taşır ve kalıtımla genişletilemez.",
+                "`sealed interface` yalnızca izin verilen (`permits`) alt sınıflara müsaade ederek `switch` ifadelerinde eksiksiz pattern matching sağlar.",
+                "Aynı `Stream` nesnesi tüketildikten sonra ikinci kez kullanılamaz (`IllegalStateException`)."
+              ],
+              "pitfall": "Stream içinden dışarıdaki yerel koleksiyonu değiştirmek (`side-effect`) hem okunabilirliği bozar hem de `parallelStream()` kullanıldığında yarış durumuna (race condition) yol açar."
+            },
+            "en": {
+              "title": "`record`, Sealed Classes & Lazy Stream Pipelines",
+              "badge": "Modern Java",
+              "summary": "`record` provides concise immutable data carriers with generated `equals`/`hashCode`, while Streams execute lazily per element only once a terminal operation runs.",
+              "keyPoints": [
+                "`record` fields are implicitly `final`, ideal for keys in HashMaps and thread-safe DTOs.",
+                "`sealed` types pair with pattern matching `switch` for compile-time exhaustiveness checks.",
+                "A `Stream` is single-use; reusing a consumed stream throws `IllegalStateException`."
+              ],
+              "pitfall": "Mutating shared external state inside `.forEach` or `.map` breaks thread safety with `.parallelStream()`."
+            }
+          }
+        },
+        {
+          "id": "java-try-with-resources",
+          "category": "reliability",
+          "code": "import java.io.BufferedReader;\nimport java.io.FileReader;\nimport java.io.IOException;\n\npublic class ResourceSafety {\n    public static String readFirstLine(String path) throws IOException {\n        try (BufferedReader br = new BufferedReader(new FileReader(path))) {\n            return br.readLine(); // br.close() runs deterministically even on exception\n        }\n    }\n}",
+          "i18n": {
+            "tr": {
+              "title": "`try-with-resources` (`AutoCloseable`) ve Exception Disiplini",
+              "badge": "Güvenilirlik",
+              "summary": "`AutoCloseable` arayüzünü uygulayan ağ soketleri, veritabanı bağlantıları ve dosya akışları `try (...)` bloğundan çıkıldığı anda ters deklarasyon sırasıyla otomatik kapatılır.",
+              "keyPoints": [
+                "Hem `try` bloğu hem `close()` metodu exception fırlatırsa `try` içindeki ana hata korunur ve ikincil hata `getSuppressed()` ile saklanır.",
+                "Checked exception (`IOException`) kurtarılabilir dış hatalar için; RuntimeException ise programcı/argüman hataları için uygundur.",
+                "Eski `finally` bloklarında kapatma hatasının asıl hatayı yutma sorunu tamamen ortadan kalkar."
+              ],
+              "pitfall": "`catch (Exception e) {}` şeklinde hatayı sessizce yutmak üretim ortamında hata ayıklamayı imkansızlaştırır."
+            },
+            "en": {
+              "title": "`try-with-resources` (`AutoCloseable`) & Exception Safety",
+              "badge": "Reliability",
+              "summary": "Resources implementing `AutoCloseable` declared in `try (...)` are closed automatically in reverse order, preserving the primary exception.",
+              "keyPoints": [
+                "If both `try` and `close()` throw, the close exception is attached via `getSuppressed()` rather than masking the root failure.",
+                "Checked exceptions model recoverable external failures; unchecked exceptions catch invariant/programming errors.",
+                "Eliminates boilerplate null-checks in manual `finally` blocks."
+              ],
+              "pitfall": "Never swallow exceptions silently with an empty `catch` block or log without preserving the cause."
+            }
+          }
+        }
+      ]
+    },
+    "python": {
+      "langId": "python",
+      "specs": {
+        "memoryModel": {
+          "tr": "Her şey Heap üzerinde `PyObject`; Referans Sayma (Refcounting) + Döngüsel GC.",
+          "en": "Heap-allocated PyObjects managed via deterministic Reference Counting + Cyclic GC."
+        },
+        "concurrencyModel": {
+          "tr": "CPython GIL (I/O için `asyncio`/thread, CPU için `ProcessPoolExecutor`/C eklentileri).",
+          "en": "CPython GIL (`asyncio`/threads for I/O parallelism, multiprocessing/native extensions for CPU)."
+        },
+        "typingModel": {
+          "tr": "Dinamik güçlü tipli (Duck Typing) + opsiyonel statik tip ipuçları (`typing` / `mypy`).",
+          "en": "Dynamic strong typing (Duck Typing) paired with gradual static type hints (`typing`)."
+        },
+        "compilationModel": {
+          "tr": "Otomatik olarak Python Bytecode'a (`.pyc`) çevrilir ve CPython sanal makinesinde yorumlanır.",
+          "en": "Compiled transparently to bytecode (`.pyc`) and executed by the CPython bytecode VM."
+        }
+      },
+      "runtimeSummary": {
+        "tr": "Python'da tamsayılar dahil her değer dinamik referanslı bir nesnedir. Değişken adları değerleri kutulamaz, nesnelere etiket (binding) olarak bağlanır; bu yüzden mutable/immutable ayrımı Python hatalarının merkezindedir.",
+        "en": "In Python, every value—including integers and functions—is a heap object. Variables bind names to objects rather than owning fixed memory slots, making mutability semantics the #1 subtlety to master."
+      },
+      "features": [
+        {
+          "id": "python-mutable-defaults-binding",
+          "category": "memory",
+          "code": "def append_safe(item, target=None):\n    # Never write target=[] in signature; defaults evaluate ONCE at def-time!\n    if target is None:\n        target = []\n    target.append(item)\n    return target\n\na = append_safe(1)  # [1]\nb = append_safe(2)  # [2], independent list",
+          "i18n": {
+            "tr": {
+              "title": "Nesne Bağlama (Name Binding) ve Mutable Default Argument Tuzağı",
+              "badge": "Python Tuzakları",
+              "summary": "Python'da varsayılan fonksiyon argümanları fonksiyon her çağrıldığında değil, `def` satırı ilk çalıştığında yalnızca BİR kez oluşturulur!",
+              "keyPoints": [
+                "`def f(arr=[])` yazıldığında tüm çağrılar aynı liste nesnesini paylaşır ve birbirinin verisini kirletir.",
+                "Değişken ataması `a = b` kopya oluşturmaz; ikisi de aynı nesneyi işaret eder (`is` kimlik kontrolü).",
+                "Sadece küçük tamsayılar (-5..256) ve kısa string'ler CPython tarafından intern edilir; eşitlik için `==`, `None` için daima `is None` kullanın."
+              ],
+              "pitfall": "2 boyutlu matris kurarken `[[0] * n] * m` yazmak aynı satır listesinin `m` referansını kopyalar; doğru yol `[[0] * n for _ in range(m)]` yazmaktır!"
+            },
+            "en": {
+              "title": "Name Binding & Mutable Default Argument Trap",
+              "badge": "Core Semantics",
+              "summary": "Default function arguments evaluate ONCE when `def` executes, not on each function call—sharing a mutable default leaks state across invocations.",
+              "keyPoints": [
+                "Always default mutable parameters to `None` and allocate a fresh list/dict inside the body.",
+                "Assignment (`a = b`) binds another reference to the same object (`id(a) == id(b)`), never copying.",
+                "Use `is` strictly for `None` or singleton identity; use `==` for value equality."
+              ],
+              "pitfall": "Never allocate a 2D grid with `[[0] * cols] * rows`—every row aliases the exact same list! Use a list comprehension instead."
+            }
+          }
+        },
+        {
+          "id": "python-generators-lazy",
+          "category": "performance",
+          "code": "def stream_filtered(lines, needle):\n    # Yields one matching line at a time -> O(1) memory even for 10GB logs\n    for line in lines:\n        if needle in line:\n            yield line.strip()\n\nsum_squares = sum(x * x for x in range(1_000_000)) # Generator expression: no huge list",
+          "i18n": {
+            "tr": {
+              "title": "Generators (`yield`) ve Tembel (Lazy) Yineleyiciler",
+              "badge": "Bellek Verimliliği",
+              "summary": "`yield` anahtar kelimesi fonksiyonu durumunu askıya alabilen bir generator'a dönüştürür; gigabaytlarca veri O(1) bellekle akış halinde işlenebilir.",
+              "keyPoints": [
+                "Generator ifadeleri `(x*x for x in ...)` köşeli parantezli `[...]` comprehension'dan farklı olarak tüm listeyi RAM'de tutmaz.",
+                "Bir generator tüketildikten (StopIteration) sonra tükenir; ikinci döngüde boş kalır.",
+                "Büyük dosyalarda `f.readlines()` yerine satır satır dönen `for line in f:` iterasyonu bellek dostudur."
+              ],
+              "pitfall": "Generator üzerinde `len(gen)` çağrılamaz ve `gen[0]` ile indeksleme yapılamaz; yalnızca ileri yönde tek geçiş destekler."
+            },
+            "en": {
+              "title": "Generators (`yield`) & Lazy Iteration",
+              "badge": "Memory Efficiency",
+              "summary": "`yield` turns a function into a resumable coroutine-like iterator, processing massive streams in O(1) auxiliary memory.",
+              "keyPoints": [
+                "Generator expressions `(x * x for x in ...)` avoid allocating an intermediate list in RAM.",
+                "Generators are single-pass iterators: once exhausted, iterating again yields zero items.",
+                "`itertools` (`islice`, `chain`, `groupby`) composes lazy pipelines at C speed."
+              ],
+              "pitfall": "Calling `len()` or indexing (`gen[i]`) fails on generators because items do not exist until pulled."
+            }
+          }
+        },
+        {
+          "id": "python-decorators-context",
+          "category": "abstraction",
+          "code": "import functools\nimport time\n\ndef timed(fn):\n    @functools.wraps(fn) # Preserves fn.__name__ and docstring\n    def wrapper(*args, **kwargs):\n        t0 = time.perf_counter()\n        try:\n            return fn(*args, **kwargs)\n        finally:\n            elapsed = time.perf_counter() - t0\n    return wrapper",
+          "i18n": {
+            "tr": {
+              "title": "Decorators, Closures ve Context Managers (`with`)",
+              "badge": "Soyutlama",
+              "summary": "Python'da fonksiyonlar birinci sınıf nesnedir; `@decorator` sözdizimi bir fonksiyonu sarmalayarak loglama, önbellekleme (`@lru_cache`) veya yetkilendirme ekler.",
+              "keyPoints": [
+                "Decorator yazarken `@functools.wraps(fn)` kullanmak orijinal fonksiyonun adını ve docstring'ini korur.",
+                "İç fonksiyonda dış kapsamdaki değişkene yeniden atama yapmak için `nonlocal` gerekir.",
+                "`with` deyimi (`__enter__` / `__exit__`) istisna çıksa bile dosya veya kilidin deterministik kapatılmasını sağlar."
+              ],
+              "pitfall": "Döngü içinde closure tanımlarken döngü değişkeni geç bağlanır (`late binding`); `lambda i=i: ...` varsayılan parametresiyle o anki değer dondurulmalıdır."
+            },
+            "en": {
+              "title": "Decorators, Closures & Context Managers (`with`)",
+              "badge": "Abstraction",
+              "summary": "Functions are first-class objects in Python; decorators wrap behavior cleanly (`@lru_cache`, tracing, retries) while `with` guarantees cleanup via `__exit__`.",
+              "keyPoints": [
+                "Always decorate wrappers with `@functools.wraps(fn)` so metadata and introspection stay intact.",
+                "Rebinding an enclosing closure variable requires the `nonlocal` keyword.",
+                "`@contextlib.contextmanager` turns a `yield` function into a reusable `with` manager."
+              ],
+              "pitfall": "Closures created inside loops bind variables lazily; capture the current iteration value with `def f(x=i): ...`."
+            }
+          }
+        },
+        {
+          "id": "python-slots-complexity",
+          "category": "optimization",
+          "code": "from collections import deque\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True, slots=True)\nclass Point:\n    x: int\n    y: int  # No per-instance __dict__, faster attribute access & hashable!\n\nq = deque([1, 2, 3])\nq.popleft() # O(1) vs list.pop(0) which is O(n)",
+          "i18n": {
+            "tr": {
+              "title": "`__slots__`, `@dataclass` ve `list` vs `deque` İç Yapısı",
+              "badge": "Veri Yapısı İçleri",
+              "summary": "Standart Python sınıfları her örnek için dinamik bir `__dict__` sözlüğü tutar; milyonlarca nesnede `slots=True` RAM kullanımını yarıdan fazla düşürür.",
+              "keyPoints": [
+                "`@dataclass(frozen=True, slots=True)` hem bellek tasarrufu sağlar hem de nesneyi set/dict anahtarı olarak kullanılabilir yapar.",
+                "`list` aslında bitişik pointer dizisidir (`list.pop(0)` O(n) sürer); BFS kuyruğu için daima `collections.deque` (O(1) `popleft`) seçin.",
+                "`x in my_list` O(n) iken `x in my_set` / `my_dict` ortalama O(1) sürer."
+              ],
+              "pitfall": "`slots=True` tanımlı bir sınıfa çalışma zamanında yeni keyfi nitelik (`p.extra = 1`) eklenemez."
+            },
+            "en": {
+              "title": "`__slots__`, `@dataclass` & Collection Internals",
+              "badge": "Data Internals",
+              "summary": "Regular Python instances carry a per-object `__dict__` hash table; `slots=True` switches to fixed attribute offsets, slashing RAM per object.",
+              "keyPoints": [
+                "`@dataclass(frozen=True, slots=True)` yields compact, immutable, hashable value objects.",
+                "Python `list` is a dynamic pointer array (`pop(0)` is O(n)); always use `collections.deque` (`popleft()` is O(1)).",
+                "`dict` preserves insertion order officially since Python 3.7 and averages O(1) lookup."
+              ],
+              "pitfall": "Enabling `slots=True` forbids dynamically attaching arbitrary attributes at runtime unless `__dict__` is included."
+            }
+          }
+        }
+      ]
+    },
+    "javascript": {
+      "langId": "javascript",
+      "specs": {
+        "memoryModel": {
+          "tr": "V8 Yönetimli Heap; Generational & Mark-Sweep Garbage Collector; WeakRef/WeakMap desteği.",
+          "en": "V8 Managed Heap; Generational & Mark-Sweep GC; WeakMap/WeakSet for cache-safe lifetimes."
+        },
+        "concurrencyModel": {
+          "tr": "Tek ana thread Event Loop (Microtask vs Macrotask) + Worker Threads (`SharedArrayBuffer` / `Atomics`).",
+          "en": "Single main-thread Event Loop (Microtasks vs Macrotasks) + Web/Worker Threads & `Atomics`."
+        },
+        "typingModel": {
+          "tr": "Dinamik, Prototip (Prototype) tabanlı delegasyon, birinci sınıf fonksiyonlar ve ES6+ söz dizimi.",
+          "en": "Dynamic Prototype-based delegation, first-class closures, and modern ES6+ immutable patterns."
+        },
+        "compilationModel": {
+          "tr": "JIT Derleme (V8 Ignition bytecode yorumlayıcısı + TurboFan/Maglev optimize makine kodu).",
+          "en": "Adaptive JIT (V8 Ignition interpreter + TurboFan/Maglev optimizing native compiler)."
+        }
+      },
+      "runtimeSummary": {
+        "tr": "JavaScript tek thread'li olay döngüsü (Event Loop) üzerinde asenkron I/O'da yüksek verim sağlar. Ancak `this` bağlamı, prototip zinciri, closure ömürleri ve microtask sırası doğru anlaşılmadığında ince hatalara yol açar.",
+        "en": "JavaScript excels at non-blocking I/O via its Event Loop while supporting multi-core parallelism through Workers and `Atomics`. Mastering lexical closures, `this` binding, prototypes, and microtask priority is essential."
+      },
+      "features": [
+        {
+          "id": "js-closures-this",
+          "category": "core",
+          "code": "function makeCounter(start = 0) {\n    let count = start; // Private state captured via lexical closure\n    return () => ++count;\n}\n\nconst user = {\n    name: 'Ada',\n    greetLater() {\n        setTimeout(() => console.log(this.name), 10); // Arrow inherits 'this' from greetLater\n    }\n};",
+          "i18n": {
+            "tr": {
+              "title": "Closures, Lexical Scope ve `this` Bağlama Kuralları",
+              "badge": "Kapsam & Bağlam",
+              "summary": "Bir iç fonksiyon dış fonksiyon döndükten sonra bile onun değişkenlerini hayatta tutabilir (Closure). Normal fonksiyonlarda `this` çağrılış biçimine göre değişirken Arrow fonksiyonlar çevre `this`'i miras alır.",
+              "keyPoints": [
+                "Normal fonksiyon `obj.fn()` şeklinde çağrılırsa `this === obj`; ayrı değişkene alınıp `fn()` yapılırsa strict mode'da `undefined` olur.",
+                "Arrow fonksiyonlar (`() => {}`) kendi `this` bağlamını yaratmaz; event handler ve timer içinde üst bağlamı korur.",
+                "Closure ile kapsüllenmiş değişkenlere dışarıdan doğrudan erişilemez (gerçek gizli durum)."
+              ],
+              "pitfall": "Eski `var` döngü kapsamı değil fonksiyon kapsamı taşır; blok kapsamı için daima `let` ve `const` kullanılmalıdır."
+            },
+            "en": {
+              "title": "Closures, Lexical Scope & `this` Binding",
+              "badge": "Scope & Context",
+              "summary": "Closures preserve access to an outer lexical environment even after it returns. Regular functions bind `this` dynamically at call sites; arrow functions capture lexical `this`.",
+              "keyPoints": [
+                "Detaching a regular method (`const f = obj.m; f()`) loses its `this` binding (`undefined` in strict mode).",
+                "Arrow functions cannot be used as constructors with `new` and do not have an `arguments` object.",
+                "Closures enable module privacy without exposing fields on objects."
+              ],
+              "pitfall": "Never use `var` inside loops; `let`/`const` create per-iteration lexical bindings expected by callbacks."
+            }
+          }
+        },
+        {
+          "id": "js-prototypes-hidden-classes",
+          "category": "performance",
+          "code": "class RingBuffer {\n    #items; // True runtime private field (ES2022)\n    constructor(cap) {\n        this.#items = new Array(cap);\n        this.size = 0;\n    }\n    capacity() { return this.#items.length; }\n}",
+          "i18n": {
+            "tr": {
+              "title": "Prototip Zinciri, ES6 Sınıfları ve V8 Hidden Classes",
+              "badge": "Nesne Modeli",
+              "summary": "JS'de `class` sözdizimi arka planda hala Prototip delegasyonunu (`Object.getPrototypeOf`) kullanır. V8 motoru nesneler hep aynı sırayla aynı alanlara sahip olduğunda Hidden Class (Shape) optimizasyonuyla C-struct hızına yaklaşır.",
+              "keyPoints": [
+                "`#field` gerçek özel (private) alan oluşturur; dışarıdan okunamaz ve değiştirilemez.",
+                "Constructor içinde tüm alanları tutarlı sırayla başlatmak V8 inline caching (IC) başarımını artırır.",
+                "Sonradan `delete obj.prop` yapmak V8 nesnesini yavaş dictionary moduna düşürebilir; bunun yerine `prop = undefined` tercih edilir."
+              ],
+              "pitfall": "Metotları constructor içinde `this.fn = () => {}` olarak tanımlamak her örnek için ayrı fonksiyon nesnesi tahsis eder; prototipte metot olarak yazmak paylaşılan tek metot oluşturur."
+            },
+            "en": {
+              "title": "Prototype Delegation, ES6 Classes & V8 Shapes",
+              "badge": "Object Model",
+              "summary": "JavaScript `class` syntax compiles cleanly onto prototype delegation. Keeping consistent property initialization order lets V8 reuse Hidden Classes (Shapes) for fast field access.",
+              "keyPoints": [
+                "`#private` enforces hard runtime encapsulation inaccessible from outside.",
+                "Initializing all fields in consistent order in the constructor keeps property lookups monomorphic in V8.",
+                "`delete obj.key` can deoptimize shapes to dictionary mode; assign `undefined` or use a `Map` for dynamic keys."
+              ],
+              "pitfall": "Assigning arrow methods on `this` in constructors duplicates function closures per instance instead of sharing once on the prototype."
+            }
+          }
+        },
+        {
+          "id": "js-event-loop-order",
+          "category": "async",
+          "code": "console.log('1: sync');\nsetTimeout(() => console.log('4: macrotask'), 0);\nPromise.resolve().then(() => console.log('3: microtask'));\nconsole.log('2: sync end');\n// Guaranteed output: 1 -> 2 -> 3 -> 4",
+          "i18n": {
+            "tr": {
+              "title": "Event Loop: Call Stack, Microtasks vs Macrotasks",
+              "badge": "Asenkron Çekirdek",
+              "summary": "Senkron çağrı yığını boşaldığında motor yeni bir Macrotask (`setTimeout`, DOM click) almadan ÖNCE tüm bekleyen Microtask kuyruğunu (`Promise.then`, `queueMicrotask`) tamamen boşaltır.",
+              "keyPoints": [
+                "`async` fonksiyonlar `await` satırına kadar senkron çalışır; `await` sonrası kalan gövde Microtask olarak kuyruklanır.",
+                "Microtask kuyruğu sınırsız şekilde yeni Microtask üretirse arayüz çizimi ve timer'lar açlık yaşar (starvation).",
+                "Bir `0ms` setTimeout bile her zaman tüm mevcut Promise `.then()` zincirlerinden sonra çalışır."
+              ],
+              "pitfall": "Yüzlerce `await` içeren bir `for` döngüsü istekleri seri hale getirir; bağımsız istekler için `await Promise.all(...)` kullanılmalıdır."
+            },
+            "en": {
+              "title": "Event Loop: Call Stack, Microtasks vs Macrotasks",
+              "badge": "Async Core",
+              "summary": "Every time the Call Stack clears, JS drains the entire Microtask queue (`Promise.then`, `queueMicrotask`) before picking the next Macrotask (`setTimeout`, I/O).",
+              "keyPoints": [
+                "`async` functions run synchronously up to the first `await`; code after `await` resumes as a microtask.",
+                "Infinite recursive microtasks starve rendering frames and timers indefinitely.",
+                "`setTimeout(fn, 0)` always waits until all pending Promises settle."
+              ],
+              "pitfall": "Writing `await fetch(...)` sequentially inside a `for` loop stalls throughput; batch independent requests via `Promise.all` or `Promise.allSettled`."
+            }
+          }
+        },
+        {
+          "id": "js-weakmap-structuredclone",
+          "category": "memory",
+          "code": "const metaCache = new WeakMap();\nfunction tagObject(obj, meta) {\n    metaCache.set(obj, meta); // Garbage collected automatically when 'obj' dies\n}\n\nconst orig = { nested: { items: [1, 2] }, created: new Date() };\nconst deep = structuredClone(orig); // Deep clone keeping Date/Map/Set types",
+          "i18n": {
+            "tr": {
+              "title": "`WeakMap`, `Map` ve `structuredClone` vs Yüzeysel Kopya",
+              "badge": "Bellek & Klonlama",
+              "summary": "`{ ...obj }` spread operatörü yalnızca 1. seviyeyi kopyalar (shallow copy); iç içe nesneler hâlâ orijinaliyle aynı referansı paylaşır. `WeakMap` ise anahtar nesne GC ile silindiğinde belleği sızdırmaz.",
+              "keyPoints": [
+                "`structuredClone(obj)` döngüsel referansları, `Date`, `Map` ve `Set` tiplerini bile koruyarak gerçek derin kopya üretir.",
+                "`JSON.parse(JSON.stringify(x))` fonksiyonları, `undefined` alanları, `Map`/`Set` verilerini ve `Date` tipini bozar.",
+                "`WeakMap` anahtarlarının güçlü referansını tutmadığı için DOM düğümleri veya kullanıcı nesnelerine sızıntısız metadata iliştirmek için idealdir."
+              ],
+              "pitfall": "React veya state yönetiminde `{ ...state }` ile derin bir nesneyi değiştirmeden kopyaladığını sanmak gizli state mutasyonu hatalarına yol açar."
+            },
+            "en": {
+              "title": "`WeakMap`, `Map` & `structuredClone` Deep Copies",
+              "badge": "Memory & Cloning",
+              "summary": "Object spread `{ ...obj }` is strictly shallow: nested objects remain shared aliases. `WeakMap` holds weak object keys so cached metadata cannot leak RAM.",
+              "keyPoints": [
+                "`structuredClone()` handles nested references, cycles, `Date`, `Map`, `Set`, and typed arrays natively.",
+                "`JSON.stringify` drops `undefined`, `Map`/`Set`, functions, and converts `Date` into plain strings.",
+                "Use `Map` over plain objects `{}` when keys are dynamic user strings (avoids `__proto__` prototype pollution)."
+              ],
+              "pitfall": "Relying on `{ ...obj }` to clone nested arrays/objects mutates the original state silently."
+            }
+          }
+        }
+      ]
+    }
+  }
+}

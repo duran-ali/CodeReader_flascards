@@ -24,7 +24,10 @@ Tamamen statik çalışan (**GitHub Pages** uyumlu, sıfır backend, sıfır har
 5. **Mülakat Hazırlık Sayfası (Karışık Test & Algoritma Rehberi):**
    - Uluslararası teknik mülakatlarda en sık sorulan 18 temel algoritma/desen, tanıma sinyalleri, zaman/bellek özellikleri ve sık yapılan mülakat tuzaklarıyla listelenir; ilgili kart doğrudan Flashcard görünümünde açılabilir.
    - Rastgele karıştırılmış konu sırasıyla gelen çoktan seçmeli testte her **yanlış** şık tıklandığında hem o seçeneğin neden yanlış olduğu hem de doğru cevabın neden doğru olduğu anında açıklanır.
-6. **Güvenli DOM Render (Sıfır `innerHTML`) & Parçalı Veri (`Lazy-Load`):**
+6. **Dile Özel Özellikler & İleri Düzey Programlama Konuları:**
+   - **Dile Özel Rehber (`C`, `C++`, `Java`, `Python`, `JavaScript`):** Her dilin bellek modeli, eşzamanlılık mimarisi, tip sistemi ve çalışma zamanı tuzakları kod örnekleriyle incelenir; ana menüden dil seçildiğinde o dile özel rehber düğmesi anında görünür.
+   - **İleri Düzey Sistem & Eşzamanlılık Modülleri:** Java Multithreading / Virtual Threads, `AtomicInteger` & donanımsal CAS, `CompletableFuture`, C11 `<stdatomic.h>` memory ordering, C Arena bellek yöneticisi, C++ `std::scoped_lock` / `alignas(64)`, Python GIL / `asyncio.TaskGroup` ve JS `SharedArrayBuffer` & `Atomics` etkileşimli satır vurgulu kod incelemesiyle sunulur.
+7. **Güvenli DOM Render (Sıfır `innerHTML`) & Parçalı Veri (`Lazy-Load`):**
    - `#include <stdio.h>`, `List<Integer>`, `&&`, `<=` ifadelerinin bozulmaması ve XSS oluşmaması için tüm kod satırları ve segmentler güvenli DOM metin düğümleriyle oluşturulur.
    - Konsept veri dosyaları (`data/*.json`) yalnızca ihtiyaç duyulduğunda yüklenir (**8 konsept / 44 algoritma / 220 C-C++-Java-Python-JS uyarlaması**; ilk yükleme boyutu ~33 KB gzip, `< 200 KB` hedefinin çok altında).
 
@@ -79,7 +82,9 @@ npm test
 │   ├── trees-backtracking.json # Tree Max Depth, Invert Tree, Level-Order BFS, Backtracking Subsets, Sieve, Two Sum HashMap
 │   ├── strings-matrix.json     # Anagram, Palindrome, Rotate Matrix 90°, Spiral Order, Longest Unique Substring
 │   ├── advanced-patterns.json  # Monotonic Stack, Prefix Sum, Merge Intervals, Boyer-Moore Majority, Rotated Binary Search
-│   └── interview-prep.json     # Uluslararası mülakat rehberi (18 algoritma) ve karışık çoktan seçmeli test (29 soru)
+│   ├── interview-prep.json     # Uluslararası mülakat rehberi (18 algoritma) ve karışık çoktan seçmeli test (29 soru)
+│   ├── language-guides.json    # C, C++, Java, Python ve JavaScript için dile özel mimari ve tuzak rehberleri
+│   └── advanced-concepts.json  # Multithreading, Atomics/CAS, Event Loop ve Bellek Modelleri (15 ileri modül)
 ├── scripts/
 │   ├── validate-content.mjs    # Şema, çeviri, paket boyutu ve gcc/javac/python-ast doğrulayıcı
 │   └── dev-server.mjs          # Sıfır bağımlılıklı yerel HTTP sunucusu

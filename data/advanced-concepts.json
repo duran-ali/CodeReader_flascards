@@ -1,0 +1,785 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "concurrency",
+      "i18n": {
+        "tr": "Eşzamanlılık & Multithreading",
+        "en": "Concurrency & Multithreading"
+      }
+    },
+    {
+      "id": "atomics",
+      "i18n": {
+        "tr": "Atomik Değişkenler & Kilitsiz Yapılar",
+        "en": "Atomics & Lock-Free"
+      }
+    },
+    {
+      "id": "async-io",
+      "i18n": {
+        "tr": "Asenkron Programlama & Event Loop",
+        "en": "Async & Event Loop"
+      }
+    },
+    {
+      "id": "memory-systems",
+      "i18n": {
+        "tr": "Bellek Modeli & Sistem Programlama",
+        "en": "Memory Models & Systems"
+      }
+    },
+    {
+      "id": "architecture",
+      "i18n": {
+        "tr": "İleri Tasarım & Performans",
+        "en": "Advanced Patterns & Performance"
+      }
+    }
+  ],
+  "topics": [
+    {
+      "id": "java-multithreading-executors",
+      "lang": "java",
+      "category": "concurrency",
+      "level": "advanced",
+      "code": "import java.util.concurrent.*;\nimport java.util.concurrent.locks.ReentrantLock;\n\npublic class SafeTaskRunner {\n    private final ReentrantLock lock = new ReentrantLock();\n    private int completed = 0;\n\n    public int runBatch(int tasks) throws InterruptedException {\n        try (ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor()) {\n            for (int i = 0; i < tasks; i++) {\n                pool.submit(() -> {\n                    lock.lock();\n                    try {\n                        completed++;\n                    } finally {\n                        lock.unlock();\n                    }\n                });\n            }\n        }\n        return completed;\n    }\n}",
+      "stepLines": [
+        [
+          9,
+          9
+        ],
+        [
+          11,
+          17
+        ],
+        [
+          18,
+          20
+        ]
+      ],
+      "i18n": {
+        "tr": {
+          "title": "Java Multithreading: ExecutorService, ReentrantLock ve Virtual Threads",
+          "subtitle": "Ham `new Thread()` yerine iş havuzları, try/finally kilit disiplini ve Java 21 Sanal İş Parçacıkları",
+          "whyItMatters": "Modern sunucularda her istek için ağır OS thread'i açmak bellek ve context-switch maliyetini patlatır; doğru kilit ve Executor yönetimi yüksek ölçekli eşzamanlılığın temelidir.",
+          "mentalModel": "Sanal İş Parçacıkları (Project Loom) JVM tarafından birkaç işletim sistemi carrier thread'i üzerine bindirilir; ağ I/O beklerken taşıyıcı thread başka sanal işlere devredilir. `ReentrantLock` ise adalet politikası (fairness) ve `tryLock(timeout)` ile deadlock'a karşı ek kontrol sunar.",
+          "steps": [
+            "`Executors.newVirtualThreadPerTaskExecutor()` ile her görev için çok hafif bir Virtual Thread açılır ve `try-with-resources` bloğu tüm görevlerin bitmesini (`close()`) bekler.",
+            "Paylaşılan `completed` sayacını korumak için `lock.lock()` alınır; exception çıksa bile kilidin açık kalmaması için `lock.unlock()` mutlaka `finally` içinde çağrılır.",
+            "Havuz `try` bloğundan çıkarken tüm submit edilen görevler tamamlandıktan sonra güvenli `completed` sonucu döndürülür."
+          ],
+          "pitfalls": [
+            "`ReentrantLock.unlock()` çağrısını `finally` bloğuna koymamak bir hata anında tüm thread'lerin sonsuza dek kilitli kalmasına yol açar.",
+            "Virtual Thread içinde uzun süren I/O yaparken `synchronized` blokta 'pinning' riskini azaltmak için (Java 21-23 arası) `ReentrantLock` tercih edilir."
+          ],
+          "whenToUse": "Yüksek eşzamanlı I/O görevlerinde Virtual Threads; kısa ve karmaşık kritik bölgelerde zaman aşımı (`tryLock`) gerektiğinde `ReentrantLock` kullanın."
+        },
+        "en": {
+          "title": "Java Multithreading: ExecutorService, ReentrantLock & Virtual Threads",
+          "subtitle": "Replacing raw `new Thread()` with structured executors, `try/finally` locking, and Java 21 Virtual Threads",
+          "whyItMatters": "Spawning OS threads per request wastes ~1 MB stack per thread and saturates context switches. Structured executors and safe lock discipline underpin scalable Java backends.",
+          "mentalModel": "Java 21 Virtual Threads multiplex millions of lightweight tasks over a small carrier OS thread pool, parking automatically on blocking I/O. `ReentrantLock` adds interruptibility, timeouts (`tryLock`), and explicit happens-before visibility.",
+          "steps": [
+            "Open a Java 21 virtual-thread executor in a `try-with-resources` scope, which automatically awaits task completion on block exit.",
+            "Protect the shared mutable `completed` counter with `lock.lock()`, guaranteeing release inside `finally` even if an error is thrown.",
+            "Once the `try` scope closes cleanly, all submitted writes are visible and `completed` returns an exact count."
+          ],
+          "pitfalls": [
+            "Calling `lock.unlock()` outside `finally` permanently deadlocks every waiting thread on exception.",
+            "In JDK 21-23, holding a `synchronized` monitor across blocking I/O can pin a carrier thread; `ReentrantLock` avoids pinning."
+          ],
+          "whenToUse": "Choose Virtual Threads for high-concurrency blocking I/O workloads and `ReentrantLock` when you need timed/interruptible critical sections."
+        }
+      }
+    },
+    {
+      "id": "java-atomic-cas",
+      "lang": "java",
+      "category": "atomics",
+      "level": "advanced",
+      "code": "import java.util.concurrent.atomic.AtomicInteger;\nimport java.util.concurrent.atomic.LongAdder;\n\npublic class LockFreeMaxTracker {\n    private final AtomicInteger maxScore = new AtomicInteger(0);\n    private final LongAdder totalHits = new LongAdder();\n\n    public void record(int score) {\n        totalHits.increment();\n        int prev;\n        do {\n            prev = maxScore.get();\n            if (score <= prev) return; // Lock-free fast exit\n        } while (!maxScore.compareAndSet(prev, score));\n    }\n\n    public long hits() { return totalHits.sum(); }\n}",
+      "stepLines": [
+        [
+          5,
+          6
+        ],
+        [
+          9,
+          14
+        ],
+        [
+          17,
+          17
+        ]
+      ],
+      "i18n": {
+        "tr": {
+          "title": "Java Atomik Değişkenler (`AtomicInteger`, `LongAdder`) ve CAS",
+          "subtitle": "`volatile` neden `count++` için yetmez? Donanımsal Compare-And-Swap (CAS) ile kilitsiz güncelleme",
+          "whyItMatters": "`volatile int x; x++;` atomik değildir: okuma, +1 ve yazma arasında başka bir thread araya girip güncellemeyi ezer (lost update). Atomik sınıflar kilit beklemeden (lock-free) doğru sonuç üretir.",
+          "mentalModel": "CAS (`compareAndSet(beklenen, yeni)`) CPU'nun tek bir donanım talimatıdır (x86 `LOCK CMPXCHG`). Yalnızca bellekteki değer hâlâ `beklenen` değerine eşitse günceller; başka thread değiştirdiyse döngü yeni değerle tekrar dener. `LongAdder` ise çok çekirdekli yüksek çekişmede sayacı çekirdek bazlı hücrelere bölerek CAS çakışmasını azaltır.",
+          "steps": [
+            "Tek çekirdek/maksimum değer takibi için `AtomicInteger`, yüksek frekanslı sayım için çekişme azaltan `LongAdder` tanımlanır.",
+            "CAS döngüsü önce güncel değeri okur; yeni değer daha büyük değilse kilit almadan hemen döner, büyükse yalnızca başka thread değiştirmediyse atomik günceller.",
+            "`totalHits.sum()` tüm paralel hücrelerin toplamını döndürerek kilit dar boğazını ortadan kaldırır."
+          ],
+          "pitfalls": [
+            "`volatile` yalnızca görünürlük (visibility) ve sıralama sağlar, bileşik okuma-yazma (`count++`) işlemlerini atomik yapmaz. Ayrıca tek bir işlemde iki farklı `AtomicInteger` güncellemek atomik değildir."
+          ],
+          "whenToUse": "Tekil sayaç, durum bayrağı veya kilitsiz maksimum/durum makinesi güncellemelerinde `Atomic*`; yoğun yazılan sayaçlarda `LongAdder` kullanın."
+        },
+        "en": {
+          "title": "Java Atomics (`AtomicInteger`, `LongAdder`) & Lock-Free CAS",
+          "subtitle": "Why `volatile count++` breaks and how hardware Compare-And-Swap ensures thread-safe lock-free updates",
+          "whyItMatters": "`volatile count++` performs a non-atomic read-modify-write cycle that loses increments under concurrency. Java Atomics leverage CPU CAS instructions without blocking threads.",
+          "mentalModel": "`compareAndSet(expected, next)` maps to an indivisible CPU instruction (`LOCK CMPXCHG`). If another thread mutated the word first, CAS returns false and retries cleanly. `LongAdder` stripes counters across cells to crush multi-core cache contention.",
+          "steps": [
+            "Pair `AtomicInteger` (for atomic max/state CAS) with `LongAdder` (for high-contention hit counting).",
+            "Read current `prev`; exit early if no update is needed, otherwise spin with `compareAndSet(prev, score)` until hardware CAS succeeds.",
+            "Aggregate thread-striped counters cleanly on read via `totalHits.sum()`."
+          ],
+          "pitfalls": [
+            "`volatile` guarantees visibility, NOT compound atomicity (`x++` is still broken). Also, updating two separate Atomics sequentially does NOT make them jointly atomic."
+          ],
+          "whenToUse": "Use `Atomic*` for single-variable state flags, sequence numbers, or CAS loops, and `LongAdder` for hot metrics counters."
+        }
+      }
+    },
+    {
+      "id": "java-completablefuture-concurrent",
+      "lang": "java",
+      "category": "async-io",
+      "level": "advanced",
+      "code": "import java.util.concurrent.*;\n\npublic class AsyncOrderAggregator {\n    private final ConcurrentHashMap<String, Integer> cache = new ConcurrentHashMap<>();\n\n    public CompletableFuture<Integer> loadTotal(String id, Executor ioPool) {\n        CompletableFuture<Integer> priceF = CompletableFuture.supplyAsync(() -> 100, ioPool);\n        CompletableFuture<Integer> taxF = CompletableFuture.supplyAsync(() -> 18, ioPool);\n        return priceF.thenCombine(taxF, Integer::sum)\n            .exceptionally(ex -> 0)\n            .thenApply(total -> cache.compute(id, (k, v) -> total));\n    }\n}",
+      "stepLines": [
+        [
+          7,
+          8
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          11,
+          11
+        ]
+      ],
+      "i18n": {
+        "tr": {
+          "title": "`CompletableFuture` Asenkron Pipeline & `ConcurrentHashMap.compute`",
+          "subtitle": "Bağımsız ağ çağrılarını paralel birleştirme ve bileşik Map güncellemelerini atomik yapma",
+          "whyItMatters": "Birden çok mikroservis çağrısını `.get()` ile bloke etmek thread'leri boşa bekletir; `CompletableFuture` zincirleri bloke olmadan sonuçları birleştirir.",
+          "mentalModel": "`thenCombine` iki bağımsız future tamamlandığında sonuçları birleştirir. `ConcurrentHashMap.compute(key, fn)` ise `containsKey` + `put` arasındaki check-then-act yarış durumunu kova (bucket) kilidi altında tek atomik adıma indirir.",
+          "steps": [
+            "Fiyat ve vergi hesaplamaları özel `ioPool` üzerinde birbirini beklemeden paralel başlatılır.",
+            "İki future tamamlandığında `thenCombine` toplamı hesaplar; hata olursa `.exceptionally` güvenli geri dönüş değeri verir.",
+            "`cache.compute(...)` sonucu map kova kilidi altında atomik olarak önbelleğe yazar."
+          ],
+          "pitfalls": [
+            "`supplyAsync` çağrısına özel `Executor` vermezseniz ortak `ForkJoinPool.commonPool()` kullanılır; bloke eden ağ I/O'su tüm JVM'in paralel akışını tıkayabilir."
+          ],
+          "whenToUse": "Paralel mikroservis fan-out/fan-in çağrılarında özel executor ile `CompletableFuture`, eşzamanlı önbellek güncellemelerinde `compute()` kullanın."
+        },
+        "en": {
+          "title": "Java `CompletableFuture` Pipelines & `ConcurrentHashMap.compute`",
+          "subtitle": "Non-blocking fan-out/fan-in composition paired with atomic per-bucket map updates",
+          "whyItMatters": "Calling blocking `.get()` between independent network requests serializes latency; `CompletableFuture` composes stages asynchronously while `compute` prevents check-then-act races.",
+          "mentalModel": "`thenCombine` triggers once both upstream stages complete. Meanwhile, `ConcurrentHashMap.compute` runs the remapping lambda under the bucket's internal lock, avoiding race conditions.",
+          "steps": [
+            "Launch independent price and tax lookups concurrently on a dedicated `ioPool` executor.",
+            "Join both async results via `thenCombine` with a fallback recovery handler via `.exceptionally`.",
+            "Persist the computed total atomically per key using `ConcurrentHashMap.compute`."
+          ],
+          "pitfalls": [
+            "Omitting the `ioPool` argument schedules blocking I/O onto `ForkJoinPool.commonPool()`, starving CPU-bound parallel streams across the entire JVM."
+          ],
+          "whenToUse": "Use for composing parallel HTTP/DB calls without blocking threads and atomic per-key caches."
+        }
+      }
+    },
+    {
+      "id": "c-pthreads-mutex-cond",
+      "lang": "c",
+      "category": "concurrency",
+      "level": "advanced",
+      "code": "#include <pthread.h>\ntypedef struct {\n    pthread_mutex_t mu;\n    pthread_cond_t cv;\n    int ready;\n} SignalBox;\n\nvoid waitUntilReady(SignalBox *box) {\n    pthread_mutex_lock(&box->mu);\n    while (!box->ready) { // MUST be 'while', never 'if', for spurious wakeups!\n        pthread_cond_wait(&box->cv, &box->mu);\n    }\n    pthread_mutex_unlock(&box->mu);\n}",
+      "stepLines": [
+        [
+          9,
+          9
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          13,
+          13
+        ]
+      ],
+      "i18n": {
+        "tr": {
+          "title": "POSIX Threads (`pthread`), Mutex ve Condition Variable",
+          "subtitle": "C'de uyku-uyandırma senkronizasyonu ve neden `if` yerine daima `while` kullanılmalıdır?",
+          "whyItMatters": "Busy-wait (`while(!ready);`) CPU çekirdeğini %100 tüketir. Condition variable iş parçacığını uykuya yatırır; ancak OS kaynaklı sahte uyanmalara (spurious wakeups) karşı döngü zorunludur.",
+          "mentalModel": "`pthread_cond_wait(&cv, &mu)` çağrısı atomik olarak mutex'i bırakıp thread'i uyutur; uyandığında mutex'i geri alır. `if` yerine `while (!box->ready)` yazmak, thread uyandığında başka bir thread'in durumu tüketip tüketmediğini yeniden kontrol eder.",
+          "steps": [
+            "Durum bayrağını (`ready`) okumadan ve beklemeden önce mutlaka `mu` mutex'ini kilitleyin.",
+            "Sahte uyanmaları ve çalınan sinyalleri filtrelemek için koşulu `while (!box->ready)` içinde bekleyin.",
+            "Koşul kesin olarak sağlandıktan sonra işi yapıp `pthread_mutex_unlock` ile kilidi bırakın."
+          ],
+          "pitfalls": [
+            "`pthread_cond_wait` öncesinde `if (!ready)` yazmak çoklu tüketici veya OS spurious wakeup durumlarında bozuk paylaşılan veriye erişmeye neden olur."
+          ],
+          "whenToUse": "C sistem programlarında CPU yakmadan üretici-tüketici kuyruğu veya olay beklemesi kurarken kullanın."
+        },
+        "en": {
+          "title": "POSIX Threads (`pthread`), Mutex & Condition Variables",
+          "subtitle": "Sleep-based thread signaling in C and why `while (!ready)` is mandatory over `if`",
+          "whyItMatters": "Spinning (`while (!ready);`) burns 100% CPU core time; condition variables sleep until signaled while protecting against OS spurious wakeups.",
+          "mentalModel": "`pthread_cond_wait` atomically unlocks the mutex and sleeps, then re-acquires the mutex before returning. Looping with `while` guards against spurious wakeups and competing consumers stealing the condition.",
+          "steps": [
+            "Acquire the protecting mutex `box->mu` before inspecting shared predicate `box->ready`.",
+            "Sleep inside `while (!box->ready)` so every wakeup re-verifies the predicate under lock.",
+            "Release the mutex cleanly once the invariant holds."
+          ],
+          "pitfalls": [
+            "Using `if (!box->ready)` instead of `while` causes race bugs whenever OS signals trigger spurious wakeups or another consumer drains the work first."
+          ],
+          "whenToUse": "Use condition variables in C for blocking producer-consumer queues and state transitions without spinning CPU cores."
+        }
+      }
+    },
+    {
+      "id": "c-stdatomic-memory-order",
+      "lang": "c",
+      "category": "atomics",
+      "level": "expert",
+      "code": "#include <stdatomic.h>\n#include <stdbool.h>\ntypedef struct {\n    atomic_int payload;\n    atomic_bool ready;\n} Channel;\n\nvoid publish(Channel *ch, int val) {\n    atomic_store_explicit(&ch->payload, val, memory_order_relaxed);\n    atomic_store_explicit(&ch->ready, true, memory_order_release); // Publish barrier\n}\nbool consume(Channel *ch, int *out) {\n    if (!atomic_load_explicit(&ch->ready, memory_order_acquire)) return false;\n    *out = atomic_load_explicit(&ch->payload, memory_order_relaxed);\n    return true;\n}",
+      "stepLines": [
+        [
+          9,
+          10
+        ],
+        [
+          13,
+          14
+        ]
+      ],
+      "i18n": {
+        "tr": {
+          "title": "C11 `<stdatomic.h>` & Release-Acquire Memory Ordering",
+          "subtitle": "Derleyici ve CPU komut sıralaması yeniden düzenlemesini (`reordering`) durduran bellek bariyerleri",
+          "whyItMatters": "ARM/Apple Silicon gibi gevşek bellek mimarilerinde `payload = val` ve `ready = true` yazmaları başka çekirdeğe ters sırada görünebilir; C11 `release/acquire` bu felaketi engeller.",
+          "mentalModel": "`memory_order_release` store öncesindeki tüm yazmaların, `memory_order_acquire` load true gördüğü anda diğer thread için kesinlikle görünür olmasını (`happens-before`) sağlar — tam `seq_cst` bariyerinden daha hızlıdır.",
+          "steps": [
+            "Yayınlayan thread veriyi `relaxed` yazar ve ardından bayrağı `memory_order_release` ile yayınlar; böylece önceki `payload` yazması bayrağın önüne geçemez.",
+            "Okuyan thread `memory_order_acquire` ile bayrağı true gördüğü anda `payload` verisinin yeni değerini garantili okur."
+          ],
+          "pitfalls": [
+            "Özel durumlar ispatlanmadıkça varsayılan `memory_order_seq_cst` kullanın; yanlış `memory_order_relaxed` seçimi x86'da tesadüfen çalışıp ARM64 sunucuda bozulabilir."
+          ],
+          "whenToUse": "Lock-free halkasal tamponlar (ring buffer), donanım sürücüleri ve ultra düşük gecikmeli yayın-tüketim kanallarında kullanın."
+        },
+        "en": {
+          "title": "C11 `<stdatomic.h>` & Release-Acquire Memory Ordering",
+          "subtitle": "Taming compiler and CPU instruction reordering across multi-core weak memory architectures",
+          "whyItMatters": "On ARM64 and Apple Silicon, `payload = val; ready = true;` can become visible out of order on another core. Explicit `release/acquire` fencing guarantees visibility without heavy global locks.",
+          "mentalModel": "A `release` store pairs with a matching `acquire` load on the same atomic flag to establish a cross-thread happens-before edge for all preceding non-atomic/relaxed writes.",
+          "steps": [
+            "Producer stores `payload` with `relaxed`, then sets `ready` via `memory_order_release` so the data write cannot reorder past the flag.",
+            "Consumer loads `ready` via `memory_order_acquire`; once true, reading `payload` is guaranteed to observe the published value."
+          ],
+          "pitfalls": [
+            "Code broken with `memory_order_relaxed` often appears to pass on x86-64 (TSO) only to fail randomly in production on ARM64."
+          ],
+          "whenToUse": "Use for SPSC lock-free ring buffers, signal flags, and zero-lock message passing in C11 systems code."
+        }
+      }
+    },
+    {
+      "id": "c-arena-allocator",
+      "lang": "c",
+      "category": "memory-systems",
+      "level": "expert",
+      "code": "#include <stdint.h>\n#include <stddef.h>\ntypedef struct { uint8_t *buf; size_t cap, offset; } Arena;\n\nvoid *arenaAlloc(Arena *a, size_t size, size_t align) {\n    size_t mask = align - 1;\n    size_t aligned = (a->offset + mask) & ~mask; // Round up to power-of-2 align\n    if (aligned + size > a->cap) return NULL;\n    void *ptr = a->buf + aligned;\n    a->offset = aligned + size;\n    return ptr;\n}",
+      "stepLines": [
+        [
+          6,
+          8
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "i18n": {
+        "tr": {
+          "title": "Arena (Bump) Bellek Yöneticisi ve Bitwise Hizalama (Alignment)",
+          "subtitle": "Binlerce küçük `malloc/free` yerine O(1) bellek tahsisi ve tek hamlede `offset = 0` sıfırlama",
+          "whyItMatters": "Derleyiciler, oyun motorları ve HTTP istek işleyicileri saniyede milyonlarca küçük nesne tahsis eder; `malloc` kilitleme ve parçalanma (fragmentation) maliyeti Arena ile sıfıra iner.",
+          "mentalModel": "Arena tek büyük bir bloğu rezerve eder; her istekte `offset` ileri kaydırılır (O(1) pointer bump). İstek veya kare (frame) bittiğinde tekil `free` yerine `arena->offset = 0` ile tüm tahsisat O(1) sürede sıfırlanır.",
+          "steps": [
+            "`(offset + align - 1) & ~(align - 1)` bit maskesi ile adresi CPU'nun gerektirdiği hizaya (ör. 8 veya 16 byte) yuvarlayın ve kapasite taşmasını kontrol edin.",
+            "`buf + aligned` adresini döndürün ve `offset` değerini sadece ileri kaydırın."
+          ],
+          "whenToUse": "Ayrıştırıcı (parser) AST düğümleri, oyun karesi verileri ve HTTP istek başına geçici tamponlar için idealdir.",
+          "pitfalls": [
+            "`align` değeri mutlaka 2'nin tam kuvveti olmalıdır; ayrıca bireysel nesneler yaşam ortasında erken serbest bırakılamaz."
+          ]
+        },
+        "en": {
+          "title": "Arena (Bump) Allocator & Power-of-2 Alignment",
+          "subtitle": "Replacing thousands of `malloc/free` calls with O(1) pointer-bump allocation and bulk reset",
+          "whyItMatters": "Compilers, game engines, and web request handlers allocate bursts of scratch objects that die together. Arena allocation eliminates heap fragmentation and allocator lock contention.",
+          "mentalModel": "An arena slices sub-buffers linearly out of one contiguous backing block; freeing the entire request lifecycle takes a single `offset = 0` write.",
+          "steps": [
+            "Align `offset` upward to a power-of-2 boundary using `(offset + mask) & ~mask` and check bounds against `cap`.",
+            "Return `buf + aligned` and bump `offset` forward in O(1) instructions."
+          ],
+          "pitfalls": [
+            "Assumes `align` is a power of two; also unsuitable when individual allocations have wildly different lifetimes and must be freed piecemeal."
+          ],
+          "whenToUse": "Ideal for AST nodes during parsing, per-frame game data, and per-HTTP-request scratch buffers."
+        }
+      }
+    },
+    {
+      "id": "cpp-jthread-scoped-lock",
+      "lang": "cpp",
+      "category": "concurrency",
+      "level": "advanced",
+      "code": "#include <mutex>\n#include <thread>\nstruct Account { std::mutex mu; int balance = 100; };\n\nvoid transfer(Account &from, Account &to, int amount) {\n    // Locks both mutexes in deadlock-free global order automatically\n    std::scoped_lock guard(from.mu, to.mu);\n    from.balance -= amount;\n    to.balance += amount;\n} // Automatic RAII unlock here\n// std::jthread auto-joins on scope exit + supports cooperative stop_token",
+      "stepLines": [
+        [
+          7,
+          7
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          10,
+          10
+        ]
+      ],
+      "i18n": {
+        "tr": {
+          "title": "Modern C++ Eşzamanlılığı: `std::scoped_lock` & `std::jthread`",
+          "subtitle": "Deadlock önleyici çoklu kilit edinimi ve C++20 ile sızdırmayan otomatik `join`",
+          "whyItMatters": "Thread 1 önce A sonra B'yi, Thread 2 önce B sonra A'yı kilitlerse klasik Deadlock oluşur; eski `std::thread` ise `join()` unutulduğunda programı `std::terminate` ile çökertir.",
+          "mentalModel": "`std::scoped_lock(m1, m2)` deadlock-avoidance algoritmasıyla tüm kilitleri aynı anda/sıralı alır ve kapsam çıkışında açar. C++20 `std::jthread` ise destructor'ında otomatik `request_stop()` + `join()` yaparak thread sızıntısını önler.",
+          "steps": [
+            "`std::scoped_lock guard(from.mu, to.mu)` her iki hesabın mutex'ini deadlock riski olmadan aynı anda kilitler.",
+            "Bakiye transferi kilit altında güvenle gerçekleştirilir.",
+            "Fonksiyon biterken RAII gereği `guard` yok olur ve her iki kilit deterministik açılır."
+          ],
+          "pitfalls": [
+            "`std::mutex`'i manuel `.lock()` ile kilitlemek exception durumunda kilitli bırakır; daima `scoped_lock` veya `unique_lock` kullanın."
+          ],
+          "whenToUse": "Aynı anda iki veya daha fazla bağımsız kaynağı kilitlerken (transfer, graf kenarı güncelleme) ve worker yaşam döngülerinde kullanın."
+        },
+        "en": {
+          "title": "Modern C++ Concurrency: `std::scoped_lock` & `std::jthread`",
+          "subtitle": "Deadlock-free multi-mutex locking and C++20 RAII joining with `stop_token`",
+          "whyItMatters": "Acquiring multiple locks in inconsistent orders causes deadlocks, while forgetting `.join()` on pre-C++20 `std::thread` triggers `std::terminate()` crashes.",
+          "mentalModel": "`std::scoped_lock(m1, m2)` applies deadlock-avoidance across arbitrary mutexes atomically under RAII. C++20 `std::jthread` automatically signals stop and joins on destruction.",
+          "steps": [
+            "Pass all required mutexes to a single `std::scoped_lock` so lock acquisition cannot deadlock regardless of argument order (`transfer(A, B)` vs `transfer(B, A)`).",
+            "Mutate protected balances safely inside the critical section.",
+            "Scope exit unlocks both mutexes automatically even if exceptions unwind the stack."
+          ],
+          "pitfalls": [
+            "Calling raw `.lock()`/`.unlock()` fails exception safety; always wrap locks in RAII guards."
+          ],
+          "whenToUse": "Use whenever locking two or more independent resources simultaneously (`transfer`, graph edge updates) or managing worker thread lifecycles."
+        }
+      }
+    },
+    {
+      "id": "cpp-atomic-false-sharing",
+      "lang": "cpp",
+      "category": "atomics",
+      "level": "expert",
+      "code": "#include <atomic>\nstruct alignas(64) PaddedCounter {\n    std::atomic<long> count{0}; // Isolated onto its own 64-byte L1 cache line\n};\n\nvoid updateMax(std::atomic<int> &best, int candidate) {\n    int prev = best.load(std::memory_order_relaxed);\n    while (prev < candidate && !best.compare_exchange_weak(prev, candidate)) {}\n}",
+      "stepLines": [
+        [
+          2,
+          4
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "i18n": {
+        "tr": {
+          "title": "C++ `std::atomic`, CAS Döngüsü ve `alignas(64)` False Sharing Önleme",
+          "subtitle": "İki farklı çekirdek farklı atomik değişkenleri yazarken neden L1 Cache birbirini 10x yavaşlatır?",
+          "whyItMatters": "İki `atomic<long>` aynı 64-byte cache line içine yan yana düşerse, farklı çekirdekler farklı değişkenleri yazsa bile cache coherence protokolü (MESI) tüm hattı sürekli geçersiz kılar (False Sharing).",
+          "mentalModel": "`alignas(64)` her çekirdeğin sayacını ayrı bir CPU cache satırına izole ederek ping-pong gecikmesini kaldırır. `compare_exchange_weak` başarısız olduğunda `prev` değişkenini otomatik olarak güncel değerle günceller.",
+          "steps": [
+            "`alignas(64)` ile sık güncellenen atomik sayaçlar ayrı L1 önbellek satırlarına yerleştirilir.",
+            "`compare_exchange_weak(prev, candidate)` başarılı olana (veya daha büyük başka değer yazılınca) kadar dönen lock-free CAS döngüsü kurulur."
+          ],
+          "pitfalls": [
+            "`compare_exchange_weak` ARM gibi mimarilerde sahte başarısızlık (spurious failure) verebilir; bu yüzden tek `if` değil mutlaka `while` döngüsü içinde kullanılmalıdır."
+          ],
+          "whenToUse": "Yüksek frekanslı çok çekirdekli sayaçlar, lock-free istatistik dizileri ve eşzamanlı CAS durum güncellemeleri için kritik önemdedir."
+        },
+        "en": {
+          "title": "C++ `std::atomic`, Weak CAS & Preventing False Sharing (`alignas(64)`)",
+          "subtitle": "Eliminating 10x cache-line ping-pong across CPU cores and writing clean CAS loops",
+          "whyItMatters": "Even with zero locks and distinct variables, adjacent atomics sharing a 64-byte L1 cache line force cores to invalidate each other's caches (False Sharing).",
+          "mentalModel": "`alignas(64)` (or `std::hardware_destructive_interference_size`) isolates hot per-thread counters onto separate cache lines. Meanwhile `compare_exchange_weak` automatically reloads `prev` on contention for concise CAS loops.",
+          "steps": [
+            "Pad per-thread hot counters with `alignas(64)` so neighboring cores write without cache-coherency traffic.",
+            "Spin in a `while` loop with `compare_exchange_weak`—updating `prev` automatically whenever another thread wins the race."
+          ],
+          "pitfalls": [
+            "Because `compare_exchange_weak` can fail spuriously on LL/SC architectures (ARM), never place it inside a one-shot `if`; always loop."
+          ],
+          "whenToUse": "Essential for high-frequency multi-core counters, lock-free statistics arrays, and concurrent CAS state updates."
+        }
+      }
+    },
+    {
+      "id": "cpp-perfect-forwarding-concepts",
+      "lang": "cpp",
+      "category": "architecture",
+      "level": "advanced",
+      "code": "#include <concepts>\n#include <utility>\n#include <vector>\n\ntemplate <typename T>\nconcept Numeric = std::integral<T> || std::floating_point<T>;\n\ntemplate <typename Vec, typename Arg>\nvoid appendForwarded(Vec &v, Arg &&arg) {\n    v.emplace_back(std::forward<Arg>(arg)); // Preserves lvalue copy vs rvalue move!\n}",
+      "stepLines": [
+        [
+          5,
+          6
+        ],
+        [
+          8,
+          11
+        ]
+      ],
+      "i18n": {
+        "tr": {
+          "title": "Perfect Forwarding (`std::forward`) ve C++20 Concepts",
+          "subtitle": "Okunaklı şablon kısıtları ve lvalue/rvalue kimliğini koruyan sıfır-kopya fabrika fonksiyonları",
+          "whyItMatters": "Klasik C++ template hataları sayfalarca karmaşık mesaj basardı. C++20 Concepts tip kontratını arayüz seviyesinde doğrular; `std::forward` ise gereksiz kopyaları yok eder.",
+          "mentalModel": "Template bağlamında `Arg &&` bir evrensel (forwarding) referanstır: gelen argüman lvalue ise kopyalar, geçici rvalue ise taşır (move). `concept` ise tip gereksinimini netleştirir.",
+          "steps": [
+            "`concept Numeric` ile yalnızca tamsayı veya ondalık sayı tiplerinin kabul edileceği açıkça tanımlanır.",
+            "`std::forward<Arg>(arg)` çağrısı `arg`'ın orijinal değer kategorisini koruyarak `emplace_back` içine aktarır."
+          ],
+          "whenToUse": "Genel amaçlı fabrika yardımcılarında (make_unique benzeri sarmalayıcılar) ve yeniden kullanılabilir algoritma kütüphanelerinde kullanın.",
+          "pitfalls": [
+            "Sabit tipli fonksiyonlarda (`void f(Widget &&w)`) yazılan `&&` forwarding reference DEĞİLDİR, yalnızca rvalue kabul eder ve içeride `std::move` gerektirir."
+          ]
+        },
+        "en": {
+          "title": "Perfect Forwarding (`std::forward`) & C++20 Concepts",
+          "subtitle": "Zero-overhead generic wrappers preserving value categories and clear compile-time contracts",
+          "whyItMatters": "Before C++20, unconstrained templates emitted unreadable error novels; Concepts validate contracts upfront while `std::forward` eliminates redundant copies in generic wrappers.",
+          "mentalModel": "Inside a deduced `template<typename T>`, `T&&` acts as a forwarding reference: `std::forward<T>(x)` preserves lvalues as copies and rvalues as O(1) moves.",
+          "steps": [
+            "Define semantic type constraints cleanly with C++20 `concept` declarations.",
+            "Forward generic arguments via `std::forward<Arg>(arg)` directly into `emplace_back`."
+          ],
+          "pitfalls": [
+            "`&&` on a non-deduced concrete type is an rvalue reference, not a forwarding reference—only apply `std::forward` to deduced template parameters."
+          ],
+          "whenToUse": "Use in generic factory helpers (`make_unique`-style wrappers) and reusable algorithm libraries."
+        }
+      }
+    },
+    {
+      "id": "python-gil-mp-futures",
+      "lang": "python",
+      "category": "concurrency",
+      "level": "intermediate",
+      "code": "from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor\n\ndef fetch_io(url): return len(url)\ndef crunch_cpu(n): return sum(i * i for i in range(n))\n\n# I/O-bound: Threads release GIL while waiting on network/disk\nwith ThreadPoolExecutor(max_workers=8) as io_pool:\n    sizes = list(io_pool.map(fetch_io, ['a', 'b']))\n\n# CPU-bound: Separate processes bypass the GIL across cores (use under __main__)",
+      "stepLines": [
+        [
+          6,
+          8
+        ],
+        [
+          10,
+          10
+        ]
+      ],
+      "i18n": {
+        "tr": {
+          "title": "Python GIL: `ThreadPoolExecutor` vs `ProcessPoolExecutor`",
+          "subtitle": "Neden saf Python thread'leri CPU-ağır hesapları hızlandırmaz ve ne zaman `multiprocessing` gerekir?",
+          "whyItMatters": "CPython'da Global Interpreter Lock (GIL) aynı anda yalnızca tek bir thread'in Python bytecode çalıştırmasına izin verir; yanlış havuz seçimi programı hızlandırmak yerine yavaşlatabilir.",
+          "mentalModel": "Ağ veya disk bekleyen I/O görevlerinde thread'ler GIL'i bırakır (`ThreadPoolExecutor` idealdir). Saf Python döngülerinde gerçek çok çekirdekli paralellik için ayrı bellek uzaylı `ProcessPoolExecutor` (veya C/NumPy/Python 3.13+ free-threaded yapılar) kullanılır.",
+          "steps": [
+            "Ağ/dosya bekleyen I/O işlerinde hafif `ThreadPoolExecutor` paralel bekleme sağlar.",
+            "Yoğun matematiksel CPU döngülerinde `ProcessPoolExecutor` her çekirdeğe ayrı Python yorumlayıcısı açarak GIL'i aşar."
+          ],
+          "whenToUse": "Bloke edici geleneksel I/O kütüphaneleri için ThreadPoolExecutor, saf Python CPU paralelliği için ProcessPoolExecutor kullanın.",
+          "pitfalls": [
+            "Windows/macOS'ta `ProcessPoolExecutor` çağrısını `if __name__ == '__main__':` korumasının dışına koymak sonsuz process doğurma döngüsüne (freeze) yol açar."
+          ]
+        },
+        "en": {
+          "title": "Python GIL: `ThreadPoolExecutor` vs `ProcessPoolExecutor`",
+          "subtitle": "Understanding why CPython threads parallelize I/O—but need Processes or native extensions for CPU work",
+          "whyItMatters": "CPython's Global Interpreter Lock (GIL) allows only one thread to execute Python bytecode at a time per process; picking the wrong concurrency model hurts performance.",
+          "mentalModel": "Threads release the GIL during blocking OS syscalls (sockets, disk), making `ThreadPoolExecutor` effective for I/O. CPU-bound pure Python loops need separate processes (`ProcessPoolExecutor`), C extensions like NumPy, or experimental free-threaded Python.",
+          "steps": [
+            "Run concurrent I/O lookups through `ThreadPoolExecutor` with minimal memory overhead.",
+            "Offload CPU-heavy loops to `ProcessPoolExecutor` (guarded by `if __name__ == '__main__':`) to utilize all CPU cores."
+          ],
+          "pitfalls": [
+            "On Windows/macOS (`spawn`), launching `ProcessPoolExecutor` outside `if __name__ == '__main__':` recursively spawns processes until crash."
+          ],
+          "whenToUse": "Use `ThreadPoolExecutor` for blocking legacy I/O libraries and `ProcessPoolExecutor` for pure-Python CPU parallelism."
+        }
+      }
+    },
+    {
+      "id": "python-asyncio-taskgroup",
+      "lang": "python",
+      "category": "async-io",
+      "level": "advanced",
+      "code": "import asyncio\nimport time\n\nasync def bounded_call(sem, item):\n    async with sem: # Limits max concurrent tasks (backpressure)\n        await asyncio.to_thread(time.sleep, 0.01) # Offload blocking sync work\n        return item * 2\n\nasync def run_all(items):\n    sem = asyncio.Semaphore(10)\n    async with asyncio.TaskGroup() as tg:\n        tasks = [tg.create_task(bounded_call(sem, x)) for x in items]\n    return [t.result() for t in tasks]",
+      "stepLines": [
+        [
+          4,
+          7
+        ],
+        [
+          9,
+          13
+        ]
+      ],
+      "i18n": {
+        "tr": {
+          "title": "Python `asyncio`: `TaskGroup`, `Semaphore` ve Event Loop Bloklama Tuzağı",
+          "subtitle": "Tek thread'de binlerce eşzamanlı istek yönetme ve senkron bloklamayı `to_thread` ile izole etme",
+          "whyItMatters": "`asyncio` tek bir event loop üzerinde çalışır; herhangi bir coroutine içinde senkron `time.sleep()` veya blocking I/O çağırmak tüm uygulamadaki binlerce isteği tamamen dondurur!",
+          "mentalModel": "`asyncio.Semaphore(10)` aynı anda çalışan istek sayısını sınırlayarak karşı servisi korumaya alır. Python 3.11+ `TaskGroup` ise yapısal eşzamanlılık sağlar: görevlerden biri hata verirse diğerlerini otomatik iptal eder.",
+          "steps": [
+            "`async with sem` ile eşzamanlılık tavanı koyulur; senkron bloklayan kod doğrudan çağrılmak yerine `asyncio.to_thread` ile iş parçacığı havuzuna itilir.",
+            "`asyncio.TaskGroup()` kapsam çıkışında tüm görevlerin tamamlanmasını bekler ve hata yönetimini temiz toplar."
+          ],
+          "pitfalls": [
+            "`async def` içinde senkron `requests.get()` veya `time.sleep()` çağırmak event loop'u tamamen kilitler; `httpx`/`aiohttp` veya `asyncio.to_thread` kullanılmalıdır."
+          ],
+          "whenToUse": "Yüksek eşzamanlı ağ istemcileri, FastAPI/aiohttp servisleri ve hız sınırlı API toplayıcıları için tercih edilir."
+        },
+        "en": {
+          "title": "Python `asyncio`: `TaskGroup`, `Semaphore` & Loop Blocking",
+          "subtitle": "Structured concurrency with bounded parallelism and offloading blocking calls via `to_thread`",
+          "whyItMatters": "An `asyncio` event loop runs on a single OS thread—one synchronous `time.sleep()` or blocking library call freezes every active request concurrently.",
+          "mentalModel": "`TaskGroup` enforces structured concurrency (auto-cancelling siblings if one fails), `Semaphore` caps in-flight concurrency, and `asyncio.to_thread` safely bridges synchronous libraries.",
+          "steps": [
+            "Cap concurrency with `asyncio.Semaphore` and offload legacy blocking calls into a thread pool with `asyncio.to_thread`.",
+            "Await all child tasks cleanly inside `asyncio.TaskGroup()` so orphaned background tasks cannot leak."
+          ],
+          "pitfalls": [
+            "Never call blocking `requests.get()` or `time.sleep()` directly inside an `async def` coroutine."
+          ],
+          "whenToUse": "Preferred for high-concurrency network clients, async FastAPI/aiohttp services, and rate-limited API crawlers."
+        }
+      }
+    },
+    {
+      "id": "python-queue-lock-safety",
+      "lang": "python",
+      "category": "memory-systems",
+      "level": "intermediate",
+      "code": "import queue\nimport threading\n\ndef worker(jobs: queue.Queue, results: list, lock: threading.Lock):\n    while True:\n        item = jobs.get() # Thread-safe blocking pop\n        try:\n            if item is None: break # Sentinel shutdown signal\n            with lock: results.append(item * item)\n        finally:\n            jobs.task_done()",
+      "stepLines": [
+        [
+          6,
+          8
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "i18n": {
+        "tr": {
+          "title": "Thread-Safe Üretici-Tüketici (`queue.Queue` & Sentinel Kapanışı)",
+          "subtitle": "Dahili kilitli `queue.Queue`, geri basınç (`maxsize`) ve temiz kapatma (`sentinel`) kalıbı",
+          "whyItMatters": "Çoklu thread'lerin aynı listeye eşzamanlı ekleme/çıkarma yapması ve kapanış sinyali eksikliği sonsuza dek asılı kalan worker thread'lere sebep olur.",
+          "mentalModel": "`queue.Queue` içinde kilitler ve condition variable'lar hazırdır; `maxsize` verildiğinde kuyruk dolunca üreticiyi uyutarak RAM taşmasını engeller (backpressure).",
+          "steps": [
+            "`jobs.get()` kuyruk boşsa CPU yakmadan bekler; `None` sentinel nesnesi alındığında worker döngüden temizce çıkar.",
+            "`with lock:` paylaşılan çıktı listesini korur; `finally: jobs.task_done()` ise `jobs.join()` çağrısının kilitlenmesini önler."
+          ],
+          "pitfalls": [
+            "`jobs.get()` sonrası hata çıksa bile `task_done()` çağrılmazsa üreticinin `jobs.join()` satırı sonsuza dek takılır."
+          ],
+          "whenToUse": "Sınırlı kuyruk ve temiz kapatma gerektiren çoklu thread tabanlı Python üretici-tüketici hatlarında kullanın."
+        },
+        "en": {
+          "title": "Thread-Safe Producer-Consumer (`queue.Queue` & Sentinel Pattern)",
+          "subtitle": "Built-in locking queues, `maxsize` backpressure, and graceful shutdown sentinels",
+          "whyItMatters": "Ad-hoc shared lists between worker threads risk race conditions and hung shutdowns if tasks throw exceptions without acknowledging completion.",
+          "mentalModel": "`queue.Queue` bundles internal locks and condition waits; passing `maxsize` provides automatic backpressure when consumers lag behind producers.",
+          "steps": [
+            "Pull work via blocking `jobs.get()` and exit cleanly upon encountering the `None` shutdown sentinel.",
+            "Guard shared aggregations with `with lock:` and always invoke `jobs.task_done()` inside `finally`."
+          ],
+          "pitfalls": [
+            "Skipping `task_done()` when an exception breaks the loop causes `jobs.join()` to block forever."
+          ],
+          "whenToUse": "Use for background worker pipelines in multithreaded Python services requiring bounded queues."
+        }
+      }
+    },
+    {
+      "id": "js-event-loop-microtasks",
+      "lang": "javascript",
+      "category": "async-io",
+      "level": "advanced",
+      "code": "async function fetchWithTimeout(tasks, ms = 1500) {\n    const ctrl = new AbortController();\n    const timer = setTimeout(() => ctrl.abort(), ms);\n    try {\n        return await Promise.allSettled(tasks.map((fn) => fn(ctrl.signal)));\n    } finally {\n        clearTimeout(timer);\n    }\n}",
+      "stepLines": [
+        [
+          2,
+          3
+        ],
+        [
+          5,
+          8
+        ]
+      ],
+      "i18n": {
+        "tr": {
+          "title": "JS Event Loop, `Promise.allSettled` ve `AbortController` Zaman Aşımı",
+          "subtitle": "Tek bir başarısız isteğin tüm grubu çökertmesini önleme ve kaynak sızıntısız iptal",
+          "whyItMatters": "`Promise.all` bir istek reddedildiği anda diğer sonuçları çöpe atar; ayrıca zaman aşımına uğrayan `fetch` çağrısı iptal edilmezse arka planda bağlantı tüketmeye devam eder.",
+          "mentalModel": "`AbortController` tüm alt işlemlere ortak bir `signal` geçirir; süre dolunca tek `.abort()` hepsini uyarır. `Promise.allSettled` ise her görevin başarı/hata raporunu kayıpsız toplar.",
+          "steps": [
+            "Ortak `AbortController` ve zaman aşımı timer'ı kurulur.",
+            "`Promise.allSettled` tüm görevlerin sonucunu `{status: 'fulfilled'|'rejected'}` olarak toplar ve `finally` içinde `clearTimeout` timer sızıntısını önler."
+          ],
+          "pitfalls": [
+            "İstek zamanından önce bitse bile `clearTimeout` çağrılmaması sunucu/tarayıcı ortamında gereksiz açık timer tutar."
+          ],
+          "whenToUse": "Katı gecikme bütçeli kontrol panelleri veya birden çok isteğe bağlı servisten veri toplayan API geçitlerinde kullanın."
+        },
+        "en": {
+          "title": "JS Event Loop, `Promise.allSettled` & `AbortController`",
+          "subtitle": "Resilient parallel fan-out that collects partial results and cancels timed-out tasks cleanly",
+          "whyItMatters": "`Promise.all` fails fast and discards other completed results if any single request rejects, while uncancelled timeouts keep sockets open silently.",
+          "mentalModel": "`AbortController` propagates cancellation signals across downstream tasks, while `Promise.allSettled` inspects every outcome without short-circuiting.",
+          "steps": [
+            "Create a shared `AbortController` backed by a timeout guard.",
+            "Await `Promise.allSettled` for partial resilience and clear the timer inside `finally` so no dangling timer leaks."
+          ],
+          "pitfalls": [
+            "Forgetting `clearTimeout` inside `finally` leaves orphan timers active in memory after fast completions."
+          ],
+          "whenToUse": "Use for dashboards or API gateways aggregating multiple optional upstreams with strict latency budgets."
+        }
+      }
+    },
+    {
+      "id": "js-workers-sharedarraybuffer-atomics",
+      "lang": "javascript",
+      "category": "atomics",
+      "level": "expert",
+      "code": "// Shared binary buffer passed to Web Workers / Node worker_threads\nfunction lockFreeIncrement(sharedInt32View, idx) {\n    // Hardware atomic add: never loses increments across parallel Workers!\n    const oldVal = Atomics.add(sharedInt32View, idx, 1);\n    Atomics.notify(sharedInt32View, idx, 1); // Wake one waiting worker\n    return oldVal;\n}",
+      "stepLines": [
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "i18n": {
+        "tr": {
+          "title": "JS Multithreading: Web Workers, `SharedArrayBuffer` & `Atomics`",
+          "subtitle": "JavaScript'in tek thread sınırını aşarak çekirdekler arası kopyasız atomik bellek paylaşımı",
+          "whyItMatters": "Normalde Worker'lar mesajları `postMessage` ile kopyalar. Görüntü işleme, WASM veya yüksek frekanslı oyun fiziği için sıfır kopyalı ortak bellek ve `Atomics` gereklidir.",
+          "mentalModel": "`SharedArrayBuffer` aynı RAM sayfasını birden çok Worker'a bağlar. `view[idx]++` yarış durumu üretirken `Atomics.add`, `Atomics.compareExchange` ve `Atomics.wait/notify` gerçek thread-safe atomiklik sunar.",
+          "steps": [
+            "`Atomics.add(view, idx, 1)` paralel Worker çekirdekleri arasında tek bir atomik artış yapar (lost update imkansızdır).",
+            "`Atomics.notify` ise bu indekste `Atomics.wait` ile uyuyan Worker thread'ini uyandırır."
+          ],
+          "pitfalls": [
+            "Ana tarayıcı UI thread'inde `Atomics.wait()` çağırmak arayüzü donduracağı için `TypeError` fırlatır; `wait` yalnızca Worker içinde çalışır (ve tarayıcıda COOP/COEP başlıkları gerekir)."
+          ],
+          "whenToUse": "WebAssembly threadleri, çok çekirdekli worker havuzları ve kopyasız halkasal tamponlar için kullanın."
+        },
+        "en": {
+          "title": "JS Multithreading: Workers, `SharedArrayBuffer` & `Atomics`",
+          "subtitle": "True zero-copy multi-core memory sharing and hardware atomics in JavaScript",
+          "whyItMatters": "Passing large buffers via `postMessage` copies or transfers ownership. For WASM engines, real-time audio/video, or parallel compute, `SharedArrayBuffer` + `Atomics` unlocks multi-core JS.",
+          "mentalModel": "`SharedArrayBuffer` maps the same physical buffer across Workers/main threads, while `Atomics` exposes hardware CAS, atomic RMW, and futex-like `wait`/`notify` primitives.",
+          "steps": [
+            "`Atomics.add` executes an indivisible read-modify-write across parallel Worker threads without losing updates.",
+            "`Atomics.notify` wakes a sleeping worker waiting on that memory index."
+          ],
+          "pitfalls": [
+            "Calling blocking `Atomics.wait` on the browser main thread throws `TypeError`; browsers also require COOP/COEP security headers to expose `SharedArrayBuffer`."
+          ],
+          "whenToUse": "Use for WebAssembly threads, multi-core worker pools, and zero-copy shared ring buffers."
+        }
+      }
+    },
+    {
+      "id": "js-streams-backpressure",
+      "lang": "javascript",
+      "category": "architecture",
+      "level": "advanced",
+      "code": "async function countLinesStreaming(byteStream) {\n    const decoder = new TextDecoderStream();\n    let lines = 0;\n    let carry = '';\n    for await (const chunk of byteStream.pipeThrough(decoder)) {\n        const parts = (carry + chunk).split('\\n');\n        carry = parts.pop() || '';\n        lines += parts.length;\n    }\n    return carry ? lines + 1 : lines;\n}",
+      "stepLines": [
+        [
+          2,
+          5
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          10,
+          10
+        ]
+      ],
+      "i18n": {
+        "tr": {
+          "title": "Web Streams API, Async Iterators ve Backpressure",
+          "subtitle": "Gigabaytlık veriyi belleğe yüklemeden parça parça dönüştürme ve tüketici hızına uyum sağlama",
+          "whyItMatters": "Tüm dosyayı `await res.text()` ile belleğe almak büyük yüklemelerde tarayıcı sekmesini veya Node.js sunucusunu `Out of Memory` ile çökertir.",
+          "mentalModel": "`pipeThrough(new TextDecoderStream())` hem UTF-8 çok baytlı karakterlerin parça sınırında bölünmesini düzgün çözer hem de `for await...of` tüketici hazır olmadıkça üst akışı yavaşlatır (backpressure).",
+          "steps": [
+            "`TextDecoderStream` bayt akışını güvenli metin parçalarına dönüştürür ve `for await...of` ile akış sırayla çekilir.",
+            "Parça sınırında yarıda kesilen son satır `carry` değişkeninde bir sonraki parçaya aktarılır.",
+            "Akış tamamlandığında elde kalan son satır varsa toplama dahil edilir."
+          ],
+          "whenToUse": "Akışlı LLM yanıtları, dev CSV/NDJSON ayrıştırma ve bellek sınırlı edge worker servisleri için gereklidir.",
+          "pitfalls": [
+            "Ham `Uint8Array` parçalarını manuel `.decode(chunk)` ile çevirirken `{ stream: true }` bayrağını unutmak çok baytlı Türkçe/UTF-8 karakterleri bozar!"
+          ]
+        },
+        "en": {
+          "title": "JS Web Streams API, Async Iterators & Backpressure",
+          "subtitle": "Streaming multi-gigabyte payloads in O(chunk) RAM without breaking multi-byte UTF-8 boundaries",
+          "whyItMatters": "Buffering an entire network response via `await res.text()` blows memory limits on large exports or AI token streams.",
+          "mentalModel": "`TextDecoderStream` handles partial multi-byte UTF-8 sequences seamlessly across chunk splits, while `for await...of` pulls chunks only as fast as the consumer processes them (backpressure).",
+          "steps": [
+            "Pipe the raw byte stream through `TextDecoderStream` and consume chunks via `for await...of`.",
+            "Keep any trailing incomplete line fragment in `carry` until the next chunk arrives.",
+            "Count the final carried line once the stream closes."
+          ],
+          "pitfalls": [
+            "Decoding raw byte chunks manually without `{ stream: true }` corrupts split multi-byte UTF-8 characters."
+          ],
+          "whenToUse": "Essential for streaming LLM responses, large CSV/NDJSON parsing, and memory-bounded edge workers."
+        }
+      }
+    }
+  ]
+}

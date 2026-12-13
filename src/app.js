@@ -13,7 +13,13 @@
 
 import { createStore, SUPPORTED_PROG_LANGS } from './core/store.js';
 import { UI_STRINGS, t } from './core/i18n.js';
-import { CONCEPTS_CATALOG, loadConceptData, loadInterviewPrepData } from './core/loader.js';
+import {
+  CONCEPTS_CATALOG,
+  loadConceptData,
+  loadInterviewPrepData,
+  loadLanguageGuidesData,
+  loadAdvancedConceptsData
+} from './core/loader.js';
 import { appendHighlightedNodes, parseSkeletonLines } from './core/highlighter.js';
 import { validateBlankAnswer } from './core/normalizer.js';
 
@@ -26,6 +32,11 @@ let loadingToken = 0;
 /** Lazy-loaded Interview Prep dataset `{ topics, guide, questions }` */
 let interviewDataset = null;
 let interviewLoadToken = 0;
+
+/** Lazy-loaded Language Guides & Advanced Concepts datasets */
+let languageGuidesDataset = null;
+let advancedConceptsDataset = null;
+let advancedLoadToken = 0;
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -199,6 +210,12 @@ function syncTopbar() {
     topInterviewBtn.classList.toggle('active-nav-btn', view === 'interview');
   }
 
+  const topAdvancedBtn = document.getElementById('top-advanced-btn');
+  if (topAdvancedBtn) {
+    topAdvancedBtn.textContent = t(uiLang, 'navAdvanced');
+    topAdvancedBtn.classList.toggle('active-nav-btn', view === 'advanced');
+  }
+
   const btnTr = document.getElementById('btn-lang-tr');
   const btnEn = document.getElementById('btn-lang-en');
   btnTr.classList.toggle('active', uiLang === 'tr');
@@ -244,7 +261,17 @@ function renderMenuView(container) {
 
   // Step 1: Primary Programming Language Selection (Square -> Expanded Rectangle)
   const secLang = el('section', { className: 'menu-section' });
+  const langHeadingRow = el('div', { className: 'section-heading-row' });
   const langHeading = el('h2', { className: 'section-heading' });
+  const langGuideBtn = el('button', {
+    className: 'contextual-guide-btn',
+    attrs: { type: 'button', id: 'menu-lang-guide-btn' }
+  });
+  langGuideBtn.addEventListener('click', () => {
+    store.openAdvanced('lang-guide', store.getState().primaryProgLang);
+  });
+  langHeadingRow.append(langHeading, langGuideBtn);
+
   const langRow = el('div', { className: 'expand-tile-row' });
   const langTiles = {};
 
@@ -268,7 +295,7 @@ function renderMenuView(container) {
     langRow.appendChild(tile);
     langTiles[pl] = { tile, tag, desc };
   }
-  secLang.append(langHeading, langRow);
+  secLang.append(langHeadingRow, langRow);
   container.appendChild(secLang);
 
   // Step 2: Study Mode Selection (Compact Tile -> Expanded Rectangle)
@@ -368,8 +395,10 @@ function renderMenuView(container) {
   secConcepts.append(conceptsHeading, conceptsGrid);
   container.appendChild(secConcepts);
 
-  // Interview Prep Entry Banner
-  const secInterview = el('section', { className: 'menu-section' });
+  // Interview Prep & Language/Advanced Programming Entry Cards
+  const secHubs = el('section', { className: 'menu-section' });
+  const hubGrid = el('div', { className: 'menu-hub-grid' });
+
   const interviewBanner = el('div', { className: 'menu-interview-card' });
   const interviewMeta = el('div', { className: 'menu-interview-copy' });
   const interviewBadge = el('span', { className: 'hero-badge' });
@@ -384,15 +413,35 @@ function renderMenuView(container) {
   interviewCta.addEventListener('click', () => {
     store.openInterview('quiz');
   });
-
   interviewBanner.append(interviewMeta, interviewCta);
-  secInterview.appendChild(interviewBanner);
-  container.appendChild(secInterview);
+
+  const advBanner = el('div', { className: 'menu-interview-card' });
+  const advMeta = el('div', { className: 'menu-interview-copy' });
+  const advBadge = el('span', { className: 'hero-badge' });
+  const advTitle = el('h2', { className: 'menu-interview-title' });
+  const advDesc = el('p', { className: 'menu-interview-desc' });
+  advMeta.append(advBadge, advTitle, advDesc);
+
+  const advCta = el('button', {
+    className: 'primary-btn menu-interview-cta',
+    attrs: { type: 'button', id: 'menu-advanced-cta-btn' }
+  });
+  advCta.addEventListener('click', () => {
+    store.openAdvanced('advanced-topics', store.getState().primaryProgLang, {
+      filterTopicsByLang: true
+    });
+  });
+  advBanner.append(advMeta, advCta);
+
+  hubGrid.append(interviewBanner, advBanner);
+  secHubs.appendChild(hubGrid);
+  container.appendChild(secHubs);
 
   liveMenuRefs = {
     heroBadge,
     heroTitle,
     langHeading,
+    langGuideBtn,
     langTiles,
     modeHeading,
     modeTiles,
@@ -401,7 +450,11 @@ function renderMenuView(container) {
     interviewBadge,
     interviewTitle,
     interviewDesc,
-    interviewCta
+    interviewCta,
+    advBadge,
+    advTitle,
+    advDesc,
+    advCta
   };
 
   syncMenuInPlace();
@@ -417,6 +470,11 @@ function syncMenuInPlace() {
   liveMenuRefs.heroBadge.textContent = t(uiLang, 'menuHeroBadge');
   liveMenuRefs.heroTitle.textContent = t(uiLang, 'menuHeroTitle');
   liveMenuRefs.langHeading.textContent = t(uiLang, 'step1ProgLang');
+  if (liveMenuRefs.langGuideBtn) {
+    liveMenuRefs.langGuideBtn.textContent = t(uiLang, 'menuLangGuideLink', {
+      lang: UI_STRINGS[uiLang].langNames[primaryProgLang]
+    });
+  }
   liveMenuRefs.modeHeading.textContent = t(uiLang, 'step2Mode');
   liveMenuRefs.conceptsHeading.textContent = t(uiLang, 'step3Concept');
 
@@ -468,6 +526,12 @@ function syncMenuInPlace() {
     liveMenuRefs.interviewTitle.textContent = t(uiLang, 'menuInterviewTitle');
     liveMenuRefs.interviewDesc.textContent = t(uiLang, 'menuInterviewDesc');
     liveMenuRefs.interviewCta.textContent = t(uiLang, 'menuInterviewCta');
+  }
+  if (liveMenuRefs.advBadge) {
+    liveMenuRefs.advBadge.textContent = t(uiLang, 'menuAdvancedBadge');
+    liveMenuRefs.advTitle.textContent = t(uiLang, 'menuAdvancedTitle');
+    liveMenuRefs.advDesc.textContent = t(uiLang, 'menuAdvancedDesc');
+    liveMenuRefs.advCta.textContent = t(uiLang, 'menuAdvancedCta');
   }
 }
 
@@ -1778,6 +1842,511 @@ function buildInterviewGuideSection(uiLang, activeFilter) {
 }
 
 /**
+ * Lazy-loads Language Guides + Advanced Concepts datasets in parallel and renders the view.
+ * @param {HTMLElement} container
+ */
+async function ensureAdvancedDataAndRender(container) {
+  liveStudyRefs = null;
+  liveMenuRefs = null;
+
+  if (languageGuidesDataset && advancedConceptsDataset) {
+    renderAdvancedView(container);
+    return;
+  }
+
+  const state = store.getState();
+  container.replaceChildren(
+    el('div', { className: 'workspace-panel', text: t(state.uiLang, 'loadingAdvanced') })
+  );
+
+  const myToken = ++advancedLoadToken;
+  try {
+    const [guidesData, advData] = await Promise.all([
+      loadLanguageGuidesData(),
+      loadAdvancedConceptsData()
+    ]);
+    if (myToken !== advancedLoadToken) return;
+    languageGuidesDataset = guidesData;
+    advancedConceptsDataset = advData;
+    renderAdvancedView(container);
+  } catch (err) {
+    if (myToken !== advancedLoadToken) return;
+    container.replaceChildren(
+      el('div', {
+        className: 'workspace-panel',
+        text: `${t(state.uiLang, 'loadError')} (${err.message})`
+      })
+    );
+  }
+}
+
+/**
+ * Resolves a localized category name for the Advanced Topics browser.
+ * @param {string} categoryId
+ * @param {'tr'|'en'} uiLang
+ * @returns {string}
+ */
+function getAdvancedCategoryLabel(categoryId, uiLang) {
+  const cat = advancedConceptsDataset?.categories?.find((c) => c.id === categoryId);
+  return cat?.i18n?.[uiLang] || categoryId;
+}
+
+/**
+ * Renders the Language-Specific Guides & Advanced Programming Concepts view.
+ * @param {HTMLElement} container
+ */
+function renderAdvancedView(container) {
+  if (!languageGuidesDataset || !advancedConceptsDataset) return;
+
+  const state = store.getState();
+  const { uiLang, advanced } = state;
+
+  container.replaceChildren();
+  const shell = el('div', { className: 'interview-shell advanced-shell' });
+
+  const header = el('section', { className: 'interview-header' });
+  const headerCopy = el('div', { className: 'interview-header-copy' });
+  headerCopy.append(
+    el('span', { className: 'hero-badge', text: t(uiLang, 'advHeroBadge') }),
+    el('h1', { className: 'interview-title', text: t(uiLang, 'advHeroTitle') })
+  );
+
+  const tabs = el('div', { className: 'interview-tabs', attrs: { role: 'tablist' } });
+  const langGuideTab = el('button', {
+    className: `interview-tab-btn${advanced.subTab === 'lang-guide' ? ' active' : ''}`,
+    text: t(uiLang, 'advTabLangGuide'),
+    attrs: {
+      type: 'button',
+      id: 'adv-tab-lang-guide',
+      role: 'tab',
+      'aria-selected': String(advanced.subTab === 'lang-guide')
+    }
+  });
+  langGuideTab.addEventListener('click', () => store.setAdvancedSubTab('lang-guide'));
+
+  const advTopicsTab = el('button', {
+    className: `interview-tab-btn${advanced.subTab === 'advanced-topics' ? ' active' : ''}`,
+    text: t(uiLang, 'advTabAdvancedTopics'),
+    attrs: {
+      type: 'button',
+      id: 'adv-tab-topics',
+      role: 'tab',
+      'aria-selected': String(advanced.subTab === 'advanced-topics')
+    }
+  });
+  advTopicsTab.addEventListener('click', () => store.setAdvancedSubTab('advanced-topics'));
+
+  tabs.append(langGuideTab, advTopicsTab);
+  header.append(headerCopy, tabs);
+  shell.appendChild(header);
+
+  if (advanced.subTab === 'advanced-topics') {
+    shell.appendChild(buildAdvancedTopicsSection(uiLang, advanced));
+  } else {
+    shell.appendChild(buildLanguageGuideSection(uiLang, advanced.lang));
+  }
+
+  container.appendChild(shell);
+}
+
+/**
+ * Builds the Per-Language Deep-Dive section showing architecture specs + idiomatic feature cards.
+ * @param {'tr'|'en'} uiLang
+ * @param {'c'|'cpp'|'java'|'python'|'javascript'} activeLang
+ * @returns {HTMLElement}
+ */
+function buildLanguageGuideSection(uiLang, activeLang) {
+  const wrap = el('section', { className: 'lang-guide-section' });
+  const chosenLang = languageGuidesDataset.languages?.[activeLang] ? activeLang : 'c';
+  const langData = languageGuidesDataset.languages[chosenLang];
+  const langDisplayName = UI_STRINGS[uiLang].langNames[chosenLang];
+
+  // Language switcher row
+  const langRow = el('div', { className: 'guide-filter-row' });
+  for (const pl of SUPPORTED_PROG_LANGS) {
+    const btn = el('button', {
+      className: `guide-filter-pill${chosenLang === pl ? ' active' : ''}`,
+      text: UI_STRINGS[uiLang].langNames[pl],
+      attrs: { type: 'button', 'data-guide-lang': pl }
+    });
+    btn.addEventListener('click', () => store.setAdvancedLang(pl));
+    langRow.appendChild(btn);
+  }
+  wrap.appendChild(langRow);
+
+  // Runtime & Memory Overview card
+  const overviewCard = el('div', { className: 'workspace-panel lang-overview-card' });
+  const overviewTop = el('div', { className: 'lang-overview-top' });
+  const overviewTitle = el('h2', {
+    className: 'info-card-title',
+    text: `${langDisplayName} — ${t(uiLang, 'advTabLangGuide')}`
+  });
+  const jumpTopicsBtn = el('button', {
+    className: 'secondary-btn',
+    text: t(uiLang, 'advJumpTopicsForLang', { lang: langDisplayName }),
+    attrs: { type: 'button', id: 'lang-guide-jump-advanced-btn' }
+  });
+  jumpTopicsBtn.addEventListener('click', () => {
+    store.openAdvanced('advanced-topics', chosenLang, { filterTopicsByLang: true });
+  });
+  overviewTop.append(overviewTitle, jumpTopicsBtn);
+
+  const summaryP = el('p', {
+    className: 'info-summary',
+    text: langData.runtimeSummary[uiLang]
+  });
+
+  const specsGrid = el('div', { className: 'lang-specs-grid' });
+  const specDefs = [
+    { key: 'memoryModel', labelKey: 'advSpecMemory' },
+    { key: 'concurrencyModel', labelKey: 'advSpecConcurrency' },
+    { key: 'typingModel', labelKey: 'advSpecTyping' },
+    { key: 'compilationModel', labelKey: 'advSpecCompilation' }
+  ];
+  for (const sp of specDefs) {
+    const item = el('div', { className: 'lang-spec-item' });
+    item.append(
+      el('span', { className: 'guide-detail-label', text: t(uiLang, sp.labelKey) }),
+      el('p', { className: 'guide-detail-text', text: langData.specs[sp.key][uiLang] })
+    );
+    specsGrid.appendChild(item);
+  }
+
+  overviewCard.append(overviewTop, summaryP, specsGrid);
+  wrap.appendChild(overviewCard);
+
+  // Feature cards
+  const featuresGrid = el('div', { className: 'lang-features-grid' });
+  for (const feat of langData.features || []) {
+    const loc = feat.i18n[uiLang];
+    const card = el('article', {
+      className: 'lang-feature-card',
+      attrs: { 'data-feature-id': feat.id }
+    });
+
+    const head = el('div', { className: 'guide-card-head' });
+    head.append(
+      el('h3', { className: 'guide-card-title', text: loc.title }),
+      el('span', { className: 'badge badge-topic', text: loc.badge })
+    );
+
+    const summary = el('p', { className: 'guide-detail-text', text: loc.summary });
+    const codeWin = buildReadOnlyCodeWindow(feat.code, chosenLang, loc.badge);
+
+    const pointsBlock = el('div', { className: 'guide-detail-block' });
+    pointsBlock.appendChild(
+      el('span', { className: 'guide-detail-label', text: t(uiLang, 'advKeyPointsTitle') })
+    );
+    const ul = el('ul', { className: 'lang-feature-points' });
+    for (const pt of loc.keyPoints || []) {
+      ul.appendChild(el('li', { text: pt }));
+    }
+    pointsBlock.appendChild(ul);
+
+    const pitfallBlock = el('div', { className: 'guide-pitfall-block' });
+    pitfallBlock.append(
+      el('span', { className: 'guide-detail-label', text: t(uiLang, 'advPitfallTitle') }),
+      el('p', { className: 'guide-detail-text', text: loc.pitfall })
+    );
+
+    card.append(head, summary, codeWin.root, pointsBlock, pitfallBlock);
+    featuresGrid.appendChild(card);
+  }
+
+  wrap.appendChild(featuresGrid);
+  return wrap;
+}
+
+/**
+ * Builds the Advanced Programming & Systems Concepts browser or active topic deep-dive reader.
+ * @param {'tr'|'en'} uiLang
+ * @param {object} advancedState
+ * @returns {HTMLElement}
+ */
+function buildAdvancedTopicsSection(uiLang, advancedState) {
+  const wrap = el('section', { className: 'adv-topics-section' });
+  const allTopics = advancedConceptsDataset.topics || [];
+
+  if (advancedState.selectedTopicId) {
+    const activeTopic = allTopics.find((tp) => tp.id === advancedState.selectedTopicId);
+    if (activeTopic) {
+      return buildAdvancedTopicReader(uiLang, activeTopic, advancedState.activeStepIdx || 0);
+    }
+  }
+
+  // Language filter pills
+  const filterGroup = el('div', { className: 'adv-filter-group' });
+  const langFilterRow = el('div', { className: 'guide-filter-row' });
+  const allLangBtn = el('button', {
+    className: `guide-filter-pill${advancedState.topicLangFilter === 'all' ? ' active' : ''}`,
+    text: t(uiLang, 'advFilterAllLangs', { count: allTopics.length }),
+    attrs: { type: 'button', 'data-adv-lang-filter': 'all' }
+  });
+  allLangBtn.addEventListener('click', () => store.setAdvancedTopicLangFilter('all'));
+  langFilterRow.appendChild(allLangBtn);
+
+  for (const pl of SUPPORTED_PROG_LANGS) {
+    const pill = el('button', {
+      className: `guide-filter-pill${advancedState.topicLangFilter === pl ? ' active' : ''}`,
+      text: UI_STRINGS[uiLang].langNames[pl],
+      attrs: { type: 'button', 'data-adv-lang-filter': pl }
+    });
+    pill.addEventListener('click', () => store.setAdvancedTopicLangFilter(pl));
+    langFilterRow.appendChild(pill);
+  }
+
+  // Category filter pills
+  const catFilterRow = el('div', { className: 'guide-filter-row' });
+  const allCatBtn = el('button', {
+    className: `guide-filter-pill${advancedState.categoryFilter === 'all' ? ' active' : ''}`,
+    text: t(uiLang, 'advFilterAllCats'),
+    attrs: { type: 'button', 'data-adv-cat-filter': 'all' }
+  });
+  allCatBtn.addEventListener('click', () => store.setAdvancedCategoryFilter('all'));
+  catFilterRow.appendChild(allCatBtn);
+
+  for (const cat of advancedConceptsDataset.categories || []) {
+    const pill = el('button', {
+      className: `guide-filter-pill${advancedState.categoryFilter === cat.id ? ' active' : ''}`,
+      text: cat.i18n[uiLang],
+      attrs: { type: 'button', 'data-adv-cat-filter': cat.id }
+    });
+    pill.addEventListener('click', () => store.setAdvancedCategoryFilter(cat.id));
+    catFilterRow.appendChild(pill);
+  }
+
+  filterGroup.append(langFilterRow, catFilterRow);
+  wrap.appendChild(filterGroup);
+
+  const visibleTopics = allTopics.filter((tp) => {
+    const langOk =
+      advancedState.topicLangFilter === 'all' || tp.lang === advancedState.topicLangFilter;
+    const catOk =
+      advancedState.categoryFilter === 'all' || tp.category === advancedState.categoryFilter;
+    return langOk && catOk;
+  });
+
+  const grid = el('div', { className: 'adv-topic-grid' });
+  for (const topic of visibleTopics) {
+    const loc = topic.i18n[uiLang];
+    const card = el('article', {
+      className: 'adv-topic-card',
+      attrs: { 'data-adv-topic-id': topic.id }
+    });
+
+    const badges = el('div', { className: 'guide-meta-pills' });
+    const levelKey =
+      topic.level === 'expert'
+        ? 'advLevelExpert'
+        : topic.level === 'intermediate'
+          ? 'advLevelIntermediate'
+          : 'advLevelAdvanced';
+    badges.append(
+      el('span', {
+        className: 'badge badge-mono',
+        text: UI_STRINGS[uiLang].langNames[topic.lang] || topic.lang.toUpperCase()
+      }),
+      el('span', {
+        className: 'badge badge-topic',
+        text: getAdvancedCategoryLabel(topic.category, uiLang)
+      }),
+      el('span', {
+        className: `badge level-badge level-${topic.level}`,
+        text: t(uiLang, levelKey)
+      })
+    );
+
+    const title = el('h3', { className: 'guide-card-title', text: loc.title });
+    const subtitle = el('p', { className: 'adv-topic-subtitle', text: loc.subtitle });
+    const summary = el('p', { className: 'guide-detail-text', text: loc.whyItMatters });
+
+    const openBtn = el('button', {
+      className: 'primary-btn guide-practice-btn',
+      text: t(uiLang, 'advOpenModuleBtn'),
+      attrs: { type: 'button', 'data-open-topic': topic.id }
+    });
+    openBtn.addEventListener('click', () => store.selectAdvancedTopic(topic.id));
+
+    card.append(badges, title, subtitle, summary, openBtn);
+    grid.appendChild(card);
+  }
+
+  wrap.appendChild(grid);
+  return wrap;
+}
+
+/**
+ * Renders the full interactive Deep-Dive Reader for a chosen Advanced Topic, complete
+ * with translucent line spotlights and click-to-jump walkthrough steps.
+ * @param {'tr'|'en'} uiLang
+ * @param {object} topic
+ * @param {number} stepIdx
+ * @returns {HTMLElement}
+ */
+function buildAdvancedTopicReader(uiLang, topic, stepIdx) {
+  const loc = topic.i18n[uiLang];
+  const stepLines = topic.stepLines || [];
+  const totalSteps = Math.min(stepLines.length, loc.steps.length);
+  const boundedStep =
+    totalSteps > 0 ? Math.max(0, Math.min(totalSteps - 1, stepIdx)) : 0;
+
+  const reader = el('article', {
+    className: 'workspace-panel adv-reader-card',
+    attrs: { 'data-open-topic-id': topic.id }
+  });
+
+  const topRow = el('div', { className: 'adv-reader-top' });
+  const backBtn = el('button', {
+    className: 'secondary-btn',
+    text: t(uiLang, 'advBackToTopicsBtn'),
+    attrs: { type: 'button', id: 'adv-back-topics-btn' }
+  });
+  backBtn.addEventListener('click', () => store.selectAdvancedTopic(null));
+
+  const badges = el('div', { className: 'guide-meta-pills' });
+  const levelKey =
+    topic.level === 'expert'
+      ? 'advLevelExpert'
+      : topic.level === 'intermediate'
+        ? 'advLevelIntermediate'
+        : 'advLevelAdvanced';
+  badges.append(
+    el('span', {
+      className: 'badge badge-mono',
+      text: UI_STRINGS[uiLang].langNames[topic.lang] || topic.lang.toUpperCase()
+    }),
+    el('span', {
+      className: 'badge badge-topic',
+      text: getAdvancedCategoryLabel(topic.category, uiLang)
+    }),
+    el('span', {
+      className: `badge level-badge level-${topic.level}`,
+      text: t(uiLang, levelKey)
+    })
+  );
+  topRow.append(backBtn, badges);
+
+  const title = el('h2', { className: 'info-card-title', text: loc.title });
+  const subtitle = el('p', { className: 'adv-topic-subtitle', text: loc.subtitle });
+
+  const twoColIntro = el('div', { className: 'adv-reader-two-col' });
+  const whyBox = el('div', { className: 'lang-spec-item' });
+  whyBox.append(
+    el('span', { className: 'guide-detail-label', text: t(uiLang, 'advWhyItMattersTitle') }),
+    el('p', { className: 'guide-detail-text', text: loc.whyItMatters })
+  );
+  const mentalBox = el('div', { className: 'lang-spec-item' });
+  mentalBox.append(
+    el('span', { className: 'guide-detail-label', text: t(uiLang, 'advMentalModelTitle') }),
+    el('p', { className: 'guide-detail-text', text: loc.mentalModel })
+  );
+  twoColIntro.append(whyBox, mentalBox);
+
+  // Interactive Code Spotlight Walkthrough
+  const walkthroughSection = el('div', { className: 'adv-walkthrough-block' });
+  const walkHeader = el('div', { className: 'walkthrough-header' });
+  walkHeader.appendChild(
+    el('h3', { className: 'info-block-title', text: t(uiLang, 'advCodeWalkthroughTitle') })
+  );
+
+  if (totalSteps > 0) {
+    const controls = el('div', { className: 'walkthrough-controls' });
+    const prevStepBtn = el('button', {
+      className: 'step-nav-btn',
+      text: t(uiLang, 'prevStepBtn'),
+      attrs: { type: 'button' }
+    });
+    prevStepBtn.disabled = boundedStep === 0;
+    prevStepBtn.addEventListener('click', () => store.setAdvancedStepIdx(boundedStep - 1));
+
+    const counter = el('span', {
+      className: 'step-counter-pill',
+      text: t(uiLang, 'stepCounter', { current: boundedStep + 1, total: totalSteps })
+    });
+
+    const nextStepBtn = el('button', {
+      className: 'step-nav-btn',
+      text: t(uiLang, 'nextStepBtn'),
+      attrs: { type: 'button' }
+    });
+    nextStepBtn.disabled = boundedStep >= totalSteps - 1;
+    nextStepBtn.addEventListener('click', () => store.setAdvancedStepIdx(boundedStep + 1));
+
+    controls.append(prevStepBtn, counter, nextStepBtn);
+    walkHeader.appendChild(controls);
+  }
+
+  const walkGrid = el('div', { className: 'adv-walkthrough-grid' });
+  const codeWin = buildReadOnlyCodeWindow(topic.code, topic.lang, loc.title);
+
+  // Apply translucent spotlight to the active step's lines & let clicking lines jump steps
+  const activeRange = stepLines[boundedStep] || null;
+  codeWin.lineRows.forEach((row, idx) => {
+    const lineNum = idx + 1;
+    if (activeRange && lineNum >= activeRange[0] && lineNum <= activeRange[1]) {
+      row.classList.add('line-spotlight');
+    }
+    const matchingStep = stepLines.findIndex(
+      (r) => Array.isArray(r) && lineNum >= r[0] && lineNum <= r[1]
+    );
+    if (matchingStep >= 0) {
+      row.classList.add('line-clickable');
+      row.addEventListener('click', () => store.setAdvancedStepIdx(matchingStep));
+    }
+  });
+
+  const stepsList = el('div', { className: 'walkthrough-list' });
+  for (let i = 0; i < totalSteps; i += 1) {
+    const range = stepLines[i];
+    const stepCard = el('button', {
+      className: `walkthrough-step${i === boundedStep ? ' is-active' : ''}`,
+      attrs: { type: 'button', 'data-adv-step': String(i) }
+    });
+    const meta = el('div', { className: 'walkthrough-step-meta' });
+    meta.append(
+      el('span', { className: 'step-badge', text: t(uiLang, 'stepBadge', { num: i + 1 }) }),
+      el('span', {
+        className: 'step-line-pill',
+        text:
+          range[0] === range[1]
+            ? t(uiLang, 'lineSingle', { line: range[0] })
+            : t(uiLang, 'lineRange', { start: range[0], end: range[1] })
+      })
+    );
+    const glassBox = buildStepGlassCodeBox(codeWin.rawLines, range, topic.lang);
+    const desc = el('p', { className: 'walkthrough-step-desc', text: loc.steps[i] });
+    stepCard.append(meta, glassBox, desc);
+    stepCard.addEventListener('click', () => store.setAdvancedStepIdx(i));
+    stepsList.appendChild(stepCard);
+  }
+
+  walkGrid.append(codeWin.root, stepsList);
+  walkthroughSection.append(walkHeader, walkGrid);
+
+  // Bottom Pitfalls & When To Use
+  const bottomGrid = el('div', { className: 'adv-reader-two-col' });
+  const pitfallsCard = el('div', { className: 'guide-pitfall-block adv-pitfalls-card' });
+  pitfallsCard.appendChild(
+    el('span', { className: 'guide-detail-label', text: t(uiLang, 'advPitfallsTitle') })
+  );
+  const pitUl = el('ul', { className: 'lang-feature-points' });
+  for (const p of loc.pitfalls || []) {
+    pitUl.appendChild(el('li', { text: p }));
+  }
+  pitfallsCard.appendChild(pitUl);
+
+  const whenCard = el('div', { className: 'feedback-card feedback-correct adv-when-card' });
+  whenCard.append(
+    el('div', { className: 'feedback-title', text: t(uiLang, 'advWhenToUseTitle') }),
+    el('p', { className: 'feedback-body', text: loc.whenToUse })
+  );
+  bottomGrid.append(pitfallsCard, whenCard);
+
+  reader.append(topRow, title, subtitle, twoColIntro, walkthroughSection, bottomGrid);
+  return reader;
+}
+
+/**
  * Central State Subscription Dispatcher.
  */
 function bootstrap() {
@@ -1792,6 +2361,9 @@ function bootstrap() {
   });
   document.getElementById('top-interview-btn')?.addEventListener('click', () => {
     store.openInterview('quiz');
+  });
+  document.getElementById('top-advanced-btn')?.addEventListener('click', () => {
+    store.openAdvanced('lang-guide', store.getState().primaryProgLang);
   });
   document.getElementById('btn-lang-tr').addEventListener('click', () => {
     store.setUiLang('tr');
@@ -1824,6 +2396,11 @@ function bootstrap() {
 
     if (state.view === 'interview') {
       ensureInterviewDataAndRender(mainContainer);
+      return;
+    }
+
+    if (state.view === 'advanced') {
+      ensureAdvancedDataAndRender(mainContainer);
       return;
     }
 
@@ -1860,6 +2437,8 @@ function bootstrap() {
     renderMenuView(mainContainer);
   } else if (store.getState().view === 'interview') {
     ensureInterviewDataAndRender(mainContainer);
+  } else if (store.getState().view === 'advanced') {
+    ensureAdvancedDataAndRender(mainContainer);
   } else {
     ensureDatasetAndRenderStudy(mainContainer);
   }

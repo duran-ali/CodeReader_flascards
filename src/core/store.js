@@ -17,7 +17,7 @@ export const SUPPORTED_UI_LANGS = ['tr', 'en'];
 export const SUPPORTED_THEMES = ['light', 'dark'];
 export const SUPPORTED_PROG_LANGS = ['c', 'cpp', 'java', 'python', 'javascript'];
 export const SUPPORTED_MODES = ['flashcard', 'coding'];
-export const SUPPORTED_VIEWS = ['menu', 'study', 'interview'];
+export const SUPPORTED_VIEWS = ['menu', 'study', 'interview', 'advanced'];
 
 /**
  * Returns a Fisher-Yates shuffled shallow copy of the given array.
@@ -86,7 +86,16 @@ export function createStore(storage = typeof sessionStorage !== 'undefined' ? se
     // Keyed by `${algoId}::${progLang}::${blankId}` -> { value: string, hintStage: 0 | 1 | 2 }
     blanks: {},
     // Interview Prep & randomized mixed-topic quiz state (uiLang-independent)
-    interview: { ...defaultInterviewState }
+    interview: { ...defaultInterviewState },
+    // Per-language feature guides & Advanced programming topics state (uiLang-independent)
+    advanced: {
+      subTab: 'lang-guide', // 'lang-guide' | 'advanced-topics'
+      lang: 'c',
+      topicLangFilter: 'all',
+      categoryFilter: 'all',
+      selectedTopicId: null,
+      activeStepIdx: 0
+    }
   };
 
   let state = { ...defaultState };
@@ -99,6 +108,8 @@ export function createStore(storage = typeof sessionStorage !== 'undefined' ? se
         if (parsed && typeof parsed === 'object') {
           const parsedInterview =
             parsed.interview && typeof parsed.interview === 'object' ? parsed.interview : {};
+          const parsedAdvanced =
+            parsed.advanced && typeof parsed.advanced === 'object' ? parsed.advanced : {};
           state = {
             ...defaultState,
             ...parsed,
@@ -110,6 +121,15 @@ export function createStore(storage = typeof sessionStorage !== 'undefined' ? se
               ...parsedInterview,
               order: Array.isArray(parsedInterview.order) ? [...parsedInterview.order] : [],
               answers: { ...(parsedInterview.answers || {}) }
+            },
+            advanced: {
+              ...defaultState.advanced,
+              ...parsedAdvanced,
+              lang: SUPPORTED_PROG_LANGS.includes(parsedAdvanced.lang)
+                ? parsedAdvanced.lang
+                : SUPPORTED_PROG_LANGS.includes(parsed.primaryProgLang)
+                  ? parsed.primaryProgLang
+                  : defaultState.advanced.lang
             }
           };
         }
@@ -189,7 +209,11 @@ export function createStore(storage = typeof sessionStorage !== 'undefined' ? se
       state = {
         ...state,
         primaryProgLang: progLang,
-        activeCardProgLang: progLang
+        activeCardProgLang: progLang,
+        advanced: {
+          ...state.advanced,
+          lang: progLang
+        }
       };
       emit('primaryProgLang');
     },
@@ -590,6 +614,145 @@ export function createStore(storage = typeof sessionStorage !== 'undefined' ? se
         }
       };
       emit('interviewUpdate');
+    },
+
+    /**
+     * Opens the Language Deep-Dive & Advanced Programming view.
+     * @param {'lang-guide'|'advanced-topics'} [subTab]
+     * @param {'c'|'cpp'|'java'|'python'|'javascript'} [langOverride]
+     * @param {{filterTopicsByLang?: boolean}} [opts]
+     */
+    openAdvanced(subTab, langOverride, opts = {}) {
+      const nextSubTab =
+        subTab === 'lang-guide' || subTab === 'advanced-topics'
+          ? subTab
+          : state.advanced.subTab;
+      const nextLang = SUPPORTED_PROG_LANGS.includes(langOverride)
+        ? langOverride
+        : state.advanced.lang;
+      const nextTopicLang =
+        opts.filterTopicsByLang && SUPPORTED_PROG_LANGS.includes(nextLang)
+          ? nextLang
+          : state.advanced.topicLangFilter;
+      state = {
+        ...state,
+        view: 'advanced',
+        advanced: {
+          ...state.advanced,
+          subTab: nextSubTab,
+          lang: nextLang,
+          topicLangFilter: nextTopicLang
+        }
+      };
+      emit('view');
+    },
+
+    /**
+     * Switches sub-tab inside the Advanced view ('lang-guide' | 'advanced-topics').
+     * @param {'lang-guide'|'advanced-topics'} subTab
+     */
+    setAdvancedSubTab(subTab) {
+      if (
+        (subTab !== 'lang-guide' && subTab !== 'advanced-topics') ||
+        state.advanced.subTab === subTab
+      ) {
+        return;
+      }
+      state = {
+        ...state,
+        advanced: {
+          ...state.advanced,
+          subTab
+        }
+      };
+      emit('advancedUpdate');
+    },
+
+    /**
+     * Switches active language inside the Language-Specific Features guide.
+     * @param {'c'|'cpp'|'java'|'python'|'javascript'} lang
+     */
+    setAdvancedLang(lang) {
+      if (!SUPPORTED_PROG_LANGS.includes(lang) || state.advanced.lang === lang) return;
+      state = {
+        ...state,
+        advanced: {
+          ...state.advanced,
+          lang
+        }
+      };
+      emit('advancedUpdate');
+    },
+
+    /**
+     * Filters Advanced Topics list by language ('all' or progLang).
+     * @param {string} langOrAll
+     */
+    setAdvancedTopicLangFilter(langOrAll) {
+      const next = langOrAll || 'all';
+      if (state.advanced.topicLangFilter === next) return;
+      state = {
+        ...state,
+        advanced: {
+          ...state.advanced,
+          topicLangFilter: next,
+          selectedTopicId: null,
+          activeStepIdx: 0
+        }
+      };
+      emit('advancedUpdate');
+    },
+
+    /**
+     * Filters Advanced Topics list by category ('all' or categoryId).
+     * @param {string} categoryId
+     */
+    setAdvancedCategoryFilter(categoryId) {
+      const next = categoryId || 'all';
+      if (state.advanced.categoryFilter === next) return;
+      state = {
+        ...state,
+        advanced: {
+          ...state.advanced,
+          categoryFilter: next,
+          selectedTopicId: null,
+          activeStepIdx: 0
+        }
+      };
+      emit('advancedUpdate');
+    },
+
+    /**
+     * Opens or closes a specific Advanced Topic deep-dive module.
+     * @param {string | null} topicId
+     */
+    selectAdvancedTopic(topicId) {
+      const nextId = topicId || null;
+      state = {
+        ...state,
+        advanced: {
+          ...state.advanced,
+          selectedTopicId: nextId,
+          activeStepIdx: 0
+        }
+      };
+      emit('advancedUpdate');
+    },
+
+    /**
+     * Updates the highlighted walkthrough step inside the open Advanced Topic reader.
+     * @param {number} stepIdx
+     */
+    setAdvancedStepIdx(stepIdx) {
+      const bounded = Math.max(0, Number(stepIdx) || 0);
+      state = {
+        ...state,
+        advanced: {
+          ...state.advanced,
+          activeStepIdx: bounded
+        }
+      };
+      emit('advancedUpdate');
     }
   };
 }
